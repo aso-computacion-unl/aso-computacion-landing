@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 // The home opens with who we are, then the agenda (sign up, activities, news), then the forum and the board; it says its sizes once (one type scale, one
-// size for every section title), never breaks a word across lines, and folds the old activities behind a disclosure.
+// size for every section title), never breaks a word across lines, and lists every activity on one track.
 // The sections that hide when empty (Inscripciones, Novedades, Directiva, Redes) are checked only when they render.
 
 const ORDER = [
@@ -149,16 +149,16 @@ test.describe('polish', () => {
 		for (const reason of await reasons.all()) await expect(reason.locator('p:not(.reason-num)')).toHaveCount(0);
 	});
 
-	test('an upcoming card leaves hora / lugar / para to its ticket and shows its whole description', async ({
+	test('an upcoming stop leaves hora / lugar / para to its ticket and shows its whole description', async ({
 		page,
 	}) => {
 		await page.goto('/');
-		const cards = page.locator('#actividades .plan .commit:has(.node-upcoming)');
+		const cards = page.locator('#actividades .trail-upcoming');
 		test.skip((await cards.count()) === 0, 'the build has no upcoming activities');
-		await expect(cards.locator('.card-meta')).toHaveCount(0);
-		// The card may be the only place the description can be read: its link can go anywhere, and the ticket drops it.
+		await expect(cards.locator('dl')).toHaveCount(0);
+		// The stop may be the only place the description can be read: its link can go anywhere, and the ticket drops it.
 		for (const card of await cards.all()) {
-			const description = card.locator('.card-main > p.text-mist');
+			const description = card.locator('.trail-text');
 			if ((await description.count()) === 0) continue;
 			expect(await description.evaluate((node) => getComputedStyle(node).webkitLineClamp)).toBe('none');
 		}
@@ -185,60 +185,45 @@ test.describe('polish', () => {
 	});
 });
 
-test.describe('activities history', () => {
-	test('folds the older entries and always shows the root commit', async ({ page }) => {
+test.describe('activities track', () => {
+	test('lists every activity, none folded away, from the founding to what comes next', async ({ page }) => {
 		await page.goto('/');
-		const fold = page.locator('[data-history-more]');
-		test.skip((await fold.count()) === 0, 'the build has too few past entries to fold');
-		await expect(fold).not.toHaveAttribute('open', '');
-		// The node pops in when it scrolls into view, so bring it there first.
-		await page.locator('[data-root-node]').scrollIntoViewIfNeeded();
-		await expect(page.locator('[data-root-node]')).toBeVisible();
-		const older = fold.locator('[data-card]').first();
-		await expect(older).toBeHidden();
-
-		const summary = fold.locator('summary');
-		await expect(summary).toHaveText(/^Ver historial \(\d+ más\)$/, { useInnerText: true });
-		await summary.focus();
-		await page.keyboard.press('Enter');
-		await expect(fold).toHaveAttribute('open', '');
-		await expect(summary).toHaveText('Ocultar historial', { useInnerText: true });
-		await older.scrollIntoViewIfNeeded();
-		await expect(older).toBeVisible();
-		await page.keyboard.press('Space');
-		await expect(fold).not.toHaveAttribute('open', '');
-		await expect(older).toBeHidden();
+		await expect(page.locator('#actividades details, [data-history-more]')).toHaveCount(0);
+		const stops = page.locator('#actividades [data-trail-item]');
+		expect(await stops.count()).toBeGreaterThan(3);
+		for (const stop of await stops.all()) {
+			await stop.scrollIntoViewIfNeeded();
+			await expect(stop).toBeVisible();
+		}
 	});
 
-	test('a filter that matches a folded entry opens the fold', async ({ page }) => {
+	test('a filter dims the stops of the other types and says how many match', async ({ page }) => {
 		await page.goto('/');
-		const fold = page.locator('[data-history-more]');
-		test.skip((await fold.count()) === 0, 'the build has too few past entries to fold');
-		const type = await fold.locator('[data-type]').first().getAttribute('data-type');
-		test.skip(!type, 'the folded entries have no type to filter by');
-		await page.locator(`[data-filter="${type}"]`).click();
-		await expect(fold).toHaveAttribute('open', '');
+		const chip = page.locator('#actividades [data-filter]:not([data-filter="all"])').first();
+		const type = (await chip.getAttribute('data-filter'))!;
+		await chip.click();
+		await expect(chip).toHaveAttribute('aria-pressed', 'true');
+		const other = page.locator(`#actividades [data-trail-item][data-type]:not([data-type="${type}"])`).first();
+		await expect(other).toHaveClass(/\bis-dim\b/);
+		await expect(page.locator(`#actividades [data-trail-item][data-type="${type}"]`).first()).not.toHaveClass(
+			/\bis-dim\b/,
+		);
+		await expect(page.locator('#actividades [data-filter-status]')).not.toBeEmpty();
+		await page.locator('#actividades [data-filter="all"]').click();
+		await expect(page.locator('#actividades .is-dim')).toHaveCount(0);
 	});
 
 	test.describe('without JS', () => {
 		test.use({ javaScriptEnabled: false });
 
-		test('the summary opens the fold by itself', async ({ page }) => {
+		test('every stop is in the page and the chips, which need the script, are not', async ({ page }) => {
 			await page.goto('/');
-			const fold = page.locator('[data-history-more]');
-			test.skip((await fold.count()) === 0, 'the build has too few past entries to fold');
-			const older = fold.locator('[data-card]').first();
-			await expect(older).toBeHidden();
-			await fold.locator('summary').click();
-			await expect(older).toBeVisible();
+			await expect(page.locator('#actividades [data-filters]')).toBeHidden();
+			const stops = page.locator('#actividades [data-trail-item]');
+			await stops.last().scrollIntoViewIfNeeded();
+			await expect(stops.last()).toBeVisible();
+			await expect(stops.first()).toBeVisible();
 		});
-	});
-
-	test('the English page names the control in English', async ({ page }) => {
-		await page.goto('/en/');
-		const fold = page.locator('[data-history-more]');
-		test.skip((await fold.count()) === 0, 'the build has too few past entries to fold');
-		await expect(fold.locator('summary')).toHaveText(/^Show history \(\d+ more\)$/, { useInnerText: true });
 	});
 });
 

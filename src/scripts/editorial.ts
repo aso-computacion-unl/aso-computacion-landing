@@ -23,3 +23,18 @@ export function magnetOffset(box: Box, pointer: { x: number; y: number }) {
 	const dy = pointer.y - (box.top + box.height / 2);
 	return { x: clamp(dx * PULL.x, box.width * PULL.x), y: clamp(dy * PULL.y, box.height * PULL.y) };
 }
+
+// The line's head on the pinned Actividades track: on screen it travels from 15% to 85% of the viewport while the track
+// slides `distance` to the left; `x` is how far along the track it has reached (a stop at or before it is passed).
+export function trackHead(progress: number, distance: number, width: number) {
+	const scale = 0.15 + 0.7 * progress;
+	return { scale, x: progress * distance + width * scale };
+}
+
+// The page scroll at which a stop of the pinned track (`left`, its offset along the track) shows a little in from the
+// left edge: the track slides `distance` while the page scrolls from `start` to `end`.
+export function trackScroll(left: number, distance: number, width: number, start: number, end: number) {
+	if (distance <= 0) return start;
+	const x = Math.min(distance, Math.max(0, left - width * 0.1));
+	return start + (x / distance) * (end - start);
+}

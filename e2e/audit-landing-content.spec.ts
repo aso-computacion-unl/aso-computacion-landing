@@ -200,6 +200,28 @@ test.describe('hostile content', () => {
 		expect(manifesto && tiles && manifesto.y < tiles.y).toBe(true);
 	});
 
+	test("a past activity shows the admin's photo, and a landing demo photo when the admin has none (S3)", async ({
+		page,
+	}) => {
+		await open(page, `${site.url}/`);
+		// The past stops (the upcoming ones carry the same titles in this build).
+		const stop = (title: string) =>
+			page
+				.locator('#actividades .trail-commit')
+				.filter({ has: page.getByRole('heading', { name: title, exact: true }) });
+		// The admin's photo wins, with the alt text the admin wrote.
+		const admin = stop(sentence(TITLE)).locator('.trail-fig');
+		await expect(admin).toHaveAttribute('data-photo', 'admin');
+		await expect(admin.locator('img')).toHaveAttribute('src', /res\.cloudinary\.com/);
+		await expect(admin.locator('img')).toHaveAttribute('alt', 'Foto rota');
+		// Without one the stop shows a landing demo photo, bundled, decorative (it is not a photo of the activity).
+		const demo = stop(word(TITLE)).locator('.trail-fig');
+		await expect(demo).toHaveAttribute('data-photo', 'demo');
+		await expect(demo).toHaveAttribute('aria-hidden', 'true');
+		await expect(demo.locator('img')).toHaveAttribute('src', /^\/_astro\//);
+		await expect(demo.locator('img')).toHaveAttribute('alt', '');
+	});
+
 	test('images that never load do not break the layout or the console contract', async ({ page }) => {
 		const failures: string[] = [];
 		page.on('pageerror', (error) => failures.push(error.message));

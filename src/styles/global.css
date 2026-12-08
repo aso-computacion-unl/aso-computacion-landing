@@ -160,11 +160,7 @@
 	}
 }
 
-/*
- * Repository-history graph.
- * One scale variable (--s) drives lane geometry, line weight and node size, so the SVG bends
- * (drawn in a 56x48 viewBox) stay aligned with the CSS rails at every breakpoint.
- */
+/* Shared components: the container, the section title, stamps, demo tags, photos and the sections of the home. */
 @layer components {
 	/* Fluid container: wide on big screens, never capped near 1150px. */
 	.wrap {
@@ -186,179 +182,6 @@
 		line-height: 0.9;
 		letter-spacing: -0.045em;
 		overflow-wrap: break-word;
-	}
-
-	.graph {
-		--s: 1;
-		--lane: calc(56px * var(--s));
-		--main-x: calc(14px * var(--s));
-		--feat-x: calc(42px * var(--s));
-		--line: calc(2px * var(--s));
-		--node: calc(16px * var(--s));
-		--node-y: 1.875rem;
-		--bend: calc(48px * var(--s));
-		--bg: var(--color-navy);
-		position: relative;
-		isolation: isolate;
-	}
-
-	@media (min-width: 48rem) {
-		.graph {
-			--s: 1.5;
-		}
-	}
-
-	.rail {
-		position: absolute;
-		z-index: 0;
-		left: calc(var(--x) - var(--line) / 2);
-		width: var(--line);
-		background: var(--color-sky);
-		transform-origin: top;
-	}
-
-	.rail-main {
-		--x: var(--main-x);
-		top: var(--node-y);
-		bottom: 0;
-	}
-
-	/* Planned lane: dashed, and it runs down into the HEAD node of the solid graph below it. */
-	.plan .rail-main {
-		bottom: calc(var(--node-y) * -1);
-		width: 0;
-		background: none;
-		border-left: var(--line) dashed var(--color-sky);
-	}
-
-	.plan .link {
-		height: 0;
-		background: none;
-		border-top: var(--line) dashed var(--color-sky);
-	}
-
-	.rail-feat {
-		top: var(--bend);
-		bottom: var(--bend);
-	}
-
-	.commit {
-		--x: var(--main-x);
-		position: relative;
-		display: grid;
-		grid-template-columns: var(--lane) minmax(0, 1fr);
-		padding-block: 0.625rem;
-		transition: opacity 250ms ease-out;
-	}
-
-	.is-dim {
-		opacity: 0.2;
-	}
-
-	.node {
-		position: absolute;
-		z-index: 2;
-		left: calc(var(--x) - var(--node) / 2);
-		top: calc(var(--node-y) - var(--node) / 2);
-		box-sizing: border-box;
-		width: var(--node);
-		height: var(--node);
-		border: calc(3px * var(--s)) solid var(--bg);
-		border-radius: 9999px;
-		background: var(--color-sky);
-	}
-
-	.node-next,
-	.node-upcoming {
-		background: var(--color-signal);
-	}
-
-	.node-merge {
-		background: var(--color-ink);
-	}
-
-	.node-head {
-		--node: calc(24px * var(--s));
-	}
-
-	.link {
-		position: absolute;
-		z-index: 0;
-		left: var(--x);
-		top: calc(var(--node-y) - var(--line) / 2);
-		width: calc(var(--lane) - var(--x) + 0.75rem);
-		height: var(--line);
-		background: var(--color-sky);
-		transform-origin: left;
-	}
-
-	.card {
-		grid-column: 2;
-		position: relative;
-		z-index: 1;
-		padding: 1rem 1rem 1.25rem;
-		border-radius: 4px;
-		background: var(--color-navy-lift);
-	}
-
-	@media (min-width: 40rem) {
-		.card {
-			padding: 1.25rem 1.25rem 1.5rem;
-		}
-	}
-
-	/* Phones: text and thumbnail share a row, meta spans below, no decorative hash line. */
-	.card-row {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: flex-start;
-		gap: 0.75rem 1rem;
-	}
-
-	.card-row .card-main {
-		flex: 1 1 12rem;
-	}
-
-	.card-row .ref {
-		display: none;
-	}
-
-	@media (min-width: 40rem) {
-		.card-row .ref {
-			display: block;
-		}
-	}
-
-	.card-main {
-		min-width: 0;
-		flex: 1;
-	}
-
-	.card-meta {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.25rem 1.25rem;
-		order: 3;
-		flex-basis: 100%;
-		min-width: 0;
-		font-family: var(--font-mono);
-		font-size: var(--text-label);
-		line-height: 1.25rem;
-	}
-
-	.card-meta div {
-		display: flex;
-		min-width: 0;
-		gap: 0.375rem;
-	}
-
-	.card-meta dt {
-		color: var(--color-mist);
-	}
-
-	.card-meta dd {
-		min-width: 0;
-		color: var(--color-ink);
 	}
 
 	/* The stamp overhangs the card edge so the date sits on the same line as its node. */
@@ -399,20 +222,6 @@
 		line-height: 1;
 	}
 
-	/* Flat rotated sticker. Use sparingly: the next event. */
-	.sticker {
-		position: absolute;
-		z-index: 3;
-		padding: 0.375rem 0.75rem;
-		background: var(--color-signal);
-		color: #fff;
-		font-family: var(--font-mono);
-		font-size: var(--text-label);
-		font-weight: 700;
-		line-height: 1;
-		transform: rotate(6deg);
-	}
-
 	/* Duotone: grayscale plus a flat navy layer keeps every photo in the palette. Always the brand navy, never the
 	   page surface: on the light theme the surface is near white and would wash the photo out. */
 	.duo {
@@ -436,152 +245,6 @@
 		background: var(--color-brand);
 		mix-blend-mode: screen;
 		pointer-events: none;
-	}
-
-	/* Large photo bleeds to the card edges (bottom on phones, right side on desktop). */
-	.photo {
-		order: 4;
-		flex-basis: 100%;
-		margin: 0.25rem -1rem -1.25rem;
-		border-radius: 0 0 4px 4px;
-	}
-
-	@media (min-width: 40rem) {
-		.photo {
-			margin: 0.5rem -1.25rem -1.5rem;
-		}
-	}
-
-	.photo img {
-		aspect-ratio: 5 / 2;
-	}
-
-	/* Small square thumbnail below the text on phones, beside it on desktop. */
-	.thumb {
-		order: 2;
-		flex: none;
-		width: 4.5rem;
-		height: 4.5rem;
-		border-radius: 4px;
-	}
-
-	/* Dense card, for the activity graph: the same pieces with less air, so the section stays short. The stamp, the title
-	   and the commit message share a head line when they fit; the description, the details and the links follow. */
-	.card-dense {
-		padding: 0.75rem 1rem;
-		gap: 0.25rem 1rem;
-	}
-
-	.card-dense.has-reg {
-		padding-bottom: 0.125rem;
-	}
-
-	.commit:has(> .card-dense) {
-		padding-block: 0.25rem;
-	}
-
-	.card-dense .card-main {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.25rem 0.75rem;
-	}
-
-	.card-dense .card-main > * {
-		flex: 1 1 100%;
-		min-width: 0;
-	}
-
-	.card-dense .card-meta {
-		gap: 0 1.25rem;
-	}
-
-	/* The links are 44px targets, so they carry their own air and the card needs no bottom padding below them. */
-	.card-dense .reg {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0 1.5rem;
-		margin-top: 0;
-	}
-
-	.card-dense .photo {
-		margin: 0.25rem -1rem -0.75rem;
-	}
-
-	@media (min-width: 40rem) {
-		.card-dense {
-			padding: 0.875rem 1.25rem;
-		}
-
-		.card-dense.has-reg {
-			padding-bottom: 0.125rem;
-		}
-
-		.card-dense .card-main > .stamp-line {
-			flex: none;
-		}
-
-		.card-dense .card-main > h3 {
-			flex: 0 1 auto;
-		}
-
-		.card-dense .card-main > a {
-			flex: none;
-		}
-
-		.card-dense .photo {
-			margin: 0.25rem -1.25rem -0.875rem;
-		}
-	}
-
-	/* The folded part of the history: a plain <details>, so it opens without JS. It sits in the card column, off the rail. */
-	.history-more {
-		padding-block: 0.625rem;
-	}
-
-	.history-toggle {
-		display: flex;
-		align-items: center;
-		gap: 0.75rem;
-		width: fit-content;
-		min-height: 2.75rem;
-		margin-left: var(--lane);
-		padding: 0 1rem;
-		border-radius: 4px;
-		background: var(--color-navy-lift);
-		box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--color-action) 55%, transparent);
-		color: var(--color-ink);
-		font-family: var(--font-mono);
-		font-size: var(--text-label);
-		font-weight: 600;
-		list-style: none;
-		cursor: pointer;
-	}
-
-	.history-toggle::-webkit-details-marker {
-		display: none;
-	}
-
-	.history-toggle::before {
-		content: '+';
-		color: var(--color-sky);
-	}
-
-	.history-more[open] > .history-toggle::before {
-		content: '\2212';
-	}
-
-	.history-toggle:hover {
-		box-shadow: inset 0 0 0 2px var(--color-action);
-	}
-
-	.history-hide,
-	.history-more[open] .history-show {
-		display: none;
-	}
-
-	.history-more[open] .history-hide {
-		display: inline;
 	}
 
 	/* Board: each card slides a "git show" panel over the photo (hover, focus, tap). */
@@ -901,176 +564,6 @@
 			font-size: var(--text-secondary);
 			gap: 0.625rem;
 		}
-	}
-
-	/* Legend swatches mirror the real node styles. */
-	.swatch {
-		display: inline-block;
-		flex: none;
-		width: 0.75rem;
-		height: 0.75rem;
-		border-radius: 9999px;
-		background: var(--color-sky);
-	}
-
-	.swatch-dash {
-		width: 1.25rem;
-		height: 0;
-		border-radius: 0;
-		background: none;
-		border-top: 2px dashed var(--color-sky);
-	}
-
-	@media (min-width: 64rem) and (max-height: 860px) {
-		.legend {
-			display: none;
-		}
-	}
-
-	/* Filter chips: `git log --grep=` style. Only shown when JS can run them. */
-	.js-only {
-		display: none;
-	}
-
-	html.js .js-only {
-		display: block;
-	}
-
-	/* Filter chips: tag buttons (`#taller`). Selected = solid sky face. */
-	.chip {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.5rem;
-		min-height: 2.75rem;
-		padding: 0 0.875rem;
-		border-radius: 4px;
-		background: var(--color-navy-lift);
-		box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--color-action) 55%, transparent);
-		color: var(--color-ink);
-		font-family: var(--font-mono);
-		font-size: var(--text-label);
-		font-weight: 600;
-		line-height: 1;
-		cursor: pointer;
-	}
-
-	.chip::before {
-		content: '#';
-		color: var(--color-mist);
-	}
-
-	.chip-count {
-		color: var(--color-mist);
-		font-weight: 500;
-	}
-
-	.chip:hover {
-		box-shadow: inset 0 0 0 2px var(--color-action);
-	}
-
-	.chip[aria-pressed='true'] {
-		background: var(--color-action);
-		box-shadow: none;
-		color: var(--color-on-action);
-		font-weight: 700;
-	}
-
-	.chip[aria-pressed='true']::before,
-	.chip[aria-pressed='true'] .chip-count {
-		color: var(--color-on-action);
-	}
-
-	.tag {
-		display: inline-block;
-		padding: 0.25rem 0.625rem;
-		background: var(--color-sky);
-		color: var(--color-on-sky);
-		font-family: var(--font-mono);
-		font-size: var(--text-label);
-		font-weight: 600;
-		line-height: 1.25rem;
-	}
-
-	.tag-plan {
-		background: transparent;
-		box-shadow: inset 0 0 0 1px var(--color-sky);
-		color: var(--color-sky);
-	}
-
-	.ref {
-		margin-top: 0.875rem;
-		font-family: var(--font-mono);
-		font-size: var(--text-label);
-		line-height: 1.25rem;
-		color: var(--color-mist);
-		overflow-wrap: break-word;
-	}
-
-	.ref-deco {
-		color: var(--color-sky);
-	}
-
-	/* Feature branch: second lane between the merge commit and the point where it forked. */
-	.branch {
-		--x: var(--feat-x);
-		grid-column: 1 / -1;
-		position: relative;
-	}
-
-	.branch .commit {
-		--x: var(--feat-x);
-		--node-y: 1.875rem;
-		padding-block: 0.375rem;
-	}
-
-	.branch .card {
-		max-width: 38rem;
-		padding: 0.75rem 1rem;
-	}
-
-	.branch .card .ref {
-		margin-top: 0.25rem;
-	}
-
-	.bend {
-		display: grid;
-		grid-template-columns: var(--lane) minmax(0, 1fr);
-		align-items: center;
-		height: var(--bend);
-	}
-
-	.bend svg {
-		display: block;
-		width: var(--lane);
-		height: var(--bend);
-		overflow: visible;
-	}
-
-	.bend path {
-		fill: none;
-		stroke: var(--color-sky);
-		stroke-width: 2;
-	}
-
-	/* The main rail stops at the last node: the initial commit has nothing before it. */
-	.commit.is-last::after {
-		content: '';
-		position: absolute;
-		z-index: 1;
-		left: 0;
-		width: var(--lane);
-		top: calc(var(--node-y) + var(--node) / 2);
-		bottom: 0;
-		background: var(--bg);
-	}
-
-	.deep {
-		--bg: var(--color-navy-deep);
-	}
-
-	/* The activity graph sits on either surface: its node rims and the rail end take the section's colour. */
-	.deep .graph {
-		--bg: var(--color-navy-deep);
 	}
 
 	/* Hero, ink on paper: a meta strip on a full-width ink rule; the headline (left 7/12) over the actions and the mini
@@ -1455,53 +948,6 @@
 	.dc:not(.ok) {
 		color: var(--color-sky);
 		font-weight: 500;
-	}
-
-	/* The isotype, drawn as separate parts so the Actividades opener can animate them. */
-	.hero-mark-svg {
-		display: block;
-		width: 100%;
-		height: 100%;
-		overflow: visible;
-	}
-
-	/* The white parts of the isotype follow the ink, so the light theme shows the official colour version. */
-	.hero-mark-svg [data-mark-left],
-	.hero-mark-svg [data-mark-chev],
-	.hero-mark-svg [data-mark-cursor] {
-		fill: var(--color-ink);
-		stroke: var(--color-ink);
-	}
-
-	/* Flat offset outline behind the mark: a second layer, never over text. */
-	.mark-outline {
-		transform: translate(9px, 8px);
-	}
-
-	.mark-outline path {
-		fill: none;
-		stroke: var(--color-sky);
-		stroke-width: 1.5px;
-		vector-effect: non-scaling-stroke;
-		opacity: 0.55;
-	}
-
-	/* Root commit: a ring terminator. The rail ends at its centre and the hollow face hides the end of the line. */
-	.node-root {
-		--node: calc(26px * var(--s));
-		background: var(--bg);
-		border-color: var(--color-sky);
-	}
-
-	.node-root::after {
-		content: '';
-		position: absolute;
-		inset: 0;
-		margin: auto;
-		width: 36%;
-		height: 36%;
-		border-radius: 9999px;
-		background: var(--color-sky);
 	}
 
 	/* Buttons: flat two-layer. The face presses down onto an offset, darker base layer. No blur. */
@@ -2623,304 +2069,6 @@
 		background: var(--color-ink);
 	}
 
-	/* Actividades. The opener (the isotype, its stem and the root commit) comes first; the trunk then splits into two
-	   sides. --land is where the stem and the trunk sit: the page's centre on a wide screen, the rails' edge otherwise. */
-	.lane-vars {
-		--s: 1;
-		--lane: calc(56px * var(--s));
-		--main-x: calc(14px * var(--s));
-		--line: calc(2px * var(--s));
-		--wrap-x: 1.25rem;
-		--land: calc(var(--wrap-x) + var(--main-x));
-		--trunk-x: var(--main-x);
-	}
-
-	@media (min-width: 40rem) {
-		.lane-vars {
-			--wrap-x: max(4%, calc((100% - 1600px) / 2));
-		}
-	}
-
-	@media (min-width: 48rem) {
-		.lane-vars {
-			--s: 1.5;
-		}
-	}
-
-	@media (min-width: 64rem) {
-		.lane-vars {
-			--land: 50%;
-			--trunk-x: 50%;
-		}
-	}
-
-	.op {
-		position: relative;
-		z-index: 2;
-	}
-
-	.op-stage {
-		position: relative;
-	}
-
-	.op-head {
-		padding-top: var(--spacing-section);
-		padding-bottom: 2.5rem;
-	}
-
-	.op-head .lead {
-		margin-top: 1.5rem;
-	}
-
-	@media (min-width: 64rem) {
-		.op-head {
-			text-align: center;
-		}
-
-		.op-head .lead {
-			margin-inline: auto;
-		}
-	}
-
-	.op-mark {
-		display: none;
-		pointer-events: none;
-	}
-
-	.op-end {
-		position: relative;
-		min-height: 11rem;
-		padding-top: 4rem;
-	}
-
-	.op-stem {
-		position: absolute;
-		left: calc(var(--land) - 1.5px);
-		top: 4rem;
-		bottom: 0;
-		width: 3px;
-		background: var(--color-sky);
-		transform-origin: top;
-	}
-
-	.op-emblem {
-		position: absolute;
-		left: var(--land);
-		top: 0;
-		width: 2.25rem;
-		transform: translateX(-50%);
-	}
-
-	@media (min-width: 64rem) {
-		.op-emblem {
-			width: 3.5rem;
-		}
-	}
-
-	.op-emblem svg {
-		display: block;
-		width: 100%;
-		height: auto;
-	}
-
-	.op-cue {
-		position: relative;
-		max-width: 34rem;
-		margin-left: calc(var(--land) + 1.75rem);
-		padding: 0.5rem 1.25rem 1.75rem 0;
-	}
-
-	.op-cue-title {
-		margin-top: 0.75rem;
-		font-family: var(--font-display);
-		font-stretch: 125%;
-		font-weight: 800;
-		font-size: var(--text-title);
-		line-height: 1.1;
-		letter-spacing: -0.02em;
-		color: var(--color-ink);
-	}
-
-	/* The spine. The trunk comes down from the opener, then splits into two lanes: what is coming (dotted) and what we
-	   already did (solid). On a wide screen they sit side by side around the trunk, the planned one mirrored; stacked
-	   with the trunk at the rails' edge below that. */
-	.sp-top {
-		position: relative;
-		padding-top: 2.5rem;
-		padding-bottom: 2.5rem;
-	}
-
-	.trunk {
-		position: absolute;
-		z-index: 0;
-		left: calc(var(--trunk-x) - var(--line) / 2);
-		top: -2px;
-		bottom: 0;
-		width: var(--line);
-		background: var(--color-sky);
-		transform-origin: top;
-	}
-
-	.sp-controls {
-		position: relative;
-		z-index: 1;
-		display: grid;
-		gap: 1.25rem;
-		margin-left: var(--lane);
-	}
-
-	.sp-filters,
-	.sp-legend {
-		background: var(--color-navy-deep);
-	}
-
-	.sp-legend {
-		display: none;
-		flex-wrap: wrap;
-		gap: 0.5rem 1.75rem;
-		font-family: var(--font-mono);
-		font-size: var(--text-label);
-		line-height: 1.4;
-		color: var(--color-mist);
-	}
-
-	.sp-legend li {
-		display: flex;
-		align-items: center;
-		gap: 0.75rem;
-	}
-
-	.sp-cols {
-		position: relative;
-		display: grid;
-		gap: 2.5rem;
-	}
-
-	.sp-col {
-		position: relative;
-		min-width: 0;
-	}
-
-	.sp-label {
-		display: block;
-		width: fit-content;
-		margin: 0 0 0.5rem var(--lane);
-	}
-
-	.sp-pre {
-		position: absolute;
-		left: calc(var(--main-x) - var(--line) / 2);
-		top: 0;
-		height: calc(2.25rem + 1.875rem);
-		border-left: var(--line) solid var(--color-sky);
-	}
-
-	.sp-plan .sp-pre {
-		border-left-style: dashed;
-	}
-
-	.sp-bus {
-		display: none;
-	}
-
-	/* The planned lane ends on its last node (the dashed rail used to run into HEAD below it). */
-	.sp-cols .plan .rail-main {
-		bottom: 0;
-	}
-
-	@media (min-width: 64rem) {
-		.sp-controls {
-			justify-items: center;
-			margin-left: 0;
-			text-align: center;
-		}
-
-		.sp-filters,
-		.sp-legend {
-			padding: 0.75rem 1.5rem;
-		}
-
-		.sp-legend {
-			display: flex;
-			justify-content: center;
-		}
-
-		.sp-cols {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-			column-gap: 2rem;
-			align-items: start;
-		}
-
-		.sp-bus {
-			display: block;
-			position: absolute;
-			z-index: 0;
-			top: calc(var(--line) / -2);
-			left: calc(50% - 1rem - var(--main-x));
-			right: calc(50% - 1rem - var(--main-x));
-			height: var(--line);
-			background: var(--color-sky);
-		}
-
-		.sp-plan .sp-pre {
-			left: auto;
-			right: calc(var(--main-x) - var(--line) / 2);
-		}
-
-		.sp-plan .sp-label {
-			margin: 0 var(--lane) 0.5rem auto;
-		}
-
-		/* The planned lane is the mirror image of the history lane: its rail is on the right, towards the trunk, and its
-		   cards hang to the left of it. */
-		.sp-plan .commit {
-			grid-template-columns: minmax(0, 1fr) var(--lane);
-		}
-
-		.sp-plan .card {
-			grid-column: 1;
-			grid-row: 1;
-		}
-
-		.sp-plan .node {
-			left: auto;
-			right: calc(var(--x) - var(--node) / 2);
-		}
-
-		.sp-plan .link {
-			left: auto;
-			right: var(--x);
-			transform-origin: right;
-		}
-
-		.sp-plan .rail {
-			left: auto;
-			right: calc(var(--x) - var(--line) / 2);
-		}
-
-		.sp-plan .rail-cursor {
-			left: auto;
-			right: calc(var(--main-x) - 0.5rem);
-		}
-
-		.sp-plan .stamp {
-			margin-left: 0;
-		}
-	}
-
-	/* Cursor bar that travels down the branch while it draws. */
-	.rail-cursor {
-		position: absolute;
-		z-index: 3;
-		left: calc(var(--main-x) - 0.5rem);
-		top: var(--node-y);
-		width: 1rem;
-		height: calc(var(--line) * 1.5);
-		background: var(--color-ink);
-		opacity: 0;
-		pointer-events: none;
-	}
-
 	/* Notice ribbon: a straight strip under the hero, an ink rule above and a hairline below. The track holds the set and
 	   its copies (`--sets`, Ribbon.astro) and slides one set to the left a minute at a time; hover or focus pauses it,
 	   reduced motion leaves it still, and motion.ts pauses it while it is off screen. */
@@ -2999,8 +2147,6 @@
 	/* The boxes that print what the admin wrote (activity cards, tickets, the hero's mini ticket, news tiles, FAQ): a
 	   word longer than the box wraps inside it instead of pushing the page sideways. Not `main`: on the whole page it
 	   split "Vicepresidente" in the board cards. */
-	.card-main,
-	.card-meta,
 	.hero-mini-body,
 	.count,
 	.tile-body,
@@ -3008,24 +2154,6 @@
 	.faq-a {
 		overflow-wrap: break-word;
 	}
-}
-
-/* Pre-motion state: only applied when JS runs and the visitor accepts motion. */
-html.motion [data-rail] {
-	transform: scaleY(0);
-}
-
-html.motion [data-node] {
-	transform: scale(0);
-}
-
-html.motion [data-link] {
-	transform: scaleX(0);
-}
-
-html.motion [data-bend] {
-	stroke-dasharray: 1;
-	stroke-dashoffset: 1;
 }
 
 /* Unlayered on purpose: these must beat the aspect utilities used for the phone and tablet shapes. */
@@ -3041,11 +2169,7 @@ html.motion [data-bend] {
 	}
 }
 
-html.motion [data-card] {
-	opacity: 0;
-	transform: translateX(-2.5rem);
-}
-
+/* Pre-motion state: only applied when JS runs and the visitor accepts motion. */
 html.motion [data-tile],
 html.motion [data-reason],
 html.motion [data-step] {
@@ -3068,104 +2192,11 @@ html.motion [data-member] {
 	transform: translateY(3rem) rotate(2deg);
 }
 
-@media (max-width: 47.99rem) {
-	html.motion [data-card] {
-		transform: translateX(-1.75rem);
-	}
-}
-
 @media (min-width: 48rem) {
 	html.motion [data-member] {
 		opacity: 0;
 		transform: translateY(4.5rem) rotate(3deg);
 	}
-}
-
-/* The Actividades opener while motion is on (the page sets html.motion before first paint and removes it if the motion
-   script never starts): a tall run, a sticky stage the scroll moment plays over, and every part waiting for it. The
-   stage height is fixed in svh, so the browser bars showing or hiding cannot move it. Without motion none of this applies
-   and the opener is its static end state. */
-html.motion .op {
-	--header-h: 4.0625rem;
-	--stage-h: calc(100svh - var(--header-h));
-	height: calc(var(--stage-h) + 150svh);
-}
-
-html.motion .op-stage {
-	position: sticky;
-	top: var(--header-h);
-	height: var(--stage-h);
-	overflow: clip;
-}
-
-html.motion .op-head {
-	position: absolute;
-	inset-inline: 0;
-	top: 9%;
-	z-index: 4;
-	padding: 0;
-	will-change: transform, opacity;
-}
-
-html.motion .op-mark {
-	display: block;
-	position: absolute;
-	z-index: 3;
-	left: calc(50% - 5.625rem);
-	top: calc(50% - 0.625rem);
-	width: 11.25rem;
-	aspect-ratio: 186 / 209;
-	transform-origin: 0 0;
-}
-
-@media (min-width: 64rem) {
-	html.motion .op-head {
-		top: 12%;
-	}
-
-	html.motion .op-mark {
-		left: calc(50% - 8rem);
-		top: calc(50% - 2.5rem);
-		width: 16rem;
-	}
-}
-
-html.motion .op-end {
-	position: absolute;
-	inset: 0;
-	min-height: 0;
-	padding: 0;
-}
-
-html.motion .op-stem {
-	z-index: 2;
-	bottom: auto;
-	transform: scaleY(0);
-}
-
-html.motion .op-cue {
-	position: absolute;
-	z-index: 5;
-	margin: 0;
-	padding: 0;
-	opacity: 0;
-}
-
-html.motion .op-emblem {
-	z-index: 5;
-	opacity: 0;
-}
-
-html.motion .trunk {
-	transform: scaleY(0);
-}
-
-html.motion [data-fork] {
-	opacity: 0;
-}
-
-html.motion .hero-mark-svg {
-	visibility: hidden;
 }
 
 /* The editorial layer's pre-motion state (src/scripts/editorial-motion.ts): the hero lines wait inside their masks, the
@@ -3206,39 +2237,9 @@ html.motion .forum-app {
 	margin: -0.14em -0.08em;
 }
 
-/* Event registration (S8): the link and the calendar under an upcoming activity's card, and the Inscripciones section
-   (S2), whose tickets carry the seats, the deadline and the link to the admin's event page. */
+/* Inscripciones and Actividades, ink on paper (05 · Blanco y tinta): the tickets carry the seats, the deadline and the link
+   to the admin's event page; the Actividades track reads from the founding to what comes next. */
 @layer components {
-	/* A row of its own under the text, the details and the photo. */
-	.reg {
-		display: grid;
-		flex-basis: 100%;
-		order: 4;
-		gap: 0.75rem;
-		margin-top: 0.25rem;
-		justify-items: start;
-	}
-
-	.reg-ticket,
-	.reg-calendar {
-		display: inline-flex;
-		align-items: center;
-		/* A flex container drops the space that leads its last child, so the gap puts it back. */
-		gap: 0.25em;
-		min-height: 2.75rem;
-		font-size: var(--text-label);
-		font-weight: 600;
-		color: var(--color-sky);
-		text-decoration: underline;
-		text-decoration-thickness: 2px;
-		text-underline-offset: 4px;
-	}
-
-	.reg-ticket:hover,
-	.reg-calendar:hover {
-		color: var(--color-ink);
-	}
-
 	/* The two sections' heads: a plain mono eyebrow (no numbered badge, no red), the title as masked lines. */
 	:is(.tk-section, .act) .eyebrow {
 		margin-bottom: 1.125rem;
@@ -3690,6 +2691,481 @@ html.motion .forum-app {
 		background: none;
 		color: var(--color-mist);
 		cursor: not-allowed;
+	}
+
+	/* Actividades: the head over a 2px ink rule, the counter at its right (only while the track is pinned). */
+	.act {
+		background: var(--color-navy);
+		color: var(--color-ink);
+	}
+
+	.act-head {
+		display: flex;
+		align-items: flex-end;
+		justify-content: space-between;
+		gap: 1.5rem;
+		padding-top: 1.125rem;
+		border-top: 2px solid var(--color-ink);
+	}
+
+	.act-count {
+		display: none;
+		font-family: var(--font-mono);
+		font-size: var(--text-label);
+		font-weight: 500;
+		letter-spacing: 0.1em;
+		color: var(--color-mist);
+	}
+
+	/* The type filter: square mono chips; the pressed one is ink, the stops of other types dim. Only with JS. */
+	.js-only {
+		display: none;
+	}
+
+	html.js .js-only {
+		display: block;
+	}
+
+	.act-filters {
+		margin-top: 1.75rem;
+	}
+
+	.act-chips {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.5rem;
+	}
+
+	.act-grep,
+	.act-status {
+		font-family: var(--font-mono);
+		font-size: var(--text-small);
+		font-weight: 500;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--color-mist);
+	}
+
+	.act-grep {
+		margin-right: 0.375rem;
+	}
+
+	.act-status {
+		min-height: 1.25rem;
+		margin-top: 0.5rem;
+	}
+
+	.chip {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		min-height: 2.75rem;
+		padding: 0 0.875rem;
+		border: 1px solid var(--color-ink);
+		color: var(--color-ink);
+		font-family: var(--font-mono);
+		font-size: var(--text-small);
+		font-weight: 500;
+		letter-spacing: 0.08em;
+		line-height: 1;
+		text-transform: uppercase;
+		cursor: pointer;
+	}
+
+	.chip-count {
+		color: var(--color-mist);
+	}
+
+	.chip:hover {
+		background: var(--color-navy-deep);
+	}
+
+	.chip[aria-pressed='true'] {
+		background: var(--color-action);
+		color: var(--color-on-action);
+	}
+
+	.chip[aria-pressed='true'] .chip-count {
+		color: inherit;
+	}
+
+	/* The track. By default a vertical list: a 2px ink line down the left with a square node per stop, and per stop its
+	   frame, when, the activity and its text. */
+	.act-vp {
+		position: relative;
+		margin-top: 1.25rem;
+	}
+
+	.trail-line {
+		position: absolute;
+		left: 5px;
+		top: 0;
+		bottom: 0;
+		width: 2px;
+		background: var(--color-ink);
+	}
+
+	.trail-item {
+		--trail-hair: color-mix(in srgb, var(--color-ink) 16%, transparent);
+		position: relative;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 0.375rem;
+		padding: 1.375rem 0 1.375rem 2.5rem;
+		border-bottom: 1px solid var(--trail-hair);
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.trail-item {
+			transition: opacity 0.35s var(--ease-expo);
+		}
+	}
+
+	.trail-item.is-dim {
+		opacity: 0.22;
+	}
+
+	.trail-item::before {
+		content: '';
+		position: absolute;
+		left: 0;
+		top: 1.75rem;
+		box-sizing: border-box;
+		width: 12px;
+		height: 12px;
+		border: 2px solid var(--color-ink);
+		background: var(--color-ink);
+	}
+
+	.trail-item.is-next::before,
+	.trail-next::before {
+		background: var(--color-navy);
+	}
+
+	.trail-next::before {
+		border-style: dashed;
+	}
+
+	.trail-idx {
+		display: none;
+	}
+
+	/* Each stop carries its own frame: a grayscale photo, the founding year, HEAD, the next date on sky, or the dashed
+	   "what comes next". */
+	.trail-fig {
+		width: 10rem;
+		aspect-ratio: 3 / 2;
+		overflow: hidden;
+		background: var(--color-navy-deep);
+	}
+
+	.trail-fig img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		filter: grayscale(1) contrast(1.06);
+	}
+
+	.trail-fy {
+		display: grid;
+		place-items: center;
+		align-content: center;
+		gap: 0.25rem;
+		background: var(--color-action);
+		color: var(--color-on-action);
+		font-family: var(--font-mono);
+		font-size: var(--text-title);
+		font-weight: 300;
+		line-height: 1;
+		letter-spacing: -0.06em;
+	}
+
+	.trail-fy-date {
+		background: var(--color-stub);
+		color: var(--color-on-paper);
+	}
+
+	.trail-fy small {
+		font-size: var(--text-small);
+		font-weight: 600;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+	}
+
+	.trail-fy-next {
+		border: 2px dashed var(--color-ink);
+		background: none;
+		color: var(--color-ink);
+	}
+
+	.trail-fy-next svg {
+		width: 34%;
+		aspect-ratio: 1;
+		fill: currentColor;
+	}
+
+	.trail-when {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.5rem;
+		margin-top: 0.5rem;
+		font-family: var(--font-mono);
+		font-size: var(--text-label);
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: var(--color-mist);
+	}
+
+	.trail-when .demo-tag {
+		margin-left: 0;
+	}
+
+	.trail-title {
+		font-family: var(--font-display);
+		font-size: var(--text-title);
+		font-stretch: 112%;
+		font-weight: 760;
+		line-height: 1.1;
+		letter-spacing: -0.025em;
+		overflow-wrap: break-word;
+	}
+
+	.trail-text,
+	.trail-highlights {
+		max-width: 60ch;
+		color: var(--color-mist);
+		overflow-wrap: break-word;
+	}
+
+	.trail-highlights li {
+		display: inline;
+	}
+
+	.trail-highlights li:not(:last-child)::after {
+		content: ' · ';
+	}
+
+	.trail-links {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 1.5rem;
+	}
+
+	.trail-more {
+		display: inline-flex;
+		align-items: center;
+		min-height: 2.75rem;
+		font-weight: 600;
+		text-decoration: underline 2px;
+		text-underline-offset: 6px;
+	}
+
+	.trail-more:hover {
+		text-decoration-color: var(--color-stub);
+	}
+
+	@media (min-width: 47.5rem) {
+		.trail-item {
+			grid-template-columns: 7.5rem minmax(0, 2fr) minmax(0, 5fr) minmax(0, 4fr);
+			column-gap: 1.5rem;
+			align-items: center;
+		}
+
+		.trail-item::before {
+			top: calc(50% - 6px);
+		}
+
+		.trail-fig {
+			grid-row: 1 / span 3;
+			width: 100%;
+		}
+
+		.trail-when {
+			grid-row: 1 / span 3;
+			margin-top: 0;
+		}
+
+		.trail-title {
+			grid-column: 3;
+			grid-row: 1 / span 3;
+		}
+
+		.trail-text,
+		.trail-highlights,
+		.trail-links {
+			grid-column: 4;
+		}
+	}
+
+	.act-note {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.75rem;
+		min-height: 2.75rem;
+		margin-top: 1.75rem;
+		border-bottom: 2px solid currentColor;
+		font-weight: 600;
+		text-decoration: none;
+	}
+
+	.act-note svg {
+		width: 1.375rem;
+		height: 1.375rem;
+		fill: currentColor;
+	}
+
+	.act-note:hover {
+		border-bottom-color: var(--color-stub);
+	}
+
+	/* Pinned (editorial-motion.ts adds .is-h on a wide screen with motion): the section fills the screen and the track is
+	   one row that slides left; the line runs across the top in sky and a stop's node fills once it passes. To fit one
+	   screen the title takes one line, and the chips share a row with the Instagram note. */
+	.act.is-h {
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		min-height: 100vh;
+		padding-block: 5rem 1rem;
+		overflow: hidden;
+	}
+
+	.is-h > .wrap {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		grid-template-areas: 'head head' 'filters note' 'track track';
+		align-items: end;
+		column-gap: 2rem;
+	}
+
+	.is-h .act-head {
+		grid-area: head;
+	}
+
+	.is-h .sh-line {
+		display: inline-block;
+	}
+
+	.is-h .sh-line:not(:last-child) {
+		margin-right: 0.12em;
+	}
+
+	.is-h .act-count {
+		display: block;
+	}
+
+	.is-h .act-filters {
+		grid-area: filters;
+		position: relative;
+		margin-top: 1rem;
+	}
+
+	.is-h .act-status {
+		position: absolute;
+		margin-top: 0.25rem;
+	}
+
+	.is-h .act-note {
+		grid-area: note;
+	}
+
+	.is-h .act-vp {
+		grid-area: track;
+		margin-top: 1.25rem;
+		padding-top: 1.25rem;
+	}
+
+	.is-h .trail {
+		display: flex;
+		width: max-content;
+	}
+
+	.is-h .trail-item {
+		display: flex;
+		flex-direction: column;
+		align-items: stretch;
+		gap: 0.375rem;
+		width: clamp(21.25rem, 28vw, 26.25rem);
+		padding: 1.25rem 3rem 0 0;
+		border: 0;
+	}
+
+	.is-h .trail-item::before {
+		left: 0;
+		top: -5px;
+		background: var(--color-navy);
+	}
+
+	.is-h .trail-item.on::before {
+		border-style: solid;
+		background: var(--color-stub);
+	}
+
+	.is-h .trail-idx {
+		display: block;
+		font-family: var(--font-mono);
+		font-size: var(--text-title);
+		font-weight: 300;
+		line-height: 1;
+		letter-spacing: -0.06em;
+		color: var(--color-mist);
+	}
+
+	.is-h .trail-fig {
+		width: 100%;
+		height: min(18vh, 13rem);
+		aspect-ratio: auto;
+		margin: 0.25rem 0;
+	}
+
+	.is-h .trail-fig img {
+		width: 116%;
+		max-width: none;
+	}
+
+	.is-h .trail-fy {
+		font-size: var(--text-display);
+	}
+
+	.is-h .trail-fy-head {
+		font-size: var(--text-section);
+	}
+
+	.is-h .trail-when {
+		margin-top: 0;
+	}
+
+	/* A pinned stop has the height of one screen: long admin text is cut at two lines (all of it is still in the page,
+	   and the list without motion shows it whole). */
+	.is-h .trail-text {
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
+		overflow: hidden;
+	}
+
+	.is-h .trail-highlights {
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 1;
+		overflow: hidden;
+	}
+
+	.is-h .trail-links {
+		margin-top: -0.5rem;
+	}
+
+	.is-h .trail-line {
+		left: 0;
+		right: 0;
+		top: 0;
+		bottom: auto;
+		width: auto;
+		height: 2px;
+		background: var(--color-stub);
+		transform-origin: 0% 50%;
 	}
 }
 

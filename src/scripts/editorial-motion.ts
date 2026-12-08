@@ -1,6 +1,7 @@
 // The editorial layer of the choreography, started by motion.ts once GSAP is loaded: the hero's lines rise out of their
 // masks while its photo frame opens, section headings rise (word by word, or line by line out of their masks), tickets
-// are dealt in and their stubs tear along the perforation while the day's digits roll, news and the forum window enter, buttons lean toward a fine pointer, and the footer logo makes
+// are dealt in and their stubs tear along the perforation while the day's digits roll, the Actividades track pins and
+// slides on a wide screen, news and the forum window enter, buttons lean toward a fine pointer, and the footer logo makes
 // one full turn that ends exactly at the bottom of the page. Transform, opacity and clip paths only.
 // The pre-motion state of everything here lives behind `html.motion` in global.css, so a failure on the way (the
 // `motion` class is removed) leaves the page complete, and reduced motion never gets this far.
@@ -8,7 +9,7 @@
 import type { gsap } from 'gsap';
 import type { ScrollTrigger } from 'gsap/ScrollTrigger';
 import type { SplitText } from 'gsap/SplitText';
-import { dealTilt, magnetOffset } from './editorial';
+import { dealTilt, magnetOffset, trackHead, trackScroll } from './editorial';
 import type { MotionPlan } from './motion-policy';
 
 export interface EditorialKit {
@@ -33,6 +34,10 @@ const RISE = 135;
 
 // How many digits roll past before a ticket's day digit lands on its own.
 const ROLL = 6;
+
+// Where the Actividades track pins and slides: a wide screen, tall enough for the pinned track and every link on it
+// (shorter, the list stays) and not so tall it would show the whole list anyway.
+const TRACK_QUERY = '(min-width: 64rem) and (min-height: 50rem) and (max-height: 87.5rem)';
 
 // What rises in after the hero's headline and photo; its pre-motion state is in global.css.
 const HERO_RISE = '.hero .hero-meta > *, .hero .hero-cta, .hero .hero-mini, .hero .hero-cap';
@@ -71,15 +76,11 @@ function lineHeadings({ gsap }: EditorialKit) {
 	);
 }
 
-// The other section headings rise word by word (not the lined ones, nor the Actividades opener, which has its own moment,
-// nor the Novedades title, which decrypts).
+// The other section headings rise word by word (not the lined ones, nor the Novedades title, which decrypts).
 function headings({ gsap, SplitText }: EditorialKit) {
 	if (!SplitText) return;
 	qa('main .h2-xl')
-		.filter(
-			(heading) =>
-				heading.id !== 'actividades-title' && !heading.classList.contains('sh-lines') && !q('[data-decrypt]', heading),
-		)
+		.filter((heading) => !heading.classList.contains('sh-lines') && !q('[data-decrypt]', heading))
 		.forEach((heading) => {
 			const split = SplitText.create(heading, { type: 'words', mask: 'words', wordsClass: 'split-word' });
 			gsap.from(split.words, {
@@ -163,6 +164,107 @@ function tickets({ gsap }: EditorialKit) {
 	});
 }
 
+// The Actividades track on a wide screen with a real viewport (a very tall one keeps the list): the section pins and the
+// track slides left; a line draws across, a stop's node fills once the line's head passes it and the counter follows.
+// Frames that start off screen open as they come in from the right, and every photo drifts against the track. Focus that
+// lands on a link of the track scrolls the page to where that stop shows, so the keyboard reaches every stop.
+function activitiesTrack({ gsap }: EditorialKit) {
+	const section = q<HTMLElement>('[data-act]');
+	const viewport = q<HTMLElement>('[data-act-vp]');
+	const trail = q<HTMLElement>('[data-trail]');
+	const line = q<HTMLElement>('[data-act-line]');
+	if (!section || !viewport || !trail || !line) return;
+	const counter = q<HTMLElement>('[data-act-at]', section);
+	const items = qa<HTMLElement>('[data-trail-item]', trail);
+	gsap.matchMedia().add(TRACK_QUERY, () => {
+		section.classList.add('is-h');
+		const distance = () => Math.max(0, trail.scrollWidth - viewport.clientWidth);
+		gsap.set(line, { scaleX: 0.15 });
+		let shown = -1;
+		const slide = gsap.to(trail, {
+			x: () => -distance(),
+			ease: 'none',
+			scrollTrigger: {
+				trigger: section,
+				start: 'top top',
+				end: () => `+=${Math.round(distance() + window.innerHeight * 0.4)}`,
+				pin: true,
+				scrub: 0.6,
+				invalidateOnRefresh: true,
+				// The pin adds room below it: it measures before the triggers further down the page.
+				refreshPriority: 1,
+			},
+			// The tween renders once while it is being created, before `slide` is assigned: its progress comes from `this`.
+			onUpdate(this: gsap.core.Tween) {
+				const head = trackHead(this.progress(), distance(), viewport.clientWidth);
+				gsap.set(line, { scaleX: head.scale });
+				let reached = 0;
+				items.forEach((item, index) => {
+					const on = item.offsetLeft <= head.x;
+					item.classList.toggle('on', on);
+					if (on) reached = index;
+				});
+				if (counter && reached !== shown) {
+					shown = reached;
+					counter.textContent = String(reached + 1).padStart(2, '0');
+				}
+			},
+		});
+		qa<HTMLElement>('.trail-fig', trail).forEach((frame) => {
+			const stop = frame.parentElement as HTMLElement;
+			if (stop.offsetLeft > viewport.clientWidth * 0.7)
+				gsap.fromTo(
+					frame,
+					{ clipPath: 'inset(0% 0% 0% 100%)' },
+					{
+						clipPath: 'inset(0% 0% 0% 0%)',
+						ease: 'none',
+						scrollTrigger: {
+							trigger: frame,
+							containerAnimation: slide,
+							start: 'left 100%',
+							end: 'left 70%',
+							scrub: true,
+						},
+					},
+				);
+			const img = q('img', frame);
+			if (img)
+				gsap.fromTo(
+					img,
+					{ xPercent: 0 },
+					{
+						xPercent: -13,
+						ease: 'none',
+						scrollTrigger: {
+							trigger: frame,
+							containerAnimation: slide,
+							start: 'left right',
+							end: 'right left',
+							scrub: true,
+						},
+					},
+				);
+		});
+		const reach = (event: FocusEvent) => {
+			const stop = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-trail-item]') : null;
+			const pin = slide.scrollTrigger;
+			if (!stop || !pin) return;
+			// The browser may have scrolled the clipped viewport to show the link; the slide is what moves the track.
+			viewport.scrollLeft = 0;
+			const top = trackScroll(stop.offsetLeft, distance(), viewport.clientWidth, pin.start, pin.end);
+			window.scrollTo({ top, behavior: 'instant' });
+		};
+		trail.addEventListener('focusin', reach);
+		return () => {
+			trail.removeEventListener('focusin', reach);
+			section.classList.remove('is-h');
+			items.forEach((item) => item.classList.remove('on'));
+			if (counter) counter.textContent = '01';
+		};
+	});
+}
+
 // The footer logo turns once as the footer scrolls in and finishes upright exactly when the page ends (the trigger ends at
 // the footer's bottom meeting the window's bottom); the wordmark slides in alongside.
 function footer({ gsap }: EditorialKit) {
@@ -218,6 +320,7 @@ export function initEditorial(kit: EditorialKit) {
 	headings(kit);
 	entrances(kit);
 	tickets(kit);
+	activitiesTrack(kit);
 	footer(kit);
 	if (kit.plan.magnetic) magnets(kit);
 }

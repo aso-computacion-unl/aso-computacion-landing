@@ -3,6 +3,7 @@
 // ./fallback.json as the committed snapshot used when the admin is unreachable. Edit that, not this, for real content.
 
 import type { Locale } from '../i18n/locales';
+import type { DemoPhotos } from '../lib/admin-content/activity-photo';
 import { activityTypes } from '../lib/admin-content/model';
 import type { BoardFun, FaqItem, Photo, Pillar, SiteCopy, TimelineEntry } from '../lib/admin-content/model';
 
@@ -208,6 +209,20 @@ export const demoEvents: Omit<TimelineEntry, 'kind'>[] = [
 		image: { src: tallerGit, alt: 'Foto de ejemplo: estudiantes ríen mientras trabajan con laptops en una biblioteca' },
 	},
 ];
+
+// DEMO (S3): the photo an activity shows in the Actividades track while the admin has none for it
+// (src/lib/admin-content/activity-photo.ts): the one paired with a demo activity, else one per type, else the default.
+// Stock photos (src/assets/demo/SOURCES.md) that do not show the activity, so the track gives them no alt text.
+export const demoActivityPhotos: DemoPhotos = {
+	byId: Object.fromEntries(demoEvents.flatMap(({ id, image }) => (image ? [[id, { ...image, alt: '' }]] : []))),
+	byType: {
+		taller: { src: tallerGit, alt: '' },
+		charla: { src: charlaCiberseguridad, alt: '' },
+		evento: { src: hackaton, alt: '' },
+		comunidad: { src: colectivoA, alt: '' },
+	},
+	fallback: { src: feriaProyectos, alt: '' },
+};
 
 // DEMO: the "contribute" call to action (invented copy; the Instagram DM channel is real). The board has no open
 // seats, so this never invites people to join the ASO: it invites ideas, feedback and community. No statistics, no

@@ -333,12 +333,12 @@ test.describe('registration from the admin', () => {
 			await open(page, `${site.url}/`);
 			await expect(page.locator('#evento-taller-pasado')).toHaveCount(0);
 			await expect(ticket(page, 'taller-pasado')).toHaveCount(0);
-			const past = page.locator('li.commit', { hasText: 'Taller pasado' });
+			const past = page.locator('#actividades .trail-item', { hasText: 'Taller pasado' });
 			await expect(past).toHaveCount(1);
-			await expect(past.locator('.reg, .reg-calendar')).toHaveCount(0);
-			// No extras: the card holds only the way to its free pass, with no action and no calendar.
+			await expect(past.locator('a')).toHaveCount(0);
+			// No extras: the stop holds only the way to its free pass, with no action and no calendar.
 			const bare = card(page, 'sin-extras');
-			await expect(bare.locator('.reg a')).toHaveCount(1);
+			await expect(bare.locator('a')).toHaveCount(1);
 			await expect(bare.getByRole('link', { name: /Ver el boleto/ })).toHaveAttribute(
 				'href',
 				'#inscripciones-sin-extras',
@@ -711,9 +711,9 @@ test.describe('registration from the admin', () => {
 					calendar(admin.url, slug),
 				);
 			}
-			// One calendar link per event on its ticket; the cards of the activity graph repeat theirs.
+			// One calendar link per event, on its ticket: the Actividades track points to the ticket instead.
 			await expect(page.locator('#inscripciones .tk-cal')).toHaveCount(4);
-			await expect(page.locator('li.commit').getByRole('link', { name: /Añadir al calendario/ })).toHaveCount(4);
+			await expect(page.locator('#actividades a[href$=".ics"]')).toHaveCount(0);
 		});
 
 		test('prints one Event per upcoming event that has schema values, with its registration as the offer', async ({
@@ -791,7 +791,7 @@ test.describe('registration from the admin', () => {
 		}) => {
 			await open(page, `${legacySite.url}/`);
 			await expect(card(page, 'taller-abierto')).toHaveCount(1);
-			await expect(page.locator('[data-reg], .tk-cal, .reg-calendar')).toHaveCount(0);
+			await expect(page.locator('[data-reg], .tk-cal')).toHaveCount(0);
 			expect(await ldEvents(page)).toEqual([]);
 		});
 	});
@@ -806,7 +806,7 @@ test.describe('registration from the admin', () => {
 			expect(foreignOutput).toContain('not on the admin origin');
 			expect(mainOutput).not.toContain('not on the admin origin');
 			await open(page, `${foreignSite.url}/`);
-			await expect(page.locator('[data-reg-action], .tk-cal, .reg-calendar')).toHaveCount(0);
+			await expect(page.locator('[data-reg-action], .tk-cal')).toHaveCount(0);
 			await expect(page.locator('#inscripciones .tk:not(.tk-free)')).toHaveCount(0);
 		});
 

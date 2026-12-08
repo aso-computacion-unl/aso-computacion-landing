@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { activityTypes } from '../lib/admin-content/model';
-import { dictionaries, metaLabel, typeLabel, useTranslations } from './ui';
+import { dictionaries, typeLabel, useTranslations } from './ui';
 
 describe('ui dictionaries', () => {
 	it('has the same keys in Spanish and English, with no empty value', () => {
@@ -66,15 +66,5 @@ describe('typeLabel', () => {
 
 	it('falls back to the raw value for an unknown type', () => {
 		expect(typeLabel('en', 'otro')).toBe('otro');
-	});
-});
-
-describe('metaLabel', () => {
-	it('translates the card meta keys and leaves unknown ones alone', () => {
-		expect(metaLabel('es', 'hora')).toBe('hora');
-		expect(metaLabel('en', 'hora')).toBe('time');
-		expect(metaLabel('en', 'lugar')).toBe('place');
-		expect(metaLabel('en', 'para')).toBe('for');
-		expect(metaLabel('en', 'otro')).toBe('otro');
 	});
 });

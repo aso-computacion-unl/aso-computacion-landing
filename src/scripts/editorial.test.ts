@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { DEAL_TILTS, dealTilt, magnetOffset } from './editorial';
+import { DEAL_TILTS, dealTilt, magnetOffset, trackHead, trackScroll } from './editorial';
 import { ISOTYPE_LEFT, ISOTYPE_RIGHT, ISOTYPE_VIEWBOX } from './editorial-isotype';
 
 describe('dealTilt', () => {
@@ -13,6 +13,29 @@ describe('dealTilt', () => {
 	it('keeps neighbours on opposite sides and the tilt small enough to read as a card, not a spin', () => {
 		expect(Math.sign(dealTilt(0))).not.toBe(Math.sign(dealTilt(1)));
 		for (const tilt of DEAL_TILTS) expect(Math.abs(tilt)).toBeLessThanOrEqual(4);
+	});
+});
+
+describe('trackHead', () => {
+	it('draws the line from 15% to 85% of the screen while the track slides its whole distance', () => {
+		expect(trackHead(0, 2000, 1000)).toEqual({ scale: 0.15, x: 150 });
+		const end = trackHead(1, 2000, 1000);
+		expect(end.scale).toBeCloseTo(0.85);
+		expect(end.x).toBeCloseTo(2850);
+	});
+});
+
+describe('trackScroll', () => {
+	it('scrolls the page to where the stop shows a tenth of the screen in from the left', () => {
+		// A stop 1100px along a track that slides 2000px while the page scrolls from 500 to 3300.
+		expect(trackScroll(1100, 2000, 1000, 500, 3300)).toBeCloseTo(500 + (1000 / 2000) * 2800);
+	});
+
+	it('never scrolls before the pin or past the end of the slide', () => {
+		expect(trackScroll(0, 2000, 1000, 500, 3300)).toBe(500);
+		expect(trackScroll(9000, 2000, 1000, 500, 3300)).toBe(3300);
+		// A track that fits needs no slide: its stops show at the start of the pin.
+		expect(trackScroll(800, 0, 1000, 500, 900)).toBe(500);
 	});
 });
 
