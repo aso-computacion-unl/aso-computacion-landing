@@ -1226,7 +1226,8 @@
 		}
 	}
 
-	/* Actions: solid ink and outlined ink; the outlined one's hover stays a tint so the two never look alike. */
+	/* Actions: solid ink and outlined ink; the outlined one's hover stays a tint so the two never look alike. The tickets
+	   and the Inscripciones head use the same pair (`ink-btn`: solid, `ink-btn-line`: outlined). */
 	.hero-cta {
 		grid-area: cta;
 		display: flex;
@@ -1235,7 +1236,8 @@
 		margin: clamp(1.5rem, 3vw, 2.5rem) 0 1.75rem;
 	}
 
-	.hero-btn {
+	.hero-btn,
+	.ink-btn {
 		display: inline-flex;
 		align-items: center;
 		min-height: 4rem;
@@ -1249,17 +1251,21 @@
 		text-decoration: none;
 	}
 
-	.hero-btn:hover {
+	.hero-btn:hover,
+	.ink-btn:hover {
 		background: var(--color-navy-deep);
 	}
 
 	.hero-btn-primary,
-	.hero-btn-primary:hover {
+	.hero-btn-primary:hover,
+	.ink-btn:not(.ink-btn-line),
+	.ink-btn:not(.ink-btn-line):hover {
 		background: var(--color-action);
 		color: var(--color-on-action);
 	}
 
-	.hero-btn-primary:hover {
+	.hero-btn-primary:hover,
+	.ink-btn:not(.ink-btn-line, .is-disabled):hover {
 		border-color: color-mix(in srgb, var(--color-action) 86%, var(--color-navy));
 		background: color-mix(in srgb, var(--color-action) 86%, var(--color-navy));
 	}
@@ -3233,250 +3239,227 @@ html.motion .forum-app {
 		color: var(--color-ink);
 	}
 
-	/* Inscripciones (S4): one full-width strip of white paper per activity, on a surface a step darker than the sections
-	   around it. The notches cut into the strip take the colour of that surface. A phone gets the narrow variant: the stub
-	   stays at the left and the action column moves under the body. */
-	.tk-section {
-		--tk-notch: var(--color-navy-deep);
-		background: var(--color-navy-deep);
-	}
-
-	/* Light theme: the page is the surface that is not white, so the notches take the page colour. */
-	:root[data-theme='light'] .tk-section {
-		--tk-notch: var(--color-navy);
-		background: var(--color-navy);
-	}
-
-	.tk-list {
-		display: grid;
-		gap: 0.75rem;
-		margin-top: var(--spacing-head);
-	}
-
-	@media (min-width: 40rem) {
-		.tk-list {
-			gap: 0.875rem;
-		}
-	}
-
-	.tk-item {
-		display: flex;
-		min-width: 0;
-	}
-
-	.tk {
-		--tk-stub: 4.75rem;
-		position: relative;
-		display: grid;
-		flex: 1;
-		grid-template-columns: var(--tk-stub) minmax(0, 1fr);
-		grid-template-areas:
-			'date body'
-			'date act';
-		min-width: 0;
-		border-radius: 6px;
-		background: var(--color-paper);
-		box-shadow: 0 4px 0 var(--color-paper-edge);
-		color: var(--color-on-paper);
-	}
-
-	@media (min-width: 40rem) {
-		.tk {
-			--tk-stub: 9.25rem;
-			grid-template-columns: var(--tk-stub) minmax(0, 1fr) auto;
-			grid-template-areas: 'date body act';
-			min-height: 8rem;
-		}
-	}
-
-	/* The editorial hover: the strip lifts off a hard red offset shadow. */
-	@media (hover: hover) {
-		.tk:hover {
-			box-shadow: 8px 8px 0 var(--color-signal);
-		}
-	}
-
-	@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-		.tk {
-			transition:
-				transform 0.55s var(--ease-expo),
-				box-shadow 0.55s var(--ease-expo);
-		}
-
-		.tk:hover {
-			transform: translateX(4px);
-		}
-	}
-
-	/* The date stub: the day as the big numeral, month and year under it. It is decoration (the body says the date). */
-	.tk-date {
-		grid-area: date;
-		display: grid;
-		place-content: center;
-		padding: 0.75rem 0.25rem;
-		border-radius: 6px 0 0 6px;
-		text-align: center;
-	}
-
-	.tk-day b {
-		display: block;
-		font-family: var(--font-display);
-		font-stretch: 125%;
-		font-weight: 800;
-		font-size: var(--text-section);
-		line-height: 0.85;
-		letter-spacing: -0.06em;
-	}
-
-	.tk-day > span {
-		display: block;
-		margin-top: 0.5rem;
-		font-family: var(--font-mono);
-		font-size: var(--text-small);
-		font-weight: 600;
+	/* The two sections' heads: a plain mono eyebrow (no numbered badge, no red), the title as masked lines. */
+	:is(.tk-section, .act) .eyebrow {
+		margin-bottom: 1.125rem;
+		padding-bottom: 0;
+		border-bottom: 0;
 		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--color-mist);
+	}
+
+	:is(.tk-section, .act) .eyebrow::before {
+		content: none;
+	}
+
+	/* A heading set as lines: each line is the mask it rises out of (editorial-motion.ts), with room above for the
+	   accents (É, Ó). The last line is the narrow, light counter-voice. */
+	.sh-lines {
+		font-weight: 860;
+		line-height: 0.92;
 		text-transform: uppercase;
 	}
 
-	@media (min-width: 40rem) {
-		.tk-day > span {
-			font-size: var(--text-label);
-			letter-spacing: 0.12em;
+	.sh-line {
+		display: block;
+		overflow: hidden;
+		padding: 0.22em 0.1em 0.04em;
+		margin: -0.22em -0.1em 0;
+	}
+
+	.sh-line > span {
+		display: block;
+	}
+
+	.sh-lite {
+		font-weight: 240;
+		font-stretch: 75%;
+		letter-spacing: -0.025em;
+	}
+
+	/* The sign-up call at the right of the Inscripciones head (under it on a phone, as wide as the page). */
+	.tk-signup {
+		display: flex;
+		flex-direction: column;
+		align-items: stretch;
+		gap: 0.875rem;
+	}
+
+	@media (min-width: 47.5rem) {
+		.tk-signup {
+			align-items: flex-end;
 		}
 	}
 
-	/* A phone has no room for the year in the stub; the numeral and the month are enough. */
-	.tk-year {
-		display: none;
+	.tk-signup-say {
+		font-family: var(--font-mono);
+		font-size: var(--text-label);
+		font-weight: 500;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--color-mist);
 	}
 
-	@media (min-width: 40rem) {
-		.tk-year {
-			display: inline;
+	.tk-signup-btn {
+		justify-content: space-between;
+		gap: 1.125rem;
+		min-height: 4.75rem;
+		padding-inline: 2rem;
+		font-size: var(--text-lead);
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.tk-signup-btn span {
+			transition: transform 0.35s var(--ease-expo);
+		}
+
+		.tk-signup-btn:hover span {
+			transform: translateX(6px);
 		}
 	}
 
-	/* The perforation: a dashed tear line down the stub's edge with a notch cut out at the top and at the bottom. */
-	.tk-perf {
-		position: absolute;
-		top: 0;
-		bottom: 0;
-		left: var(--tk-stub);
-		width: 0;
-		pointer-events: none;
+	@media (min-width: 64rem) {
+		.tk-section .section-head.has-aside {
+			grid-template-columns: minmax(0, 1fr) auto;
+		}
 	}
 
-	.tk-perf::before {
-		content: '';
-		position: absolute;
-		top: 0.625rem;
-		bottom: 0.625rem;
-		left: -2px;
-		border-left: 2px dashed var(--color-paper);
+	/* The tickets: the main part (date column and body) and the stub, split by a dashed perforation. Side by side from
+	   1025px; below, the stub hangs under the main part. A phone stacks the date column over the body. */
+	.tk-list {
+		display: grid;
+		gap: clamp(1.75rem, 3vw, 2.75rem);
+		margin-top: var(--spacing-head);
 	}
 
-	.tk-perf::after {
-		content: '';
-		position: absolute;
-		top: -0.5rem;
-		bottom: -0.5rem;
-		left: -0.5rem;
-		width: 1rem;
-		background:
-			radial-gradient(circle 0.5rem at center, var(--tk-notch) 97%, transparent) top / 100% 1rem no-repeat,
-			radial-gradient(circle 0.5rem at center, var(--tk-notch) 97%, transparent) bottom / 100% 1rem no-repeat;
-	}
-
-	/* A single column that can shrink: an auto column would grow to the longest unbroken word of the admin's text. */
-	.tk-body {
-		grid-area: body;
+	.tk {
+		--tk-line: 2px solid var(--color-ink);
+		--tk-perf: 2px dashed var(--color-ink);
+		--hair: color-mix(in srgb, var(--color-ink) 24%, transparent);
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
-		align-content: center;
-		gap: 0.5rem;
-		min-width: 0;
-		padding: 1rem 1rem 0.5rem 1.125rem;
-		overflow-wrap: break-word;
+		color: var(--color-ink);
 	}
 
-	@media (min-width: 40rem) {
-		.tk-body {
-			gap: 0.625rem;
-			padding: 1.375rem 1.75rem;
+	.tk-main {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		border: var(--tk-line);
+		border-bottom: var(--tk-perf);
+		background: var(--color-navy);
+	}
+
+	.tk-main > *,
+	.tk-act {
+		min-width: 0;
+		padding: clamp(1.25rem, 2.6vw, 2.5rem);
+	}
+
+	.tk-when {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-end;
+		justify-content: space-between;
+		gap: 1rem 1.5rem;
+		border-bottom: 1px solid var(--hair);
+	}
+
+	@media (min-width: 47.5rem) {
+		.tk-main {
+			grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+		}
+
+		.tk-when {
+			flex-direction: column;
+			align-items: flex-start;
+			border-bottom: 0;
+			border-right: 1px solid var(--hair);
 		}
 	}
 
-	/* "Boleto 001 · jue 12 nov" and, when the activity takes a registration, how it signs up. */
+	.tk-no,
+	.tk-top,
+	.tk-facts dt {
+		font-family: var(--font-mono);
+		font-size: var(--text-label);
+		font-weight: 500;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--color-mist);
+	}
+
+	.tk-day {
+		display: flex;
+		flex-direction: column;
+		gap: 0.5rem;
+	}
+
+	.tk-day b {
+		font-family: var(--font-mono);
+		font-size: var(--text-giant);
+		font-weight: 300;
+		line-height: 1;
+		letter-spacing: -0.07em;
+	}
+
+	.tk-day > span {
+		font-family: var(--font-display);
+		font-size: var(--text-title);
+		font-stretch: 125%;
+		font-weight: 860;
+		line-height: 1;
+		letter-spacing: -0.03em;
+		text-transform: uppercase;
+	}
+
+	/* The digits of the day roll up to their value (editorial-motion.ts): each one is a one-digit window on a strip. */
+	.tk-roll {
+		display: inline-block;
+		height: 1em;
+		overflow: hidden;
+		vertical-align: top;
+	}
+
+	.tk-roll > span,
+	.tk-roll > span > span {
+		display: block;
+	}
+
+	.tk-roll > span > span {
+		height: 1em;
+	}
+
 	.tk-top {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 0.375rem 0.5rem;
-		font-family: var(--font-mono);
-		font-size: var(--text-small);
-		font-weight: 600;
-		letter-spacing: 0.12em;
-		line-height: 1.2;
-		text-transform: uppercase;
-		color: var(--color-paper-soft);
-	}
-
-	.tk-top .demo-tag {
-		margin-left: 0;
-		border-color: var(--color-paper-soft);
-		color: var(--color-paper-soft);
-	}
-
-	/* The ticket's number and its separator are left to the wider strips. */
-	.tk-no,
-	.tk-top > [aria-hidden='true'] {
-		display: none;
-	}
-
-	@media (min-width: 40rem) {
-		.tk-no,
-		.tk-top > [aria-hidden='true'] {
-			display: inline;
-		}
+		gap: 0.5rem 0.875rem;
 	}
 
 	.tk-chip {
-		display: inline-flex;
-		align-items: center;
-		padding: 0.3125rem 0.5rem;
-		box-shadow: inset 0 0 0 1px var(--color-on-paper);
-		color: var(--color-on-paper);
+		padding: 0.25rem 0.625rem;
+		border: 1px solid var(--color-ink);
+		color: var(--color-ink);
 		letter-spacing: 0.06em;
-		line-height: 1;
-		white-space: nowrap;
 	}
 
 	.tk-title {
+		margin: 0.875rem 0 0;
 		font-family: var(--font-display);
-		font-stretch: 125%;
-		font-weight: 800;
-		font-size: var(--text-lead);
-		line-height: 1.1;
-		letter-spacing: -0.025em;
-		color: var(--color-on-paper);
-		overflow-wrap: anywhere;
+		font-size: var(--text-title);
+		font-stretch: 118%;
+		font-weight: 820;
+		line-height: 1.05;
+		letter-spacing: -0.03em;
+		overflow-wrap: break-word;
 	}
 
-	@media (min-width: 40rem) {
-		.tk-title {
-			font-size: var(--text-title);
-		}
-	}
-
-	/* Time, place and audience on one mono line; the labels are for assistive technology. */
 	.tk-facts {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.25rem 1.375rem;
-		font-family: var(--font-mono);
-		font-size: var(--text-label);
-		line-height: 1.4;
-		color: var(--color-paper-soft);
+		gap: 0.875rem 2.5rem;
+		margin-top: 1.5rem;
 	}
 
 	.tk-facts > div {
@@ -3484,70 +3467,83 @@ html.motion .forum-app {
 	}
 
 	.tk-facts dd {
-		overflow-wrap: anywhere;
+		font-weight: 650;
+		overflow-wrap: break-word;
 	}
 
 	.tk-fact-time dd {
-		font-weight: 600;
-		color: var(--color-on-paper);
+		font-family: var(--font-mono);
+		font-weight: 500;
 	}
 
-	.tk-fact-for {
-		display: none;
-	}
-
-	@media (min-width: 40rem) {
-		.tk-fact-for {
-			display: block;
-		}
+	.tk-body > .tk-dl {
+		margin-top: 1.25rem;
 	}
 
 	.tk-dl {
 		font-family: var(--font-mono);
-		font-size: var(--text-small);
+		font-size: var(--text-label);
 		line-height: 1.5;
-		color: var(--color-paper-soft);
+		color: var(--color-mist);
+		overflow-wrap: break-word;
 	}
 
-	.tk-body .tk-hint {
-		display: none;
-	}
-
-	@media (min-width: 40rem) {
-		.tk-body .tk-hint {
-			display: inline;
-		}
-	}
-
-	/* The column that differs per activity: seats and the way in, or free entry and the calendar. */
+	/* The stub: what differs per activity on top, the actions at its foot. It tears along the perforation while the
+	   ticket scrolls in (editorial-motion.ts), pivoting on the corner that stays attached. */
 	.tk-act {
-		grid-area: act;
-		display: grid;
-		align-content: center;
-		gap: 0.5rem;
-		min-width: 0;
-		padding: 0 1rem 1rem 1.125rem;
+		display: flex;
+		flex-direction: column;
+		justify-content: space-between;
+		gap: 1.5rem;
+		margin-top: -2px;
+		border: var(--tk-line);
+		border-top: var(--tk-perf);
+		background: var(--color-navy);
+		transform-origin: 100% 0%;
 	}
 
-	@media (min-width: 40rem) {
-		.tk-act {
-			justify-items: end;
-			min-width: 15rem;
-			padding: 1.375rem 1.75rem 1.375rem 0;
-			text-align: right;
+	@media (min-width: 64.0625rem) {
+		.tk {
+			grid-template-columns: minmax(0, 1fr) minmax(0, 20rem);
 		}
+
+		.tk-main {
+			border-bottom: var(--tk-line);
+			border-right: var(--tk-perf);
+		}
+
+		.tk-act {
+			margin: 0 0 0 -2px;
+			border-top: var(--tk-line);
+			border-left: var(--tk-perf);
+			transform-origin: 0% 100%;
+		}
+	}
+
+	.tk-say {
+		display: grid;
+		gap: 0.75rem;
+	}
+
+	.tk-entry {
+		font-family: var(--font-display);
+		font-size: var(--text-title);
+		font-stretch: 125%;
+		font-weight: 860;
+		line-height: 0.9;
+		letter-spacing: -0.04em;
+		text-transform: uppercase;
+	}
+
+	.tk-entry span {
+		display: block;
+		font-weight: 240;
+		font-stretch: 75%;
 	}
 
 	.tk-seat {
 		display: grid;
 		gap: 0.5rem;
-		min-width: 0;
-	}
-
-	@media (min-width: 40rem) {
-		.tk-seat {
-			justify-items: end;
-		}
 	}
 
 	.tk-seat:not(:has(> .tk-seat-n:not([hidden]), > [data-seat-shown])) {
@@ -3555,7 +3551,7 @@ html.motion .forum-app {
 	}
 
 	/* The meter appears when the admin answers. Until it has answered (or failed to) its place is held, unseen, so the
-	   strips do not grow under the reader. src/scripts/seats.ts marks the section once done. */
+	   tickets do not grow under the reader. src/scripts/seats.ts marks the section once done. */
 	.tk-seat [data-seat-slot] {
 		display: none;
 	}
@@ -3569,55 +3565,56 @@ html.motion .forum-app {
 		visibility: hidden;
 	}
 
+	/* The number and, once the admin answers, the live dot share the first line; the words take the second, so the ticket
+	   keeps its height when "cupos" becomes "cupos libres de 40". */
 	.tk-seat-n {
-		display: flex;
-		flex-wrap: wrap;
+		display: grid;
+		grid-template-areas: 'num live' 'label label';
+		grid-template-columns: auto minmax(0, 1fr);
 		align-items: baseline;
-		gap: 0.125rem 0.5rem;
-		font-family: var(--font-display);
-		font-stretch: 125%;
-		font-weight: 800;
-		font-size: var(--text-lead);
+		gap: 0.375rem 0.75rem;
+		font-family: var(--font-mono);
+		font-size: var(--text-display);
+		font-weight: 300;
 		line-height: 1;
-		letter-spacing: -0.02em;
+		letter-spacing: -0.06em;
 	}
 
-	@media (min-width: 40rem) {
-		.tk-seat-n {
-			justify-content: flex-end;
-		}
+	[data-seat-num] {
+		grid-area: num;
 	}
 
 	.tk-seat-n small {
-		font-family: var(--font-mono);
-		font-stretch: 100%;
+		grid-area: label;
 		font-size: var(--text-label);
 		font-weight: 500;
-		letter-spacing: 0;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--color-mist);
 	}
 
 	/* Seats that come from the admin and not from the build say so, with a dot that breathes. */
 	.tk-live {
+		grid-area: live;
 		display: inline-flex;
 		align-items: center;
 		gap: 0.5rem;
-		font-family: var(--font-mono);
-		font-stretch: 100%;
-		font-size: var(--text-small);
+		font-size: var(--text-label);
 		font-weight: 500;
-		letter-spacing: 0;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--color-mist);
 	}
 
 	.tk-live[hidden] {
 		display: none;
 	}
 
+	/* The dot and the meter take the ticket's accent (src/styles/sections.css). */
 	.tk-live::before {
 		content: '';
 		width: 0.5rem;
 		height: 0.5rem;
-		border-radius: 50%;
-		background: var(--color-on-paper);
 	}
 
 	@media (prefers-reduced-motion: no-preference) {
@@ -3633,33 +3630,22 @@ html.motion .forum-app {
 	}
 
 	.tk-meter {
-		width: 100%;
 		height: 0.375rem;
-		background: color-mix(in srgb, var(--color-on-paper) 14%, transparent);
+		background: var(--color-navy-deep);
 		overflow: hidden;
-	}
-
-	@media (min-width: 40rem) {
-		.tk-meter {
-			width: 10rem;
-		}
 	}
 
 	.tk-meter i {
 		display: block;
 		height: 100%;
-		background: var(--color-on-paper);
 	}
 
-	/* Why a ticket stopped taking registrations: a navy label, not a colour edge. */
+	/* Why a ticket stopped taking registrations: an ink label, not a colour edge. */
 	.tk-state {
 		padding: 0.625rem 0.875rem;
-		background: var(--color-on-paper);
-		color: #fff;
-		font-family: var(--font-display);
-		font-stretch: 112%;
-		font-weight: 700;
-		font-size: var(--text-secondary);
+		background: var(--color-action);
+		color: var(--color-on-action);
+		font-weight: 650;
 		line-height: 1.3;
 	}
 
@@ -3667,192 +3653,43 @@ html.motion .forum-app {
 		display: none;
 	}
 
-	/* The action is the paper Button (white on navy, as on every ticket): full width on a phone, as wide as its text
-	   otherwise. */
-	.tk-action {
-		--lift: 4px;
-		display: block;
+	.tk-actions {
+		display: grid;
+		gap: 0.75rem;
+	}
+
+	.tk-actions .ink-btn {
+		justify-content: space-between;
+		gap: 1rem;
 		width: 100%;
 	}
 
-	@media (min-width: 40rem) {
-		.tk-action {
-			width: auto;
-		}
+	.tk-cal-text {
+		display: grid;
+		gap: 0.375rem;
+		line-height: 1.15;
 	}
 
-	.tk-action .btn-face {
-		justify-content: center;
-		height: auto;
-		min-height: 3rem;
-		padding-block: 0.625rem;
-		line-height: 1.2;
-	}
-
-	@media (min-width: 40rem) {
-		.tk-action .btn-face {
-			justify-content: space-between;
-			padding-inline: 1.25rem;
-		}
-	}
-
-	.tk-action:focus-visible {
-		outline-color: var(--color-on-paper);
-	}
-
-	.tk-action.is-disabled {
-		opacity: 0.55;
-		cursor: not-allowed;
-	}
-
-	.tk-action.is-disabled:hover .btn-face,
-	.tk-action.is-disabled:focus-visible .btn-face {
-		transform: translateY(calc(var(--lift) * -1));
-	}
-
-	.tk-action.is-disabled:hover .btn-glyph,
-	.tk-action.is-disabled:focus-visible .btn-glyph {
-		transform: none;
-	}
-
-	/* A pass with no registration says so once, in a chip, and offers its calendar link. On a phone they share a row. */
-	.tk-entry {
-		justify-self: start;
-		padding: 0.4375rem 0.625rem;
-		background: color-mix(in srgb, var(--tk-acc) 12%, var(--color-paper));
-		color: var(--color-on-paper);
+	.tk-cal-text small {
 		font-family: var(--font-mono);
 		font-size: var(--text-small);
-		font-weight: 700;
-		letter-spacing: 0.06em;
-		line-height: 1;
+		font-weight: 500;
+		letter-spacing: 0.08em;
 		text-transform: uppercase;
-	}
-
-	.tk-act:has(> .tk-entry) {
-		grid-template-columns: auto minmax(0, 1fr);
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.5rem 0.75rem;
-	}
-
-	@media (min-width: 40rem) {
-		.tk-act:has(> .tk-entry) {
-			grid-template-columns: none;
-			justify-content: normal;
-		}
-
-		.tk-entry {
-			justify-self: end;
-		}
+		opacity: 0.8;
 	}
 
 	.tk-cal {
-		display: inline-flex;
-		align-items: center;
-		justify-self: end;
-		min-height: 2.75rem;
-		color: var(--color-on-paper);
-		text-align: right;
-		text-decoration: none;
+		padding-block: 0.75rem;
 	}
 
-	.tk-cal:focus-visible {
-		outline-color: var(--color-on-paper);
-	}
-
-	.tk-cal-say {
-		display: flex;
-		flex-direction: column;
-		gap: 0.1875rem;
-		font-family: var(--font-mono);
-		line-height: 1.2;
-	}
-
-	.tk-cal-say b {
-		font-size: var(--text-label);
-		font-weight: 600;
-		text-decoration: underline;
-		text-underline-offset: 0.28em;
-	}
-
-	.tk-cal-say small {
-		display: none;
-		font-size: var(--text-small);
-		color: var(--color-paper-soft);
-	}
-
-	.tk-cal-long {
-		display: none;
-	}
-
-	@media (min-width: 40rem) {
-		.tk-cal-say small {
-			display: block;
-		}
-
-		.tk-cal-long {
-			display: inline;
-		}
-
-		.tk-cal-short {
-			display: none;
-		}
-	}
-
-	/* The way to every event: at the right of the heading from a tablet up, a full-width button at the end of the list on a
-	   phone. Two links, one of them always out of the page (display: none), so a reader meets it once. */
-	.tk-section .section-head-aside {
-		display: none;
-	}
-
-	.tk-all a {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.5rem;
-		min-height: 2.75rem;
-		color: var(--color-ink);
-		font-family: var(--font-mono);
-		font-size: var(--text-secondary);
-		font-weight: 600;
-		line-height: 1.2;
-		text-decoration: underline 2px var(--color-sky);
-		text-underline-offset: 0.45em;
-		white-space: nowrap;
-	}
-
-	.tk-all a:hover {
-		color: var(--color-sky);
-	}
-
-	.tk-more {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		gap: 0.5rem;
-		min-height: 3.25rem;
-		margin-top: 1.125rem;
-		box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--color-ink) 40%, transparent);
-		color: var(--color-ink);
-		font-family: var(--font-display);
-		font-weight: 800;
-		text-decoration: none;
-	}
-
-	@media (min-width: 40rem) {
-		.tk-section .section-head-aside {
-			display: block;
-		}
-
-		.tk-more {
-			display: none;
-		}
-
-		.tk-section .section-head.has-aside {
-			grid-template-columns: minmax(0, 1fr) auto;
-			align-items: end;
-			gap: 2rem;
-		}
+	/* A closed ticket keeps its action, quiet and unusable (src/scripts/ticket.ts). */
+	.ink-btn.is-disabled,
+	.ink-btn.is-disabled:hover {
+		border-color: var(--hair);
+		background: none;
+		color: var(--color-mist);
+		cursor: not-allowed;
 	}
 }
 

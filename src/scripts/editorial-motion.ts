@@ -1,7 +1,7 @@
 // The editorial layer of the choreography, started by motion.ts once GSAP is loaded: the hero's lines rise out of their
-// masks while its photo frame opens, section headings rise word by word, tickets are dealt in, news and the forum window
-// enter, buttons lean toward a fine pointer, and the footer logo makes one full turn that ends exactly at the bottom of
-// the page. Transform, opacity and clip paths only.
+// masks while its photo frame opens, section headings rise (word by word, or line by line out of their masks), tickets
+// are dealt in and their stubs tear along the perforation while the day's digits roll, news and the forum window enter, buttons lean toward a fine pointer, and the footer logo makes
+// one full turn that ends exactly at the bottom of the page. Transform, opacity and clip paths only.
 // The pre-motion state of everything here lives behind `html.motion` in global.css, so a failure on the way (the
 // `motion` class is removed) leaves the page complete, and reduced motion never gets this far.
 
@@ -31,6 +31,9 @@ const qa = <T extends Element>(selector: string, scope: ParentNode = document) =
 // Letters and words rise out of a clip; the CSS gives those clips room for descenders (`.split-char-mask`, `.split-word-mask`).
 const RISE = 135;
 
+// How many digits roll past before a ticket's day digit lands on its own.
+const ROLL = 6;
+
 // What rises in after the hero's headline and photo; its pre-motion state is in global.css.
 const HERO_RISE = '.hero .hero-meta > *, .hero .hero-cta, .hero .hero-mini, .hero .hero-cap';
 
@@ -55,11 +58,28 @@ async function heroIntro({ gsap }: EditorialKit) {
 		);
 }
 
-// Section headings (not the Actividades opener, which has its own moment, nor the Novedades title, which decrypts).
+// Section headings set as masked lines (SectionHead's `.sh-lines`): each line rises out of its mask as it comes into view.
+function lineHeadings({ gsap }: EditorialKit) {
+	qa('main .sh-lines').forEach((heading) =>
+		gsap.from(qa('.sh-line > span', heading), {
+			yPercent: 115,
+			duration: 1,
+			stagger: 0.1,
+			ease: 'power4.out',
+			scrollTrigger: { trigger: heading, start: 'top 88%', once: true },
+		}),
+	);
+}
+
+// The other section headings rise word by word (not the lined ones, nor the Actividades opener, which has its own moment,
+// nor the Novedades title, which decrypts).
 function headings({ gsap, SplitText }: EditorialKit) {
 	if (!SplitText) return;
 	qa('main .h2-xl')
-		.filter((heading) => heading.id !== 'actividades-title' && !q('[data-decrypt]', heading))
+		.filter(
+			(heading) =>
+				heading.id !== 'actividades-title' && !heading.classList.contains('sh-lines') && !q('[data-decrypt]', heading),
+		)
 		.forEach((heading) => {
 			const split = SplitText.create(heading, { type: 'words', mask: 'words', wordsClass: 'split-word' });
 			gsap.from(split.words, {
@@ -90,6 +110,57 @@ function entrances({ gsap, reveal }: EditorialKit) {
 			{ y: 0, rotate: 0, opacity: 1, duration: 1.2, ease: 'expo.out' },
 		),
 	);
+}
+
+// A ticket's stub tears along the perforation while the ticket scrolls in (sideways on a wide screen, down where the stub
+// sits under the body), and the day's digits roll up to their value once. The numeral is decoration (aria-hidden): the
+// body says the date.
+function tickets({ gsap }: EditorialKit) {
+	const wide = () => window.matchMedia('(min-width: 64.0625rem)').matches;
+	qa<HTMLElement>('.tk-item').forEach((item) => {
+		const stub = q('[data-tk-stub]', item);
+		if (stub)
+			gsap.fromTo(
+				stub,
+				{ x: 0, y: 0, rotation: 0 },
+				{
+					x: () => (wide() ? 16 : 0),
+					y: () => (wide() ? 4 : 14),
+					rotation: () => (wide() ? 3 : -2.5),
+					ease: 'none',
+					scrollTrigger: { trigger: item, start: 'top 80%', end: 'center 45%', scrub: 0.6, invalidateOnRefresh: true },
+				},
+			);
+		const day = q<HTMLElement>('[data-roll]', item);
+		const digits = day?.textContent?.trim() ?? '';
+		if (!day || !/^\d+$/.test(digits)) return;
+		// Each digit is a strip of the six digits before it and itself, which slides up to show the last one.
+		day.textContent = '';
+		const strips = [...digits].map((digit) => {
+			const slot = document.createElement('span');
+			const strip = document.createElement('span');
+			slot.className = 'tk-roll';
+			for (let back = ROLL; back >= 0; back -= 1) {
+				const cell = document.createElement('span');
+				cell.textContent = String((Number(digit) - back + 10) % 10);
+				strip.append(cell);
+			}
+			slot.append(strip);
+			day.append(slot);
+			return strip;
+		});
+		gsap.fromTo(
+			strips,
+			{ yPercent: 0 },
+			{
+				yPercent: (-100 * ROLL) / (ROLL + 1),
+				duration: 1.4,
+				stagger: 0.18,
+				ease: 'power3.inOut',
+				scrollTrigger: { trigger: item, start: 'top 82%', once: true },
+			},
+		);
+	});
 }
 
 // The footer logo turns once as the footer scrolls in and finishes upright exactly when the page ends (the trigger ends at
@@ -143,8 +214,10 @@ function magnets({ gsap }: EditorialKit) {
 export function initEditorial(kit: EditorialKit) {
 	// If the intro fails halfway, the page falls back to its complete static state, as when motion itself fails.
 	if (!kit.late) void heroIntro(kit).catch(() => document.documentElement.classList.remove('motion'));
+	lineHeadings(kit);
 	headings(kit);
 	entrances(kit);
+	tickets(kit);
 	footer(kit);
 	if (kit.plan.magnetic) magnets(kit);
 }

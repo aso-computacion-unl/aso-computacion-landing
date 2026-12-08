@@ -105,16 +105,16 @@ test.describe('tickets', () => {
 		expect(await list.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
 	});
 
-	test('rotates the accent sky, signal, navy over the tickets', async ({ page }) => {
+	test('every ticket is ink on paper: no rotating accent and no red on the date column', async ({ page }) => {
 		await open(page);
-		const accents = await page
-			.locator('#inscripciones .tk-item')
-			.evaluateAll((items) => items.map((i) => i.getAttribute('data-acc')));
-		expect(accents).toEqual(['0', '1', '2', '0', '1', '2']);
-		const stubs = await page
-			.locator('#inscripciones .tk-date')
-			.evaluateAll((dates) => dates.slice(0, 3).map((d) => getComputedStyle(d).backgroundColor));
-		expect(new Set(stubs).size).toBe(3);
+		await expect(page.locator('#inscripciones .tk-item[data-acc]')).toHaveCount(0);
+		const columns = await page
+			.locator('#inscripciones .tk-when')
+			.evaluateAll((dates) => dates.map((d) => [getComputedStyle(d).backgroundColor, getComputedStyle(d).color]));
+		expect(columns).toHaveLength(6);
+		expect(new Set(columns.map((column) => column.join())).size).toBe(1);
+		// The signal red (#b7353e) is nowhere on the ticket.
+		for (const [background, color] of columns) expect([background, color]).not.toContain('rgb(183, 53, 62)');
 	});
 
 	test('names the calendar link for what it does and keeps ".ics" in the title', async ({ page }) => {

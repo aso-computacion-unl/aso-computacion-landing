@@ -1,13 +1,14 @@
 ---
-// The Inscripciones section (S1, S2, S4): one full-width ticket strip per upcoming activity, nearest date first, for any
-// number of activities and any dates. Which activities get one, and how each signs up, is decided in
+// The Inscripciones section (S1, S2, S4): one ticket per upcoming activity, nearest date first, for any number of
+// activities and any dates. Which activities get one, and how each signs up, is decided in
 // src/lib/registration/tickets.ts; the section is left out when there is none. The seats left are painted by
 // src/scripts/seats.ts when the admin's origin is known (`data-seats-url`); signing up happens on the admin's event
-// page, which each ticket links to. The link to the admin's list of every event (left out when the origin is unknown)
-// sits at the right of the heading, and on a phone, where the heading has no room for it, at the end of the list.
+// page, which each ticket links to. The head's sign-up call goes to the admin's list of every event, or, when the origin
+// is unknown, to the nearest ticket that still takes registrations; with neither it is left out.
 import { getContent } from '../data/content';
 import { toLocale } from '../i18n/locales';
 import { useTranslations } from '../i18n/ui';
+import { registrationClosed } from '../lib/registration/rules';
 import { chooseTickets } from '../lib/registration/tickets';
 import SectionHead from './SectionHead.astro';
 import Ticket from './Ticket.astro';
@@ -17,39 +18,36 @@ const t = useTranslations(locale);
 const { eventsUrl, seatsUrl, timeline } = getContent(locale);
 const tickets = chooseTickets(timeline);
 const head = {
-	eyebrow: t('ticket.eyebrow'),
-	title: t('ticket.title'),
-	lead: t('ticket.lead'),
+	eyebrow: t('ticket.title'),
+	title: [t('ticket.heading.1'), t('ticket.heading.2')],
 	demo: tickets.some((ticket) => ticket.entry.demo),
 };
 const live = tickets.some((ticket) => ticket.mode !== 'free');
+const now = Date.now();
+const signup =
+	eventsUrl ??
+	tickets.find(({ entry }) => entry.registration && !registrationClosed(entry.registration.deadline, now))?.entry
+		.registration?.href;
 ---
 
 {tickets.length > 0 && (
 	<section id="inscripciones" class="tk-section py-section" data-seats-url={live ? seatsUrl : undefined}>
 		<div class="wrap">
-			{/* Without the link there is no aside at all: an empty slot would still reserve the head's second column. */}
-			{eventsUrl ? (
-				<SectionHead {...head}>
-					<div slot="aside" class="tk-all">
-						<a href={eventsUrl}>
-							{t('ticket.seeAll')} <span aria-hidden="true">→</span>
+			<SectionHead {...head}>
+				<div slot="aside" class="tk-signup">
+					<p class="tk-signup-say">{t('ticket.lead')}</p>
+					{signup && (
+						<a class="ink-btn tk-signup-btn" href={signup}>
+							{t('ticket.signup')} <span aria-hidden="true">→</span>
 						</a>
-					</div>
-				</SectionHead>
-			) : (
-				<SectionHead {...head} />
-			)}
+					)}
+				</div>
+			</SectionHead>
 			<ol class="tk-list" aria-label={t('ticket.list')}>
 				{tickets.map((ticket) => (
 					<Ticket ticket={ticket} />
 				))}
 			</ol>
-			{eventsUrl && (
-				<a class="tk-more" href={eventsUrl}>
-					{t('ticket.seeAll')} <span aria-hidden="true">→</span>
-				</a>
-			)}
 		</div>
 	</section>
 )}

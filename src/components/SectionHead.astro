@@ -6,7 +6,9 @@ import { useTranslations } from '../i18n/ui';
 // Nothing floats on its own: the lead sits directly under the heading and the aside belongs to the same grid.
 interface Props {
 	eyebrow: string;
-	title: string;
+	// A list sets the heading as masked lines (the last one the narrow, light counter-voice) that rise when the heading
+	// comes into view (src/scripts/editorial-motion.ts).
+	title: string | string[];
 	lead?: string;
 	demo?: boolean;
 	// Heading colour for sections on a sky background.
@@ -16,12 +18,15 @@ interface Props {
 	// The title decrypts once when it first comes into view (src/scripts/decrypt.ts). Assistive technology gets the real
 	// text from the start; the scrambled copy is aria-hidden.
 	decrypt?: boolean;
+	// The heading's id, for a section labelled by it.
+	id?: string;
 }
 
-const { eyebrow, title, lead, demo = false, tone = 'default', level = 2, decrypt = false } = Astro.props;
+const { eyebrow, title, lead, demo = false, tone = 'default', level = 2, decrypt = false, id } = Astro.props;
 const t = useTranslations(toLocale(Astro.currentLocale));
 const Heading = level === 1 ? 'h1' : 'h2';
 const hasAside = Astro.slots.has('aside');
+const lines = Array.isArray(title) ? title : undefined;
 ---
 
 <header class:list={['section-head', { 'has-aside': hasAside }]}>
@@ -34,8 +39,14 @@ const hasAside = Astro.slots.has('aside');
 				</span>
 			)}
 		</p>
-		<Heading class:list={['h2-xl', { 'text-on-sky': tone === 'on-sky' }]}>
-			{decrypt ? (
+		<Heading class:list={['h2-xl', { 'text-on-sky': tone === 'on-sky', 'sh-lines': lines }]} id={id}>
+			{lines ? (
+				lines.map((line, index) => (
+					<span class:list={['sh-line', { 'sh-lite': index > 0 && index === lines.length - 1 }]}>
+						<span>{line}</span>{' '}
+					</span>
+				))
+			) : decrypt ? (
 				<>
 					<span class="sr-only">{title}</span>
 					<span aria-hidden="true" data-decrypt>
