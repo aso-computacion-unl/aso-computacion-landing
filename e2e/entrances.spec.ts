@@ -5,7 +5,8 @@ import { expect, test, type Page } from '@playwright/test';
 // waiting state is real (it is what the entrance starts from) and every piece does arrive; without motion nothing waits.
 const pieces = ['.tk-item', '.forum-app'];
 const photos = '.news-fig';
-const CLOSED = 'inset(100% 0% 0% 0%)';
+// `inset(100% 0% 0% 0%)` as getComputedStyle serializes it: Chromium drops the left inset, equal to the right one.
+const CLOSED = 'inset(100% 0% 0%)';
 
 const opacities = (page: Page, selector: string) =>
 	page.locator(selector).evaluateAll((nodes) => nodes.map((node) => getComputedStyle(node).opacity));
