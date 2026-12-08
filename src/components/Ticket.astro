@@ -6,7 +6,7 @@
 // registration and says "Entrada libre". Every stub ends with the calendar link when the admin has one.
 // The page is built ahead of time, so what can change afterwards carries a data hook: src/scripts/ticket-deadline.ts
 // closes the ticket when its deadline passes and keeps the days left honest, src/scripts/seats.ts paints the live
-// seats and src/scripts/ticket.ts is what both do to a closed one. With motion the stub tears along the perforation as
+// seats and src/scripts/ticket.ts is what both do to a closed one: a closed or full ticket offers no sign-up action. With motion the stub tears along the perforation as
 // the ticket scrolls in and the day's digits roll (src/scripts/editorial-motion.ts).
 import { toLocale } from '../i18n/locales';
 import { useTranslations } from '../i18n/ui';
@@ -130,12 +130,7 @@ const [entryWord, ...entryRest] = t('ticket.freeEntry').split(' ');
 			)}
 			<div class="tk-actions">
 				{registration && (
-					<a
-						class:list={['ink-btn', 'tk-action', { 'is-disabled': closed }]}
-						href={closed ? undefined : registration.href}
-						aria-disabled={closed ? 'true' : undefined}
-						data-reg-action
-					>
+					<a class="ink-btn tk-action" href={registration.href} hidden={closed} data-reg-action>
 						<span>
 							{t('ticket.enroll')}
 							<span class="sr-only">: {entry.title}</span>

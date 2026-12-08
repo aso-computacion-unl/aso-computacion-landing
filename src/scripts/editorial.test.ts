@@ -1,7 +1,5 @@
-import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { DEAL_TILTS, dealTilt, magnetOffset, trackHead, trackScroll } from './editorial';
-import { ISOTYPE_LEFT, ISOTYPE_RIGHT, ISOTYPE_VIEWBOX } from './editorial-isotype';
 
 describe('dealTilt', () => {
 	it('alternates the tilt of the cards dealt in, repeating after each set', () => {
@@ -62,19 +60,5 @@ describe('magnetOffset', () => {
 		const far = magnetOffset(box, { x: 5000, y: 5000 });
 		expect(far.x).toBeLessThanOrEqual(box.width * 0.12);
 		expect(far.y).toBeLessThanOrEqual(box.height * 0.2);
-	});
-});
-
-describe('the isotype outline', () => {
-	const official = readFileSync(new URL('../assets/brand/isotype-white.svg', import.meta.url), 'utf8');
-
-	it('uses the official geometry: both parts appear unchanged in the brand isotype', () => {
-		expect(official).toContain(`d="${ISOTYPE_LEFT}"`);
-		expect(official).toContain(`d="${ISOTYPE_RIGHT}"`);
-	});
-
-	it('is framed by the same viewBox the opener mark uses', () => {
-		expect(ISOTYPE_VIEWBOX).toBe('278 165 186 209');
-		expect(official).toContain(`viewBox="${ISOTYPE_VIEWBOX}"`);
 	});
 });

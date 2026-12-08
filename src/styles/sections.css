@@ -1,7 +1,6 @@
-/* Editorial section layer (S5 tickets, S6 news front page, S7 forum window). Unlayered on purpose: it sits on top of the
+/* Editorial section layer (S6 news front page, S7 forum window). Unlayered on purpose: it sits on top of the
    component rules in global.css, which are layered, so nothing here needs !important. Surfaces take the theme roles
-   (--color-*) so both themes stay readable; the ticket paper and the sign-in ticket are paper in both themes, so those use
-   the paper roles. */
+   (--color-*) so both themes stay readable; the sign-in ticket is paper in both themes, so it uses the paper roles. */
 
 :root {
 	/* The official isotype (the two shards), as a mask for the watermarks. */
@@ -31,46 +30,6 @@
 	pointer-events: none;
 	-webkit-mask: var(--iso-mask) center / contain no-repeat;
 	mask: var(--iso-mask) center / contain no-repeat;
-}
-
-/* ───────── S5 · tickets ───────── */
-
-/* An accent per ticket, in turn: sky, signal, navy. It paints the date stub, the seats meter and the live dot. */
-.tk-item {
-	--tk-acc: var(--ed-sky-paper);
-}
-
-.tk-item[data-acc='1'] {
-	--tk-acc: var(--color-signal);
-}
-
-.tk-item[data-acc='2'] {
-	--tk-acc: var(--color-brand);
-}
-
-.tk-date {
-	background: var(--tk-acc);
-	color: var(--ed-on-accent);
-}
-
-/* A closed ticket has no accent: its stub goes quiet. */
-.tk.is-closed .tk-date {
-	background: var(--color-paper-soft);
-}
-
-.tk-meter i,
-.tk-live::before {
-	background: var(--tk-acc);
-}
-
-.tk.is-closed .tk-meter i,
-.tk.is-closed .tk-live::before {
-	background: var(--color-paper-soft);
-}
-
-.tk-cal:hover .tk-cal-say b,
-.tk-cal:focus-visible .tk-cal-say b {
-	color: var(--tk-acc);
 }
 
 /* ───────── S6 · news front page ───────── */

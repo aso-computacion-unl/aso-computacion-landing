@@ -30,7 +30,7 @@ import type {
 	Testimonial,
 	TimelineEntry,
 } from './model';
-import { NEWS_PATH, latestNews, toNews } from './news';
+import { latestNews, toNews } from './news';
 import { sortEvents, toTimelineEntry, todayInEcuador } from './timeline';
 
 // What the landing owns in code: its copy, the three structural timeline entries and the demo placeholders.
@@ -153,8 +153,8 @@ export function composeSiteContent(options: {
 
 	const news = toNews(content.news, ctx);
 
+	// The news page always exists (without news it says so), so its link stays; a section anchor goes with its section.
 	const hasContent: Record<string, boolean> = {
-		[NEWS_PATH]: news.length > 0,
 		'#faq': faqItems.length > 0,
 		'#directiva': team.length > 0,
 		'#redes': socials.length > 0,

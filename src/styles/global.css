@@ -758,7 +758,7 @@
 	}
 
 	.hero-btn-primary:hover,
-	.ink-btn:not(.ink-btn-line, .is-disabled):hover {
+	.ink-btn:not(.ink-btn-line):hover {
 		border-color: color-mix(in srgb, var(--color-action) 86%, var(--color-navy));
 		background: color-mix(in srgb, var(--color-action) 86%, var(--color-navy));
 	}
@@ -2611,11 +2611,12 @@ html.motion .forum-app {
 		display: none;
 	}
 
-	/* The dot and the meter take the ticket's accent (src/styles/sections.css). */
+	/* The live dot is the sky accent; the meter fills in ink. */
 	.tk-live::before {
 		content: '';
 		width: 0.5rem;
 		height: 0.5rem;
+		background: var(--color-stub);
 	}
 
 	@media (prefers-reduced-motion: no-preference) {
@@ -2639,6 +2640,7 @@ html.motion .forum-app {
 	.tk-meter i {
 		display: block;
 		height: 100%;
+		background: var(--color-ink);
 	}
 
 	/* Why a ticket stopped taking registrations: an ink label, not a colour edge. */
@@ -2682,15 +2684,6 @@ html.motion .forum-app {
 
 	.tk-cal {
 		padding-block: 0.75rem;
-	}
-
-	/* A closed ticket keeps its action, quiet and unusable (src/scripts/ticket.ts). */
-	.ink-btn.is-disabled,
-	.ink-btn.is-disabled:hover {
-		border-color: var(--hair);
-		background: none;
-		color: var(--color-mist);
-		cursor: not-allowed;
 	}
 
 	/* Actividades: the head over a 2px ink rule, the counter at its right (only while the track is pinned). */

@@ -287,9 +287,10 @@ test.describe('registration from the admin', () => {
 			await expect(enrol.locator('.tk-entry')).toHaveCount(0);
 			// The calendar is on every stub that has one; beside the way in it is the outlined button.
 			await expect(enrol.locator('.tk-cal')).toHaveClass(/ink-btn-line/);
-			// One ticket per activity, one list: the registration ticket is the only kind with the way in.
+			// One ticket per activity, one list: the registration ticket is the only kind with the way in, and only while it
+			// takes registrations (the closed one offers none).
 			await expect(page.locator('#inscripciones ol.tk-list')).toHaveCount(1);
-			await expect(page.locator('#inscripciones [data-reg-action]')).toHaveCount(3);
+			await expect(page.locator('#inscripciones [data-reg-action]:visible')).toHaveCount(2);
 		});
 
 		test('the ticket is a row on a wide screen: the date column, the body and the stub side by side, full width', async ({
@@ -319,12 +320,12 @@ test.describe('registration from the admin', () => {
 			expect(Math.abs(whole.width - (list?.width ?? 0))).toBeLessThan(2);
 		});
 
-		test('a ticket whose deadline passed says so, with its action disabled', async ({ page }) => {
+		test('a ticket whose deadline passed says so and offers no sign-up action', async ({ page }) => {
 			await open(page, `${site.url}/`);
 			const item = ticket(page, 'taller-cerrado');
 			await expect(item.locator('[data-ticket-state]')).toHaveText('Inscripciones cerradas');
-			await expect(action(page, 'taller-cerrado')).toHaveAttribute('aria-disabled', 'true');
-			await expect(action(page, 'taller-cerrado')).not.toHaveAttribute('href', /.+/);
+			await expect(action(page, 'taller-cerrado')).toBeHidden();
+			await expect(item.getByRole('link', { name: /Inscribirme/ })).toHaveCount(0);
 		});
 
 		test('a past event has no ticket and no calendar, and an event the admin gave no extras is a free pass', async ({
@@ -353,8 +354,7 @@ test.describe('registration from the admin', () => {
 			await open(page, `${site.url}/`);
 			const item = ticket(page, 'taller-abierto');
 			await expect(item.locator('[data-ticket-state]')).toHaveText('Inscripciones cerradas');
-			await expect(action(page)).toHaveAttribute('aria-disabled', 'true');
-			await expect(action(page)).not.toHaveAttribute('href', /.+/);
+			await expect(action(page)).toBeHidden();
 			await expect(item.locator('[data-reg-extra]:visible')).toHaveCount(0);
 		});
 
@@ -598,26 +598,25 @@ test.describe('registration from the admin', () => {
 			await expect(item.locator('[data-seat-meter]')).toHaveAttribute('aria-label', '38 of 40 seats taken');
 		});
 
-		test('a full event says "Sin cupos" and its action goes nowhere', async ({ page }) => {
+		test('a full event says "Sin cupos" and offers no sign-up action', async ({ page }) => {
 			await page.route(SEATS, (route) => route.fulfill(answer([seatsOf('taller-abierto', 40, 40, 'full')])));
 			await open(page, `${site.url}/`);
 			const item = ticket(page, 'taller-abierto');
 			await expect(item.locator('[data-ticket-state]')).toHaveText('Sin cupos');
 			await expect(item.locator('[data-seat-num]')).toHaveText('0');
-			await expect(action(page)).toHaveAttribute('aria-disabled', 'true');
-			await expect(action(page)).not.toHaveAttribute('href', /.+/);
+			await expect(action(page)).toBeHidden();
+			await expect(item.getByRole('link', { name: /Inscribirme/ })).toHaveCount(0);
 			await expect(item.locator('[data-reg-extra]:visible')).toHaveCount(0);
 		});
 
-		test('a closed event says "Inscripciones cerradas" and its link goes nowhere', async ({ page }) => {
+		test('a closed event says "Inscripciones cerradas" and offers no sign-up action', async ({ page }) => {
 			await page.route(SEATS, (route) => route.fulfill(answer([seatsOf('charla-unl', 60, 10, 'closed')])));
 			await open(page, `${site.url}/`);
 			const item = ticket(page, 'charla-unl');
 			await expect(item.locator('[data-ticket-state]')).toHaveText('Inscripciones cerradas');
 			for (const hook of ['[data-seat-num]', '[data-seat-meter]']) await expect(item.locator(hook)).toBeHidden();
-			const link = item.locator('[data-reg-action]');
-			await expect(link).toHaveAttribute('aria-disabled', 'true');
-			await expect(link).not.toHaveAttribute('href', /.+/);
+			await expect(item.locator('[data-reg-action]')).toBeHidden();
+			await expect(item.getByRole('link', { name: /Inscribirme/ })).toHaveCount(0);
 		});
 
 		test('an event with no capacity shows no numbers, only its state', async ({ page }) => {
