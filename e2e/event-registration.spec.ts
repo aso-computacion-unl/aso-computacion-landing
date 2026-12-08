@@ -284,15 +284,18 @@ test.describe('registration from the admin', () => {
 			await expect(enrol.locator('[data-seat-num]')).toBeVisible();
 			await expect(enrol.locator('[data-reg-closes]')).toBeVisible();
 			await expect(enrol.locator('[data-reg-action]')).toBeVisible();
-			await expect(enrol.locator('.tk-entry, .tk-cal')).toHaveCount(0);
-			// One strip per activity, one list: the registration strip is the only kind with a primary button.
+			await expect(enrol.locator('.tk-entry')).toHaveCount(0);
+			// The calendar is on every stub that has one; beside the way in it is the outlined button.
+			await expect(enrol.locator('.tk-cal')).toHaveClass(/ink-btn-line/);
+			// One ticket per activity, one list: the registration ticket is the only kind with the way in.
 			await expect(page.locator('#inscripciones ol.tk-list')).toHaveCount(1);
 			await expect(page.locator('#inscripciones [data-reg-action]')).toHaveCount(3);
 		});
 
-		test('the strip is a row: the date stub, the body and the action column side by side, full width', async ({
+		test('the ticket is a row on a wide screen: the date column, the body and the stub side by side, full width', async ({
 			page,
 		}) => {
+			await page.setViewportSize({ width: 1440, height: 900 });
 			await open(page, `${site.url}/`);
 			const strip = ticket(page, 'taller-abierto');
 			const box = async (selector: string) => {
@@ -302,15 +305,17 @@ test.describe('registration from the admin', () => {
 			};
 			const [whole, date, body, act, list] = [
 				await box('.tk'),
-				await box('.tk-date'),
+				await box('.tk-when'),
 				await box('.tk-body'),
 				await box('.tk-act'),
 				await page.locator('#inscripciones .tk-list').boundingBox(),
 			];
 			expect(date.x + date.width).toBeLessThanOrEqual(body.x + 1);
-			expect(body.x + body.width).toBeLessThanOrEqual(act.x + 1);
-			// A strip, not a card: wide and short, and as wide as the list.
-			expect(whole.width).toBeGreaterThan(whole.height * 5);
+			// The stub starts at the perforation, the main part's right edge (they share its 2px line).
+			expect(body.x + body.width).toBeLessThanOrEqual(act.x + 3);
+			expect(Math.abs(act.y - whole.y)).toBeLessThan(2);
+			// The stub is the narrow end of the ticket, and the ticket is as wide as the list.
+			expect(act.width).toBeLessThan(whole.width / 3);
 			expect(Math.abs(whole.width - (list?.width ?? 0))).toBeLessThan(2);
 		});
 
@@ -328,17 +333,17 @@ test.describe('registration from the admin', () => {
 			await open(page, `${site.url}/`);
 			await expect(page.locator('#evento-taller-pasado')).toHaveCount(0);
 			await expect(ticket(page, 'taller-pasado')).toHaveCount(0);
-			const past = page.locator('li.commit', { hasText: 'Taller pasado' });
+			const past = page.locator('#actividades .trail-item', { hasText: 'Taller pasado' });
 			await expect(past).toHaveCount(1);
-			await expect(past.locator('.reg, .reg-calendar')).toHaveCount(0);
-			// No extras: the card holds only the way to its free pass, with no action and no calendar.
+			await expect(past.locator('a')).toHaveCount(0);
+			// No extras: the stop holds only the way to its free pass, with no action and no calendar.
 			const bare = card(page, 'sin-extras');
-			await expect(bare.locator('.reg a')).toHaveCount(1);
+			await expect(bare.locator('a')).toHaveCount(1);
 			await expect(bare.getByRole('link', { name: /Ver el boleto/ })).toHaveAttribute(
 				'href',
 				'#inscripciones-sin-extras',
 			);
-			await expect(bare.locator('.reg-calendar, [data-reg-action]')).toHaveCount(0);
+			await expect(bare.locator('a[href$=".ics"], [data-reg-action]')).toHaveCount(0);
 			await expect(ticket(page, 'sin-extras')).toContainText('Entrada libre');
 		});
 
@@ -402,62 +407,73 @@ test.describe('registration from the admin', () => {
 			await expect(facts).toContainText('Para');
 		});
 
-		test('is in the header menu, and its head has one button to the admin list of every event', async ({ page }) => {
+		test('is in the header menu, and its head has one sign-up call to the admin list of every event', async ({
+			page,
+		}) => {
 			await open(page, `${site.url}/`);
 			await expect(page.locator('header .site-track a[href="#inscripciones"]')).toHaveText('Inscripciones');
 			const head = page.locator('#inscripciones header.section-head');
+			await expect(head.getByRole('heading', { level: 2 })).toHaveText('Próximas fechas');
 			await expect(head.getByRole('link')).toHaveCount(1);
-			await expect(head.getByRole('link', { name: /Ver todas las inscripciones/ })).toHaveAttribute(
+			await expect(head.getByRole('link', { name: 'Inscríbete a un evento' })).toHaveAttribute(
 				'href',
 				`${admin.url}/foro/eventos`,
 			);
-			// One link to the reader at a time: the phone's copy at the end of the list is out of the page here.
-			await expect(page.getByRole('link', { name: /Ver todas las inscripciones/ })).toHaveCount(1);
+			// One link to the reader: there is no second copy at the end of the list.
+			await expect(page.getByRole('link', { name: 'Inscríbete a un evento' })).toHaveCount(1);
 			// No legend and no code window: the tickets say how each one signs up.
 			await expect(page.locator('#inscripciones .tk-key')).toHaveCount(0);
 			await expect(page.locator('#inscripciones [data-lang]')).toHaveCount(0);
 			await expect(page.locator('#inscripciones .tk-desc')).toHaveCount(0);
 		});
 
-		test('puts "Ver todas" at the right of the heading, on the bottom line of the head', async ({ page }) => {
+		test('puts the sign-up call at the right of the heading, on its bottom line', async ({ page }) => {
+			await page.setViewportSize({ width: 1440, height: 900 });
 			await open(page, `${site.url}/`);
 			const head = page.locator('#inscripciones header.section-head');
-			const link = await head.getByRole('link', { name: /Ver todas/ }).boundingBox();
+			const link = await head.getByRole('link', { name: 'Inscríbete a un evento' }).boundingBox();
 			const title = await head.getByRole('heading', { level: 2 }).boundingBox();
-			const lead = await head.locator('.lead').boundingBox();
-			if (!link || !title || !lead) throw new Error('the head is missing a part');
+			if (!link || !title) throw new Error('the head is missing a part');
 			expect(link.x).toBeGreaterThan(title.x + title.width);
-			expect(Math.abs(link.y + link.height - (lead.y + lead.height))).toBeLessThan(12);
+			expect(Math.abs(link.y + link.height - (title.y + title.height))).toBeLessThan(12);
+			// The solid ink button: the page's primary action colour.
+			await expect(head.getByRole('link', { name: 'Inscríbete a un evento' })).toHaveClass(/\bink-btn\b/);
 		});
 
 		test.describe('on a phone', () => {
 			test.use({ viewport: { width: 390, height: 844 } });
 
-			test('stacks the strips with a narrow stub and ends the list with a full-width "Ver todas"', async ({ page }) => {
+			test('stacks the ticket (date column, body, then the stub) under a full-width sign-up call', async ({ page }) => {
 				await open(page, `${site.url}/`);
 				const section = page.locator('#inscripciones');
-				const stub = await ticket(page, 'taller-abierto').locator('.tk-date').boundingBox();
-				expect(stub?.width).toBeGreaterThan(70);
-				expect(stub?.width).toBeLessThan(82);
-				// The button of a registration strip is as wide as the column it sits in.
+				const item = ticket(page, 'taller-abierto');
+				const [date, body, stub] = await Promise.all(
+					['.tk-when', '.tk-body', '.tk-act'].map((selector) => item.locator(selector).boundingBox()),
+				);
+				if (!date || !body || !stub) throw new Error('missing boxes');
+				expect(date.y + date.height).toBeLessThanOrEqual(body.y + 1);
+				expect(body.y + body.height).toBeLessThanOrEqual(stub.y + 3);
+				// The way in is as wide as the stub's column.
 				const button = await action(page).boundingBox();
-				const body = await ticket(page, 'taller-abierto').locator('.tk-body').boundingBox();
-				expect(Math.abs((button?.width ?? 0) - ((body?.width ?? 0) - 34))).toBeLessThan(4);
-				// The head's copy of the link is gone; the one at the end of the list is the section's only one.
-				const links = section.getByRole('link', { name: /Ver todas las inscripciones/ });
+				const inner = await item.locator('.tk-actions').boundingBox();
+				expect(Math.abs((button?.width ?? 0) - (inner?.width ?? 0))).toBeLessThan(2);
+				// The sign-up call sits under the heading, as wide as the list, and is the section's only one.
+				const links = section.getByRole('link', { name: 'Inscríbete a un evento' });
 				await expect(links).toHaveCount(1);
-				const more = await links.boundingBox();
+				const call = await links.boundingBox();
 				const list = await section.locator('.tk-list').boundingBox();
-				if (!more || !list) throw new Error('missing boxes');
-				expect(more.y).toBeGreaterThan(list.y + list.height);
-				expect(Math.abs(more.width - list.width)).toBeLessThan(2);
+				const title = await section.getByRole('heading', { level: 2 }).boundingBox();
+				if (!call || !list || !title) throw new Error('missing boxes');
+				expect(call.y).toBeGreaterThan(title.y + title.height);
+				expect(call.y + call.height).toBeLessThan(list.y);
+				expect(Math.abs(call.width - list.width)).toBeLessThan(2);
 				const overflow = await page.evaluate(
 					() => document.documentElement.scrollWidth - document.documentElement.clientWidth,
 				);
 				expect(overflow).toBeLessThanOrEqual(0);
-				// The short "Guardar fecha" still names the activity, and every control keeps its 44px.
+				// The calendar link still names the activity, and every control keeps its 44px.
 				await expect(
-					ticket(page, 'taller-libre').getByRole('link', { name: /Guardar fecha\s*: Taller libre/ }),
+					ticket(page, 'taller-libre').getByRole('link', { name: /Guardar en mi calendario.*: Taller libre/ }),
 				).toBeVisible();
 				const small = await section
 					.locator('a:visible, button:visible')
@@ -690,13 +706,14 @@ test.describe('registration from the admin', () => {
 		test('links the .ics of every upcoming event that has one', async ({ page }) => {
 			await open(page, `${site.url}/`);
 			for (const slug of ['taller-abierto', 'charla-unl', 'taller-libre', 'taller-cerrado']) {
-				await expect(card(page, slug).getByRole('link', { name: /Añadir al calendario/ })).toHaveAttribute(
+				await expect(ticket(page, slug).getByRole('link', { name: /Guardar en mi calendario/ })).toHaveAttribute(
 					'href',
 					calendar(admin.url, slug),
 				);
 			}
-			// The cards of the activity graph; the free pass's ticket repeats its own.
-			await expect(page.locator('li.commit').getByRole('link', { name: /Añadir al calendario/ })).toHaveCount(4);
+			// One calendar link per event, on its ticket: the Actividades track points to the ticket instead.
+			await expect(page.locator('#inscripciones .tk-cal')).toHaveCount(4);
+			await expect(page.locator('#actividades a[href$=".ics"]')).toHaveCount(0);
 		});
 
 		test('prints one Event per upcoming event that has schema values, with its registration as the offer', async ({
@@ -774,7 +791,7 @@ test.describe('registration from the admin', () => {
 		}) => {
 			await open(page, `${legacySite.url}/`);
 			await expect(card(page, 'taller-abierto')).toHaveCount(1);
-			await expect(page.locator('[data-reg], .reg-calendar')).toHaveCount(0);
+			await expect(page.locator('[data-reg], .tk-cal')).toHaveCount(0);
 			expect(await ldEvents(page)).toEqual([]);
 		});
 	});
@@ -789,7 +806,7 @@ test.describe('registration from the admin', () => {
 			expect(foreignOutput).toContain('not on the admin origin');
 			expect(mainOutput).not.toContain('not on the admin origin');
 			await open(page, `${foreignSite.url}/`);
-			await expect(page.locator('[data-reg-action], .reg-calendar')).toHaveCount(0);
+			await expect(page.locator('[data-reg-action], .tk-cal')).toHaveCount(0);
 			await expect(page.locator('#inscripciones .tk:not(.tk-free)')).toHaveCount(0);
 		});
 

@@ -1,105 +1,130 @@
 ---
+// One stop of the Actividades track (ActivityGraph.astro): a frame, when it happened, the activity and its links. The
+// frame says what kind of stop it is: the founding year, the photo of a past activity (the admin's, or a landing demo
+// photo while the admin has none: src/lib/admin-content/activity-photo.ts), HEAD (the current board), the date of an
+// upcoming activity on sky, or the dashed "what comes next" with the Instagram glyph.
 import Photo from './Photo.astro';
+import { demoActivityPhotos } from '../data/site';
 import { getContent } from '../data/content';
 import { toLocale } from '../i18n/locales';
-import { metaLabel, useTranslations } from '../i18n/ui';
-import type { TimelineKind } from '../lib/admin-content/model';
+import { useTranslations } from '../i18n/ui';
+import { activityPhoto } from '../lib/admin-content/activity-photo';
+import { platformIcon } from '../lib/admin-content/platform-icons';
 import { eventAnchor } from '../lib/seo/events';
-import { ticketAnchor, ticketMode } from '../lib/registration/tickets';
-import { shortHash } from './shortHash';
+import { ticketAnchor, ticketDate, ticketMode } from '../lib/registration/tickets';
 
 type Entry = ReturnType<typeof getContent>['timeline'][number];
 
 interface Props {
 	entry: Entry;
-	last?: boolean;
-	compact?: boolean;
-	// The activity graph's tighter card: less padding, no hash line, the links in one row.
-	dense?: boolean;
+	// Position on the track, from 1.
+	index: number;
+	// The nearest upcoming activity: its frame and its date say "siguiente".
+	next?: boolean;
 }
 
-const { entry, last = false, compact = false, dense = false } = Astro.props;
+const { entry, index, next = false } = Astro.props;
 const locale = toLocale(Astro.currentLocale);
 const t = useTranslations(locale);
-const { nextEvent } = getContent(locale);
+const { kind } = entry;
 
-const nodeClass: Record<TimelineKind, string> = {
-	next: 'node-next',
-	upcoming: 'node-upcoming',
-	head: 'node-head',
-	commit: '',
-	merge: 'node-merge',
-	initial: 'node-root',
-};
+const past = kind === 'commit' || kind === 'merge';
+const upcoming = kind === 'upcoming';
+const chosen = past ? activityPhoto(entry, demoActivityPhotos) : undefined;
+const date = upcoming ? ticketDate(entry, locale) : undefined;
+const nextWord = t('activities.next');
 
-const decoration: Partial<Record<TimelineKind, string>> = {
-	next: t('commit.upcoming'),
-	upcoming: t('commit.upcoming'),
-	head: '(HEAD -> main)',
-	initial: '(initial commit)',
-};
+const when =
+	kind === 'head'
+		? `HEAD · ${t('activities.today')}`
+		: kind === 'next'
+			? `${entry.stamp} · ${t('soon')}`
+			: [entry.stamp, next ? nextWord : undefined].filter(Boolean).join(' · ');
 
-const hash = entry.kind === 'next' || entry.kind === 'upcoming' ? undefined : shortHash(entry.id);
-const deco = entry.branch ? `Merge ${entry.branch.name}` : decoration[entry.kind];
-const upcoming = entry.kind === 'next' || entry.kind === 'upcoming' || entry.kind === 'head';
+// An upcoming activity points to its ticket, where its hora, lugar, para and the way in are; a free one to its free pass.
+const ticketLink = upcoming ? `#${ticketAnchor(entry.id)}` : undefined;
+const free = upcoming && ticketMode(entry) === 'free';
 const external = entry.href ? /^https?:/.test(entry.href) : false;
-// An upcoming card does not repeat the hora / lugar / para of its ticket: the ticket is the place for them.
-const metaEntries = entry.meta && entry.kind !== 'upcoming' ? Object.entries(entry.meta) : [];
-const showPhoto = !compact && entry.image && entry.featured;
-const showThumb = !compact && entry.image && !entry.featured;
-const isNext = !compact && entry === nextEvent;
-// The registration lives in its ticket (Registrations.astro); the card only points to it. A free activity points to its
-// free pass, which holds the hora, lugar and para the card leaves out.
-const mode = entry.kind === 'upcoming' ? ticketMode(entry) : undefined;
-const ticketLink = !compact && mode !== undefined ? `#${ticketAnchor(entry.id)}` : undefined;
-const hasRegistration = !compact && Boolean(ticketLink || entry.calendarHref);
-// The hash line is decoration (aria-hidden, derived from the id): a dense card leaves it out.
-const showRef = !dense && Boolean(hash || deco);
+const highlights = entry.branch?.commits ?? [];
 ---
 
 <li
-	class:list={['commit', { 'is-last': last }]}
+	class:list={['trail-item', `trail-${kind}`, { 'is-next': next }]}
 	data-type={entry.type}
-	id={!compact && entry.kind === 'upcoming' ? eventAnchor(entry.id) : undefined}
+	data-trail-item
+	id={upcoming ? eventAnchor(entry.id) : undefined}
 >
-	<span
-		class:list={['node', nodeClass[entry.kind]]}
-		data-node
-		data-root-node={entry.kind === 'initial' ? '' : undefined}
-		aria-hidden="true"
-	></span>
-	<span class="link" data-link aria-hidden="true"></span>
-	<div
-		class:list={['card', 'card-row', { 'has-reg': hasRegistration, 'card-dense': dense }]}
-		data-card={compact ? undefined : ''}
-	>
-		{isNext && (
-			<span class="sticker" style="top:-0.75rem;right:1.25rem" aria-hidden="true">
-				{t('commit.new')}
+	<span class="trail-idx" aria-hidden="true">
+		{String(index).padStart(2, '0')}
+	</span>
+	{chosen ? (
+		<figure
+			class="trail-fig trail-photo"
+			data-photo={chosen.demo ? 'demo' : 'admin'}
+			aria-hidden={chosen.demo ? 'true' : undefined}
+		>
+			<Photo
+				photo={chosen.photo}
+				alt={chosen.demo ? '' : chosen.photo.alt}
+				box={{ width: 640, height: 427 }}
+				widths={[320, 640]}
+				sizes="(min-width: 64rem) 26rem, 10rem"
+				fit="cover"
+			/>
+		</figure>
+	) : kind === 'next' ? (
+		<figure class="trail-fig trail-fy trail-fy-next" aria-hidden="true">
+			<svg viewBox="0 0 24 24" focusable="false">
+				<path d={platformIcon('instagram')} />
+			</svg>
+		</figure>
+	) : (
+		<figure
+			class:list={['trail-fig', 'trail-fy', { 'trail-fy-date': upcoming, 'trail-fy-head': kind === 'head' }]}
+			aria-hidden="true"
+		>
+			{upcoming && date ? (
+				<>
+					{date.weekday ? `${date.day} ${date.month}` : date.day}
+					{next && <small>{nextWord}</small>}
+				</>
+			) : kind === 'head' ? (
+				'HEAD'
+			) : (
+				entry.stamp
+			)}
+		</figure>
+	)}
+	<p class="trail-when">
+		{entry.date ? <time datetime={entry.date}>{when}</time> : when}
+		{entry.demo && (
+			<span class="demo-tag" title={t('demo.title')}>
+				demo
 			</span>
 		)}
-		<div class="card-main">
-			{entry.stamp && (
-				<p class="stamp-line leading-none">
-					<span class:list={['stamp', { 'stamp-past': !upcoming }]}>{entry.stamp}</span>
-					{entry.demo && (
-						<span class="demo-tag" title={t('demo.title')}>
-							demo
-						</span>
-					)}
-				</p>
+	</p>
+	<h3 class="trail-title">{entry.title}</h3>
+	{entry.description && <p class="trail-text">{entry.description}</p>}
+	{highlights.length > 0 && (
+		<ul class="trail-highlights" aria-label={t('activities.branch', { title: entry.title })}>
+			{highlights.map((item) => (
+				<li>{item.title}</li>
+			))}
+		</ul>
+	)}
+	{(ticketLink || entry.href) && (
+		<p class="trail-links">
+			{ticketLink && (
+				<a class="trail-more" href={ticketLink}>
+					{t(free ? 'ticket.linkFree' : 'ticket.link')}
+					<span class="sr-only">: {entry.title}</span>
+					<span aria-hidden="true"> →</span>
+				</a>
 			)}
-			<h3 class:list={['font-display text-lead leading-snug text-ink', { 'mt-3': !dense }]}>{entry.title}</h3>
-			{!compact && entry.description && (
-				<p class:list={['max-w-[60ch] text-mist', dense ? 'text-secondary' : 'mt-2']}>{entry.description}</p>
-			)}
-			{!compact && entry.href && (
+			{entry.href && (
 				<a
+					class="trail-more"
 					href={entry.href}
-					class:list={[
-						'inline-flex min-h-11 items-center text-label font-semibold text-sky underline decoration-2 underline-offset-4 hover:text-ink',
-						{ 'mt-1': !dense },
-					]}
 					target={external ? '_blank' : undefined}
 					rel={external ? 'me noopener' : undefined}
 				>
@@ -107,57 +132,6 @@ const showRef = !dense && Boolean(hash || deco);
 					{external && <span class="sr-only"> {t('newTab')}</span>}
 				</a>
 			)}
-			{showRef && (
-				<p class="ref" aria-hidden="true">
-					{hash}
-					{deco && <span class:list={['ref-deco', { 'ml-2': hash }]}>{deco}</span>}
-				</p>
-			)}
-		</div>
-		{!compact && metaEntries.length > 0 && (
-			<dl class="card-meta">
-				{metaEntries.map(([label, value]) => (
-					<div>
-						<dt>{metaLabel(locale, label)}</dt>
-						<dd>{value}</dd>
-					</div>
-				))}
-			</dl>
-		)}
-		{hasRegistration && (
-			<div class="reg">
-				{ticketLink && (
-					<a class="reg-ticket" href={ticketLink}>
-						{t(mode === 'free' ? 'ticket.linkFree' : 'ticket.link')}
-						<span class="sr-only">: {entry.title}</span>
-						<span aria-hidden="true"> →</span>
-					</a>
-				)}
-				{entry.calendarHref && (
-					<a class="reg-calendar" href={entry.calendarHref}>
-						{t('calendar.add')}
-						<span class="sr-only">: {entry.title}</span>
-						<span aria-hidden="true"> · .ics</span>
-					</a>
-				)}
-			</div>
-		)}
-		{showPhoto && entry.image && (
-			<div class="duo photo">
-				<Photo
-					photo={entry.image}
-					box={{ width: 720, height: 360 }}
-					widths={[480, 720, 960]}
-					sizes="(min-width: 1024px) 28rem, 90vw"
-					loading="lazy"
-				/>
-			</div>
-		)}
-		{showThumb && entry.image && (
-			<div class="duo thumb">
-				<Photo photo={entry.image} box={{ width: 224, height: 224 }} widths={[112, 224]} sizes="7rem" loading="lazy" />
-			</div>
-		)}
-	</div>
-	<slot />
+		</p>
+	)}
 </li>

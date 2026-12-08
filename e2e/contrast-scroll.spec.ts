@@ -4,8 +4,8 @@ import { expect, test } from '@playwright/test';
 // Production once showed a single `color-contrast` hit mid-scroll. Scan the page with motion on, at several scroll
 // positions, in both themes, once each entrance has settled (axe reads an element mid-entrance at its blended opacity,
 // which is a false alarm for text that is half transparent for a few hundred milliseconds). The one hit that does
-// reproduce is the Actividades title fading out as the scrubbed opener takes over: it is leaving by design, so that heading
-// alone is left out (the rest of the opener head, its lead, is still scanned).
+// reproduce is the footer wordmark, which fades in with the scroll (scrubbed) until the page ends: it is arriving by design,
+// so it alone is left out (the footer's links and text are still scanned).
 test.setTimeout(90_000);
 
 for (const theme of ['dark', 'light'] as const) {
@@ -23,7 +23,7 @@ for (const theme of ['dark', 'light'] as const) {
 			// Each wheel must really move the page, or the later scans would all read the same spot.
 			if (y > 0) expect(await scrollY(), `scroll position after the wheel to y=${y}`).toBeGreaterThan(before);
 			const { violations } = await new AxeBuilder({ page })
-				.exclude('#actividades-title')
+				.exclude('[data-foot-word]')
 				.withRules(['color-contrast'])
 				.analyze();
 			for (const violation of violations)

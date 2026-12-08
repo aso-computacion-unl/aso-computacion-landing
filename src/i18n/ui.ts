@@ -29,11 +29,12 @@ const es = {
 	'hero.photo.caption': 'Comunidad · Computación UNL',
 
 	'activities.title': 'Actividades',
-	'activities.intro': 'Lo que viene (línea punteada) y lo que ya hicimos (línea continua), desde el primer día.',
-	'activities.past': 'historial',
+	'activities.heading.1': 'Lo que ya',
+	'activities.heading.2': 'hicimos',
+	'activities.next': 'siguiente',
+	'activities.today': 'hoy',
+	'activities.follow': 'Todo se anuncia primero en Instagram',
 	'activities.branch': 'Actividades de {title}',
-	'activities.history.show': 'Ver historial ({count} más)',
-	'activities.history.hide': 'Ocultar historial',
 	'filters.label': 'Filtrar actividades por tipo',
 	'filters.all': 'todo',
 	'filters.status': '{type}: {shown} de {total}',
@@ -41,23 +42,13 @@ const es = {
 	'type.charla': 'charla',
 	'type.evento': 'evento',
 	'type.comunidad': 'comunidad',
-	'legend.label': 'Leyenda',
-	'legend.next': 'próximo',
-	'legend.planned': 'línea punteada: planeado',
-	'legend.past': 'pasado',
-	'legend.branch': 'rama: evento con varias actividades',
-	'legend.head': 'HEAD: hoy',
-	'commit.upcoming': '(por venir)',
-	'commit.new': '¡nuevo!',
-	'meta.hora': 'hora',
-	'meta.lugar': 'lugar',
-	'meta.para': 'para',
 
-	'ticket.eyebrow': 'Próximas fechas',
 	'ticket.title': 'Inscripciones',
+	'ticket.heading.1': 'Próximas',
+	'ticket.heading.2': 'fechas',
+	'ticket.signup': 'Inscríbete a un evento',
 	'ticket.lead': 'Elige una actividad y apúntate.',
 	'ticket.list': 'Próximas actividades',
-	'ticket.seeAll': 'Ver todas las inscripciones',
 	'ticket.no': 'Boleto {n}',
 	'ticket.mode.unl': 'Con cuenta UNL',
 	'ticket.mode.open': 'Con formulario',
@@ -82,9 +73,7 @@ const es = {
 	'ticket.enroll': 'Inscribirme',
 	'ticket.hint.unl': 'Entras con tu cuenta @unl.edu.ec.',
 	'ticket.hint.open': 'Sin cuenta: solo cuatro datos.',
-	'calendar.add': 'Añadir al calendario',
 	'ticket.calendar': 'Guardar en mi calendario',
-	'ticket.calendarShort': 'Guardar fecha',
 	'ticket.calendarApps': 'Google · Apple · Outlook',
 	'ticket.calendarTitle': 'Descarga un archivo .ics que abre tu app de calendario',
 
@@ -193,11 +182,12 @@ const en: Record<keyof typeof es, string> = {
 	'hero.photo.caption': 'Community · Computer Science UNL',
 
 	'activities.title': 'Activities',
-	'activities.intro': 'What is coming (dotted line) and what we have already done (solid line), since day one.',
-	'activities.past': 'history',
+	'activities.heading.1': 'What we have',
+	'activities.heading.2': 'done',
+	'activities.next': 'next',
+	'activities.today': 'today',
+	'activities.follow': 'Everything is announced first on Instagram',
 	'activities.branch': 'Activities of {title}',
-	'activities.history.show': 'Show history ({count} more)',
-	'activities.history.hide': 'Hide history',
 	'filters.label': 'Filter activities by type',
 	'filters.all': 'all',
 	'filters.status': '{type}: {shown} of {total}',
@@ -205,23 +195,13 @@ const en: Record<keyof typeof es, string> = {
 	'type.charla': 'talk',
 	'type.evento': 'event',
 	'type.comunidad': 'community',
-	'legend.label': 'Legend',
-	'legend.next': 'upcoming',
-	'legend.planned': 'dotted line: planned',
-	'legend.past': 'past',
-	'legend.branch': 'branch: event with several activities',
-	'legend.head': 'HEAD: today',
-	'commit.upcoming': '(upcoming)',
-	'commit.new': 'new!',
-	'meta.hora': 'time',
-	'meta.lugar': 'place',
-	'meta.para': 'for',
 
-	'ticket.eyebrow': 'Upcoming dates',
 	'ticket.title': 'Sign-ups',
+	'ticket.heading.1': 'Upcoming',
+	'ticket.heading.2': 'dates',
+	'ticket.signup': 'Sign up for an event',
 	'ticket.lead': 'Pick an activity and sign up.',
 	'ticket.list': 'Upcoming activities',
-	'ticket.seeAll': 'See all sign-ups',
 	'ticket.no': 'Ticket {n}',
 	'ticket.mode.unl': 'With a UNL account',
 	'ticket.mode.open': 'With a form',
@@ -246,9 +226,7 @@ const en: Record<keyof typeof es, string> = {
 	'ticket.enroll': 'Sign me up',
 	'ticket.hint.unl': 'You sign in with your @unl.edu.ec account.',
 	'ticket.hint.open': 'No account: just four details.',
-	'calendar.add': 'Add to calendar',
 	'ticket.calendar': 'Save to my calendar',
-	'ticket.calendarShort': 'Save date',
 	'ticket.calendarApps': 'Google · Apple · Outlook',
 	'ticket.calendarTitle': 'Downloads an .ics file that opens in your calendar app',
 
@@ -347,10 +325,4 @@ export function useTranslations(locale: Locale): Translate {
 export function typeLabel(locale: Locale, type: string): string {
 	const key = `type.${type}`;
 	return key in dictionaries[locale] ? dictionaries[locale][key as UiKey] : type;
-}
-
-// Label of a card's meta line (`hora`, `lugar`, `para`); unknown keys show as they came.
-export function metaLabel(locale: Locale, key: string): string {
-	const full = `meta.${key}`;
-	return full in dictionaries[locale] ? dictionaries[locale][full as UiKey] : key;
 }
