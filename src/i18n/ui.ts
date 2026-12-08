@@ -6,6 +6,7 @@ import type { Locale } from './locales';
 const es = {
 	skip: 'Saltar al contenido',
 	'nav.label': 'Principal',
+	'nav.menu': 'Menú',
 	'nav.home': '{name}, inicio',
 	'lang.switchText': 'EN',
 	'lang.switchLabel': 'English version',
@@ -168,6 +169,7 @@ const es = {
 const en: Record<keyof typeof es, string> = {
 	skip: 'Skip to content',
 	'nav.label': 'Main',
+	'nav.menu': 'Menu',
 	'nav.home': '{name}, home',
 	'lang.switchText': 'ES',
 	'lang.switchLabel': 'Versión en español',

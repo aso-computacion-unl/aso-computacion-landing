@@ -2,6 +2,7 @@
 @import '@fontsource/audiowide';
 @import '@fontsource-variable/mona-sans/wdth.css';
 @import '@fontsource-variable/geist-mono';
+@import '@fontsource-variable/inter';
 @import 'lenis/dist/lenis.css';
 
 /*
@@ -43,10 +44,11 @@
 	/* Exponential ease-out: how everything new arrives. */
 	--ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
 
-	/* Brand: the wordmark only. Display: titles, Mona Sans expanded. Body: long-form text. Mono: dates, branch names, short hashes. */
+	/* Brand: the wordmark only. Display: titles, Mona Sans expanded. Body: reading text and UI, Inter. Mono: dates, branch
+	   names, short hashes. */
 	--font-brand: 'Audiowide', ui-sans-serif, system-ui, sans-serif;
 	--font-display: 'Mona Sans Variable', ui-sans-serif, system-ui, sans-serif;
-	--font-sans: 'Mona Sans Variable', ui-sans-serif, system-ui, sans-serif;
+	--font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
 	--font-mono: 'Geist Mono Variable', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 
 	/*
@@ -82,21 +84,22 @@
 	--spacing-head: clamp(2rem, 1.25rem + 2.4vw, 3rem);
 }
 
-/* Light theme: pale surfaces, navy ink, a deeper sky so it still reads as text (4.5:1 on white), white on sky. */
+/* Light theme ("blanco y tinta"): a white page, navy-deep ink and actions, a pale track for tints, a deeper sky so it
+   still reads as text (4.5:1 on white), white on sky. The brand sky itself is only a fill (`stub`), never text on white. */
 :root[data-theme='light'] {
-	--color-navy: #f4f7fb;
-	--color-navy-deep: #e4ebf4;
+	--color-navy: #ffffff;
+	--color-navy-deep: #e3e9f1;
 	--color-navy-lift: #ffffff;
 	--color-sky: #0a6f9e;
-	--color-mist: #45556d;
-	--color-ink: #0b2447;
+	--color-mist: #33507a;
+	--color-ink: #03224a;
 	--color-on-sky: #ffffff;
 	--color-shade: #fff;
-	--color-action: #0b2447;
+	--color-action: #03224a;
 	--color-on-action: #ffffff;
 	color-scheme: light;
-	/* Paper on a pale page needs its own outline. */
-	--paper-ring: #c4d2e4;
+	/* Paper on a white page needs its own outline. */
+	--paper-ring: #9fb3cc;
 }
 
 /* Pieces drawn for one theme only (the white and the colour isotype). */
@@ -111,7 +114,7 @@
 		font-variant-ligatures: none;
 		color-scheme: dark;
 		background: var(--color-navy);
-		scroll-padding-top: 4.5rem;
+		scroll-padding-top: 6rem;
 		scrollbar-color: var(--color-sky) var(--color-navy-deep);
 	}
 
@@ -145,12 +148,11 @@
 		text-wrap: pretty;
 	}
 
-	/* Mona Sans (variable, width + weight axes). Body: normal width, 400-450. Leads: 112% wide. Buttons, FAQ questions
-	   and small bold UI: 118% wide, 700-750. Tracking tightens as the size grows. */
+	/* Inter for reading text and UI, 430; titles keep Mona Sans (font-display) with its width axis. Tracking tightens as
+	   the size grows. */
 	body {
-		font-weight: 420;
-		font-stretch: 100%;
-		letter-spacing: -0.005em;
+		font-weight: 430;
+		letter-spacing: -0.008em;
 	}
 
 	button {

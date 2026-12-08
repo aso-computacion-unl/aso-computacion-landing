@@ -404,7 +404,7 @@ test.describe('registration from the admin', () => {
 
 		test('is in the header menu, and its head has one button to the admin list of every event', async ({ page }) => {
 			await open(page, `${site.url}/`);
-			await expect(page.locator('header nav a[href="#inscripciones"]')).toHaveText('inscripciones');
+			await expect(page.locator('header .site-track a[href="#inscripciones"]')).toHaveText('Inscripciones');
 			const head = page.locator('#inscripciones header.section-head');
 			await expect(head.getByRole('link')).toHaveCount(1);
 			await expect(head.getByRole('link', { name: /Ver todas las inscripciones/ })).toHaveAttribute(

@@ -28,7 +28,7 @@ test.describe('section order', () => {
 		expect(ids).toEqual(['top', ...(await sectionIds(page))]);
 
 		const hrefs = await page
-			.locator('header nav ul a')
+			.locator('header .site-track a')
 			.evaluateAll((links) => links.map((link) => link.getAttribute('href') ?? ''));
 		const anchors = hrefs.filter((href) => href.startsWith('#')).map((href) => href.slice(1));
 		const positions = anchors.map((anchor) => ids.indexOf(anchor));
