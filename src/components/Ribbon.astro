@@ -1,26 +1,32 @@
 ---
+// The notice ribbon under the hero: a straight strip of links (the next activities to their tickets, the forum, Instagram)
+// that slides slowly to the left. The first set is the reachable one; the copies that keep the strip filled are hidden
+// from assistive technology and inert. Hover or focus pauses it; reduced motion leaves it still (global.css).
 import { getContent } from '../data/content';
+import { timelineAnchors } from '../data/site';
 import { toLocale } from '../i18n/locales';
-import { ribbonItems, ribbonLoop } from '../lib/registration/ribbon';
+import { useTranslations } from '../i18n/ui';
+import { ribbonItems, ribbonSets } from '../lib/registration/ribbon';
 import { chooseTickets } from '../lib/registration/tickets';
 
 const locale = toLocale(Astro.currentLocale);
-const ribbon = ribbonLoop(ribbonItems(chooseTickets(getContent(locale).timeline), locale));
+const t = useTranslations(locale);
+const { socials, timeline } = getContent(locale);
+// The Redes section only renders with socials (HomePage.astro); without it the line goes to the profile.
+const items = ribbonItems(chooseTickets(timeline), locale, socials.length > 0 ? '#redes' : timelineAnchors.next.href!);
+const sets = ribbonSets(items);
 ---
 
-<div class="ribbon" aria-hidden="true">
-	<div class="ribbon-band">
-		<div class="ribbon-track">
-			{[0, 1].map(() => (
-				<div class="ribbon-group">
-					{ribbon.map((text) => (
-						<>
-							<span>{text}</span>
-							<span class="ribbon-dot" />
-						</>
-					))}
-				</div>
-			))}
-		</div>
+<div class="ribbon" role="region" aria-label={t('ribbon.label')}>
+	<div class="ribbon-track" style={`--sets:${sets}`}>
+		{Array.from({ length: sets }, (_, copy) => (
+			<ul aria-hidden={copy > 0 ? 'true' : undefined} inert={copy > 0}>
+				{items.map((item) => (
+					<li>
+						<a href={item.href}>{item.text}</a>
+					</li>
+				))}
+			</ul>
+		))}
 	</div>
 </div>

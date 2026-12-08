@@ -1,71 +1,120 @@
 ---
-// The home's first screen: who we are (headline on the left, the official logo on the right) and the three things a visitor
-// most often came to do, as ticket-shaped shortcuts.
-// A shortcut is left out with its section (the tickets and the news only render when there is something to show; the
-// forum always does). The scroll animation that used to open the page lives at the start of Actividades now.
-import LogoColor from '../assets/brand/logo-color.svg';
-import LogoWhiteSky from '../assets/brand/logo-white-sky.svg';
+// The home's first screen, ink on paper: a meta strip (who, where, since when), the headline in three masked lines with
+// a blinking cursor, the two things a visitor most often came to do, the nearest activity as a mini ticket, and the
+// framed community photo on the right (below the actions on a phone).
+// "Ver inscripciones" is left out with its section (the tickets only render when there is something upcoming); the mini
+// ticket is left out when nothing is upcoming. The forum always renders.
+import { Image } from 'astro:assets';
+import photo from '../assets/hero/tres-estudiantes.jpg';
 import { getContent } from '../data/content';
+import { timelineAnchors } from '../data/site';
 import { toLocale } from '../i18n/locales';
 import { useTranslations } from '../i18n/ui';
-import { chooseTickets } from '../lib/registration/tickets';
-import { ISOTYPE_LEFT, ISOTYPE_RIGHT, ISOTYPE_VIEWBOX } from '../scripts/editorial-isotype';
+import { chooseTickets, ticketAnchor, ticketDate } from '../lib/registration/tickets';
 
 const locale = toLocale(Astro.currentLocale);
 const t = useTranslations(locale);
-const { latestNews, navLinks, site, timeline } = getContent(locale);
-const signUps = chooseTickets(timeline).filter((ticket) => ticket.mode !== 'free').length;
-const signUpsNote =
-	signUps === 0
-		? t('hero.gate.upcoming')
-		: t(signUps === 1 ? 'hero.gate.signupsOne' : 'hero.gate.signups', { count: signUps });
-const gates = [
+const { navLinks, site, timeline } = getContent(locale);
+
+const shortcuts = [
 	navLinks.some((link) => link.href === '#inscripciones') && {
 		href: '#inscripciones',
-		label: t('hero.quick.registrations'),
-		note: signUpsNote,
+		label: t('hero.cta.registrations'),
+		primary: true,
 	},
-	latestNews.length > 0 && {
-		href: '#novedades',
-		label: t('hero.quick.news'),
-		note: t('hero.gate.news', { date: latestNews[0].stamp }),
-	},
-	{ href: '#foro', label: t('hero.quick.forum'), note: t('hero.gate.forum') },
-].filter((gate) => gate !== false);
+	{ href: '#foro', label: t('hero.cta.forum'), primary: false },
+].filter((shortcut) => shortcut !== false);
+
+// The mini ticket: the nearest upcoming activity, worded like its ticket in Inscripciones.
+const [next] = chooseTickets(timeline);
+const when = next && ticketDate(next.entry, locale);
+const said = when && [when.weekday, when.day, when.month].filter(Boolean).join(' ');
+const hour = next?.entry.meta?.hora;
+const access = next && (next.mode === 'free' ? t('ticket.freeEntry') : t(`ticket.mode.${next.mode}`));
 ---
 
 <section id="top" class="hero" data-hero>
 	<div class="wrap">
-		<h1 class="hero-title">
-			<span class="sr-only">{site.name}: </span>
-			{site.headline.map((line, index) => (
-				<span class:list={['hero-line', { 'hero-accent': index === site.headlineAccent }]}>{line}</span>
-			))}
-		</h1>
-		<p class="hero-lede">{site.description}</p>
-		<nav class="gates" aria-label={t('hero.quick')}>
-			<ul style={`--gates:${gates.length}`}>
-				{gates.map((gate) => (
-					<li>
-						<a href={gate.href} class="gate">
-							<span class="gate-name">{gate.label}</span>
-							<span class="gate-note">{gate.note}</span>
-							<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-								<path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" />
-							</svg>
-						</a>
-					</li>
-				))}
-			</ul>
-		</nav>
-		{/* The official round logo, with the isotype outline behind it: it draws itself on load and then breathes. */}
-		<div class="hero-logo" data-hero-logo aria-hidden="true">
-			<svg class="iso-ghost" data-iso-ghost viewBox={ISOTYPE_VIEWBOX} focusable="false">
-				<path d={ISOTYPE_LEFT} pathLength="1"></path>
-				<path d={ISOTYPE_RIGHT} pathLength="1"></path>
-			</svg>
-			<LogoColor class="theme-light-only hero-logo-mark" data-hero-logo-mark />
-			<LogoWhiteSky class="theme-dark-only hero-logo-mark" data-hero-logo-mark />
+		<div class="hero-meta">
+			<p>
+				<i aria-hidden="true"></i>
+				{t('hero.meta.who')}
+			</p>
+			<p>{t('hero.meta.where')}</p>
+			<p class="hero-since">
+				{t('hero.meta.since')} <b>{timelineAnchors.initial.stamp}</b>
+			</p>
 		</div>
+
+		<div class="hero-title">
+			<h1>
+				<span class="sr-only">{site.name}: </span>
+				{site.headline.map((line, index) => (
+					<>
+						{index > 0 && ' '}
+						<span class:list={['hero-line', { 'hero-lite': index === 1 }]}>
+							<span>
+								{line}
+								{index === site.headline.length - 1 && <span class="hero-cursor" aria-hidden="true" />}
+							</span>
+						</span>
+					</>
+				))}
+			</h1>
+		</div>
+
+		<nav class="hero-cta" aria-label={t('hero.quick')}>
+			{shortcuts.map((shortcut) => (
+				<a href={shortcut.href} class:list={['hero-btn', { 'hero-btn-primary': shortcut.primary }]}>
+					{shortcut.label}
+				</a>
+			))}
+		</nav>
+
+		<figure class="hero-fig">
+			<div class="hero-frame">
+				{/* The frame is a portrait crop of a landscape photo (object-fit: cover), so the image is drawn about 1.5 times
+				    the frame's width: the sizes ask for that much. */}
+				<Image
+					src={photo}
+					alt={t('hero.photo.alt')}
+					widths={[640, 960, 1200]}
+					sizes="(min-width: 64rem) 820px, 120vw"
+					loading="eager"
+					fetchpriority="high"
+				/>
+			</div>
+			<figcaption class="hero-cap">{t('hero.photo.caption')}</figcaption>
+		</figure>
+
+		{next && (
+			<a class="hero-mini" href={`#${ticketAnchor(next.entry.id)}`}>
+				{when && (
+					<span class="hero-mini-date" aria-hidden="true">
+						<b>{when.day}</b>
+						<span>{when.month}</span>
+					</span>
+				)}
+				<span class="hero-mini-body">
+					<span class="hero-mini-when">
+						{t('hero.next')}
+						{said && (
+							<>
+								{' · '}
+								<time datetime={next.entry.date}>{said}</time>
+							</>
+						)}
+						{hour && ` · ${hour}`}
+					</span>
+					<strong>{next.entry.title}</strong>
+					<span class="hero-mini-go">
+						<span>{access}</span>
+						<i>
+							{t('ticket.linkFree')} <span aria-hidden="true">→</span>
+						</i>
+					</span>
+				</span>
+			</a>
+		)}
 	</div>
 </section>

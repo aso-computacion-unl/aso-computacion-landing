@@ -1073,230 +1073,369 @@
 		--bg: var(--color-navy-deep);
 	}
 
-	/* Hero: a short headline on the left (one block per line), the official round logo on the right, and the three
-	   ticket-shaped shortcuts below. On a phone the logo comes first, small. */
+	/* Hero, ink on paper: a meta strip on a full-width ink rule; the headline (left 7/12) over the actions and the mini
+	   ticket; the framed photo (right 5/12) from the headline's row down to the ticket's bottom, with its caption under the
+	   frame (the ticket keeps the caption's height, --cap, free below it so both bottoms line up). Below 1024px one column:
+	   meta, headline, actions, the photo (4:5) and the mini ticket. */
 	.hero {
-		--notch: var(--color-navy);
-		position: relative;
-		isolation: isolate;
-		overflow: clip;
-		padding-top: clamp(2.5rem, 1rem + 5vw, 5rem);
-		padding-bottom: 6rem;
+		--cap: 2rem;
+		--hair: color-mix(in srgb, var(--color-ink) 24%, transparent);
+		padding-block: clamp(1.25rem, 2.2vw, 2rem) clamp(1.5rem, 3vw, 2.75rem);
 		background: var(--color-navy);
+		color: var(--color-ink);
 	}
 
 	.hero .wrap {
-		position: relative;
-		z-index: 1;
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
+		grid-template-areas: 'meta' 'title' 'cta' 'fig' 'mini';
 	}
 
+	@media (min-width: 64rem) {
+		.hero .wrap {
+			grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+			grid-template-rows: auto auto auto 1fr;
+			grid-template-areas: 'meta meta' 'title fig' 'cta fig' 'mini fig';
+			column-gap: clamp(1.25rem, 4.4vw, 4rem);
+		}
+	}
+
+	/* The mono labels of the hero: the meta cells, the mini ticket's date line and the photo caption. */
+	.hero-meta,
+	.hero-mini-when,
+	.hero-cap {
+		font-family: var(--font-mono);
+		font-size: var(--text-label);
+		font-weight: 500;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--color-mist);
+	}
+
+	/* Meta strip: cells split by hairlines, the founding year as an ink tab at the right. */
+	.hero-meta {
+		grid-area: meta;
+		display: flex;
+		align-items: stretch;
+		margin-bottom: clamp(1.25rem, 2.4vw, 2rem);
+		border-top: 2px solid var(--color-ink);
+		border-bottom: 1px solid var(--hair);
+	}
+
+	.hero-meta p {
+		display: flex;
+		align-items: center;
+		gap: 0.625rem;
+		min-height: 2.75rem;
+		padding-inline: 1.25rem;
+		border-left: 1px solid var(--hair);
+		white-space: nowrap;
+	}
+
+	.hero-meta p:first-child {
+		padding-left: 0;
+		border-left: 0;
+	}
+
+	.hero-meta i,
+	.hero-cap::before {
+		content: '';
+		width: 8px;
+		height: 8px;
+		flex: none;
+		background: var(--color-stub);
+	}
+
+	.hero-meta .hero-since {
+		margin-left: auto;
+		border-left: 0;
+		background: var(--color-action);
+		color: var(--color-on-action);
+	}
+
+	.hero-since b {
+		font-weight: 700;
+	}
+
+	/* The headline fits its column: the widest Spanish line with the cursor measures about 8.9em in Mona Sans 860 at
+	   125%, so 11cqi keeps it inside (the English one is wider, see below). The lines never wrap. */
 	.hero-title {
-		font-family: var(--font-display);
-		font-stretch: 125%;
-		font-weight: 800;
-		font-size: var(--text-display);
-		line-height: 0.9;
-		letter-spacing: -0.045em;
+		grid-area: title;
+		align-self: start;
+		container-type: inline-size;
 	}
 
+	.hero-title h1 {
+		font-family: var(--font-display);
+		font-size: min(clamp(44px, 6.6vw, 104px), 11cqi);
+		font-stretch: 125%;
+		font-weight: 860;
+		line-height: 0.92;
+		letter-spacing: -0.045em;
+		text-transform: uppercase;
+	}
+
+	/* "COMPUTER SCIENCE." with the cursor measures about 11.8em. */
+	.hero-title h1:lang(en) {
+		font-size: min(clamp(44px, 6.6vw, 104px), 8.3cqi);
+	}
+
+	/* Each line is the mask its text rises out of (editorial-motion.ts), with room above for the accents (É, Ó). */
 	.hero-line {
+		display: block;
+		overflow: hidden;
+		white-space: nowrap;
+		padding: 0.22em 0.1em 0.04em;
+		margin: -0.22em -0.1em 0;
+	}
+
+	.hero-line > span {
 		display: block;
 	}
 
-	/* The red underline is a bar under the line, not text decoration: the letters rise inside clips and a decoration would
-	   not follow them. */
-	.hero-accent {
-		position: relative;
-		width: fit-content;
+	/* The middle line is the narrow, light counter-voice, indented. */
+	.hero-lite {
+		padding-left: 0.7em;
+		font-weight: 240;
+		font-stretch: 75%;
+		letter-spacing: -0.025em;
 	}
 
-	.hero-accent::after {
-		content: '';
-		position: absolute;
-		inset-inline: 0;
-		bottom: -0.1em;
-		height: 0.09em;
-		background: var(--color-signal);
-	}
-
-	/* Lede: one short paragraph under the headline. */
-	.hero-lede {
-		max-width: 40ch;
-		margin: 1.5rem 0 0;
-		font-size: var(--text-lead);
-		font-stretch: 112%;
-		font-weight: 450;
-		line-height: 1.45;
-		color: var(--color-mist);
-		text-wrap: pretty;
-	}
-
-	/* Shortcuts: tickets with a notch on each side. Each one is the section it points to. */
-	.gates ul {
-		display: grid;
-		gap: 0.75rem;
-		margin-top: 1.75rem;
-		text-align: left;
-	}
-
-	@media (min-width: 64rem) {
-		.gates ul {
-			grid-template-columns: repeat(var(--gates, 3), minmax(0, 1fr));
-			gap: 1.5rem;
-			margin-top: 3rem;
-		}
-	}
-
-	.gate {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) auto;
-		align-items: center;
-		gap: 0.125rem 1rem;
-		min-height: 4.5rem;
-		padding: 0.75rem 2rem;
-		border-radius: 4px;
-		background-color: var(--color-paper);
-		background-image:
-			radial-gradient(circle at 0 50%, var(--notch) 0.75rem, transparent 0.78rem),
-			radial-gradient(circle at 100% 50%, var(--notch) 0.75rem, transparent 0.78rem);
-		box-shadow:
-			inset 0 0 0 1px var(--paper-ring),
-			0 4px 0 var(--color-paper-edge);
-		color: var(--color-on-paper);
-	}
-
-	@media (min-width: 64rem) {
-		.gate {
-			min-height: 6rem;
-			padding-block: 1.125rem;
-			padding-inline: 2.25rem;
-		}
-	}
-
-	.gate-name {
-		font-family: var(--font-display);
-		font-stretch: 125%;
-		font-weight: 800;
-		font-size: var(--text-lead);
-		line-height: 1.1;
-		letter-spacing: -0.02em;
-	}
-
-	@media (min-width: 64rem) {
-		.gate-name {
-			font-size: var(--text-title);
-		}
-	}
-
-	.gate-note {
-		grid-column: 1;
-		font-size: var(--text-label);
-		line-height: 1.35;
-		color: var(--color-paper-soft);
-	}
-
-	.gate svg {
-		grid-column: 2;
-		grid-row: 1 / 3;
-	}
-
-	/* The editorial hover: the card lifts off a hard red offset shadow. */
-	.gate:hover,
-	.gate:focus-visible {
-		box-shadow:
-			inset 0 0 0 1px var(--paper-ring),
-			8px 8px 0 var(--color-signal);
+	.hero-cursor {
+		display: inline-block;
+		width: 0.42em;
+		height: 0.7em;
+		margin-left: 0.06em;
+		background: var(--color-stub);
 	}
 
 	@media (prefers-reduced-motion: no-preference) {
-		.gate {
-			transition:
-				transform 0.45s var(--ease-expo),
-				box-shadow 0.45s var(--ease-expo);
-		}
-
-		.gate:hover,
-		.gate:focus-visible {
-			transform: translate(-3px, -3px);
+		.hero-cursor {
+			animation: hero-blink 1.06s steps(1) infinite;
 		}
 	}
 
-	/* The official round logo (its colour version in the light theme, the white and sky one in the dark) with the isotype
-	   outline behind it. Without motion both are simply there; with it the outline draws itself on load and then breathes,
-	   and the logo floats (src/scripts/editorial-motion.ts). */
-	.hero-logo {
-		position: relative;
-		order: -1;
+	/* Off screen (motion.ts) the cursor stops blinking. */
+	.hero.is-off .hero-cursor {
+		animation-play-state: paused;
+	}
+
+	@keyframes hero-blink {
+		50% {
+			opacity: 0;
+		}
+	}
+
+	/* Actions: solid ink and outlined ink; the outlined one's hover stays a tint so the two never look alike. */
+	.hero-cta {
+		grid-area: cta;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.875rem;
+		margin: clamp(1.5rem, 3vw, 2.5rem) 0 1.75rem;
+	}
+
+	.hero-btn {
+		display: inline-flex;
+		align-items: center;
+		min-height: 4rem;
+		padding-inline: 1.625rem;
+		border: 2px solid var(--color-action);
+		color: var(--color-ink);
+		font-size: var(--text-body);
+		font-weight: 600;
+		line-height: 1;
+		letter-spacing: -0.01em;
+		text-decoration: none;
+	}
+
+	.hero-btn:hover {
+		background: var(--color-navy-deep);
+	}
+
+	.hero-btn-primary,
+	.hero-btn-primary:hover {
+		background: var(--color-action);
+		color: var(--color-on-action);
+	}
+
+	.hero-btn-primary:hover {
+		border-color: color-mix(in srgb, var(--color-action) 86%, var(--color-navy));
+		background: color-mix(in srgb, var(--color-action) 86%, var(--color-navy));
+	}
+
+	/* Mini ticket: the nearest activity, an ink date block and its title; the whole ticket links to its ticket below. */
+	.hero-mini {
+		grid-area: mini;
 		display: grid;
-		place-items: center;
-		justify-self: start;
-		width: 8.25rem;
-		aspect-ratio: 1;
-		margin-bottom: 0.75rem;
+		grid-template-columns: auto minmax(0, 1fr);
+		margin-top: 1.25rem;
+		border: 2px solid var(--color-ink);
+		color: var(--color-ink);
+		text-decoration: none;
 	}
 
-	.hero-logo-mark {
-		position: relative;
-		z-index: 1;
-		width: 82%;
-		height: 82%;
+	.hero-mini:hover {
+		background: var(--color-navy-deep);
 	}
 
-	:root[data-theme='light'] .hero-logo-mark {
-		filter: drop-shadow(0 1.75rem 2.25rem color-mix(in srgb, var(--color-brand) 28%, transparent));
+	.hero-mini-date {
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		align-items: center;
+		gap: 0.375rem;
+		padding: 1.125rem 1.375rem;
+		background: var(--color-action);
+		color: var(--color-on-action);
 	}
 
-	.iso-ghost {
-		position: absolute;
-		inset: -9%;
-		width: 118%;
-		height: 118%;
-		overflow: visible;
-		pointer-events: none;
+	.hero-mini-date b {
+		font-family: var(--font-mono);
+		font-size: var(--text-display);
+		font-weight: 300;
+		line-height: 0.9;
+		letter-spacing: -0.07em;
 	}
 
-	.iso-ghost path {
-		fill: none;
-		stroke: var(--color-sky);
-		stroke-width: 1.6;
-		stroke-linejoin: round;
-		opacity: 0.55;
+	.hero-mini-date span {
+		font-family: var(--font-display);
+		font-size: var(--text-body);
+		font-stretch: 125%;
+		font-weight: 860;
+		line-height: 1;
+		letter-spacing: -0.02em;
+		text-transform: uppercase;
 	}
 
-	.iso-ghost path + path {
-		stroke: var(--color-signal);
-		opacity: 0.4;
+	.hero-mini-body {
+		grid-column: -2;
+		display: flex;
+		flex-direction: column;
+		gap: 0.75rem;
+		min-width: 0;
+		padding: 1.25rem 1.375rem;
 	}
 
-	@media (min-width: 56.25rem) {
-		.hero .wrap {
-			grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.6fr);
-			column-gap: 4vw;
-			align-items: center;
+	.hero-mini-body strong {
+		font-family: var(--font-display);
+		font-size: var(--text-title);
+		font-stretch: 115%;
+		font-weight: 800;
+		line-height: 1.05;
+		letter-spacing: -0.03em;
+	}
+
+	.hero-mini-go {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		align-items: center;
+		gap: 0.75rem;
+		margin-top: auto;
+		font-size: var(--text-secondary);
+		font-weight: 600;
+	}
+
+	.hero-mini-go i {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.375rem;
+		min-height: 2.5rem;
+		padding-inline: 0.875rem;
+		border: 2px solid var(--color-ink);
+		font-style: normal;
+		white-space: nowrap;
+	}
+
+	.hero-mini:hover .hero-mini-go i {
+		border-color: var(--color-action);
+		background: var(--color-action);
+		color: var(--color-on-action);
+	}
+
+	/* The photo: grayscale, cropped so the two laughing faces and the third student's hands stay in frame. */
+	.hero-fig {
+		grid-area: fig;
+		display: flex;
+		flex-direction: column;
+		width: min(100%, 560px);
+	}
+
+	.hero-frame {
+		overflow: hidden;
+		aspect-ratio: 4 / 5;
+		background: var(--color-navy-deep);
+	}
+
+	.hero-frame img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		object-position: 66% 50%;
+		filter: grayscale(1) contrast(1.06);
+	}
+
+	.hero-cap {
+		display: flex;
+		align-items: center;
+		gap: 0.625rem;
+		height: calc(var(--cap) - 0.75rem);
+		margin-top: 0.75rem;
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.hero-btn,
+		.hero-mini,
+		.hero-mini-go i {
+			transition:
+				background-color 0.25s,
+				border-color 0.25s,
+				color 0.25s;
+		}
+	}
+
+	@media (min-width: 64rem) {
+		.hero-cta {
+			margin-bottom: 1.25rem;
 		}
 
-		.hero-title,
-		.hero-lede {
-			grid-column: 1;
+		.hero-mini {
+			margin: 0 0 var(--cap);
 		}
 
-		.hero-line {
-			white-space: nowrap;
-		}
-
-		.hero-logo {
-			order: 0;
-			grid-column: 2;
-			grid-row: 1 / span 2;
+		.hero-fig {
+			align-self: stretch;
 			justify-self: end;
-			width: min(100%, 25rem);
-			margin-bottom: 0;
 		}
 
-		.gates {
-			grid-column: 1 / -1;
+		.hero-frame {
+			flex: 1;
+			aspect-ratio: auto;
+			min-height: clamp(380px, 58svh, 540px);
+		}
+	}
+
+	@media (max-width: 47.9375rem) {
+		.hero-meta p {
+			padding-inline: 0.875rem;
+		}
+
+		/* A phone has no room for the first label and the tab on one line: the label wraps. */
+		.hero-meta p:first-child {
+			white-space: normal;
+		}
+
+		.hero-meta p:nth-child(2) {
+			display: none;
+		}
+
+		.hero-lite {
+			padding-left: 0.1em;
+		}
+
+		.hero-mini-date {
+			padding: 0.875rem 1rem;
 		}
 	}
 
@@ -2776,25 +2915,20 @@
 		pointer-events: none;
 	}
 
-	/* Diagonal ribbon: a signal-red band with white mono text. Scrolls only when motion is allowed. */
+	/* Notice ribbon: a straight strip under the hero, an ink rule above and a hairline below. The track holds the set and
+	   its copies (`--sets`, Ribbon.astro) and slides one set to the left a minute at a time; hover or focus pauses it,
+	   reduced motion leaves it still, and motion.ts pauses it while it is off screen. */
 	.ribbon {
-		position: relative;
-		z-index: 5;
-		height: 8rem;
-		margin-block: -3.5rem;
-		overflow: clip;
-		pointer-events: none;
-	}
-
-	.ribbon-band {
-		position: absolute;
-		top: 50%;
-		left: -10%;
-		width: 120%;
-		margin-top: -1.5rem;
 		overflow: hidden;
-		background: var(--color-signal);
-		transform: rotate(-2deg);
+		border-top: 2px solid var(--color-ink);
+		border-bottom: 1px solid color-mix(in srgb, var(--color-ink) 24%, transparent);
+		color: var(--color-ink);
+		font-family: var(--font-mono);
+		font-size: var(--text-label);
+		font-weight: 500;
+		line-height: 1;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
 	}
 
 	.ribbon-track {
@@ -2802,48 +2936,66 @@
 		width: max-content;
 	}
 
-	.ribbon-group {
-		display: flex;
-		flex: none;
-		align-items: center;
-		gap: 2rem;
-		padding-right: 2rem;
-		height: 3rem;
-		color: #fff;
-		font-family: var(--font-mono);
-		font-size: var(--text-secondary);
-		font-weight: 700;
-		white-space: nowrap;
-	}
-
-	.ribbon-dot {
-		width: 0.5rem;
-		height: 0.5rem;
-		border-radius: 9999px;
-		background: #fff;
-	}
-
 	@media (prefers-reduced-motion: no-preference) {
 		.ribbon-track {
-			animation: ribbon 48s linear infinite;
+			animation: ribbon 60s linear infinite;
 		}
 	}
 
-	html.motion .ribbon-track {
-		animation: none;
+	.ribbon:hover .ribbon-track,
+	.ribbon:focus-within .ribbon-track,
+	.ribbon.is-off .ribbon-track {
+		animation-play-state: paused;
+	}
+
+	.ribbon ul {
+		display: flex;
+	}
+
+	.ribbon li {
+		display: flex;
+		align-items: center;
+		gap: 1.75rem;
+		padding-right: 1.75rem;
+		white-space: nowrap;
+	}
+
+	.ribbon li::before {
+		content: '';
+		width: 8px;
+		height: 8px;
+		flex: none;
+		background: var(--color-stub);
+	}
+
+	.ribbon a {
+		display: inline-flex;
+		align-items: center;
+		min-height: 3.25rem;
+		text-decoration: none;
+	}
+
+	.ribbon a:hover {
+		text-decoration: underline 2px var(--color-stub);
+		text-underline-offset: 6px;
+	}
+
+	.ribbon a:focus-visible {
+		outline-offset: -4px;
 	}
 
 	@keyframes ribbon {
 		to {
-			transform: translateX(-50%);
+			transform: translateX(calc(-100% / var(--sets)));
 		}
 	}
 
-	/* The boxes that print what the admin wrote (activity cards, tickets, news tiles, FAQ): a word longer
-	   than the box wraps inside it instead of pushing the page sideways. Not `main`: on the whole page it split
-	   "Vicepresidente" in the board cards. */
+	/* The boxes that print what the admin wrote (activity cards, tickets, the hero's mini ticket, news tiles, FAQ): a
+	   word longer than the box wraps inside it instead of pushing the page sideways. Not `main`: on the whole page it
+	   split "Vicepresidente" in the board cards. */
 	.card-main,
 	.card-meta,
+	.hero-mini-body,
 	.count,
 	.tile-body,
 	.faq-title,
@@ -3010,26 +3162,19 @@ html.motion .hero-mark-svg {
 	visibility: hidden;
 }
 
-/* The editorial layer's pre-motion state (src/scripts/editorial-motion.ts): the hero waits for its letters, the logo rolls
-   in, the outline draws, and tickets, news and the forum window wait for their entrance. */
-html.motion .hero-line {
+/* The editorial layer's pre-motion state (src/scripts/editorial-motion.ts): the hero lines wait inside their masks, the
+   photo frame waits closed, the meta, actions, mini ticket and caption wait to rise, and tickets, news and the forum
+   window wait for their entrance. */
+html.motion .hero-line > span,
+html.motion .hero-frame {
 	visibility: hidden;
 }
 
-html.motion .hero-lede,
-html.motion .gates li {
+html.motion .hero-meta > *,
+html.motion .hero-cta,
+html.motion .hero-mini,
+html.motion .hero-cap {
 	opacity: 0;
-	transform: translateY(2.25rem);
-}
-
-html.motion .hero-logo-mark {
-	opacity: 0;
-	transform: rotate(-140deg) scale(0.6);
-}
-
-html.motion .iso-ghost path {
-	stroke-dasharray: 1;
-	stroke-dashoffset: 1;
 }
 
 html.motion .tk-item {

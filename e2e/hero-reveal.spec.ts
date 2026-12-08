@@ -12,8 +12,9 @@ test.describe('hero reveal fallback', () => {
 			await route.continue();
 		});
 		const html = page.locator('html');
-		const lines = page.locator('.hero .hero-line');
-		const lede = page.locator('.hero .hero-lede');
+		const lines = page.locator('.hero .hero-line > span');
+		const frame = page.locator('.hero .hero-frame');
+		const actions = page.locator('.hero .hero-cta');
 		// The page's clock stands still until the pre-reveal state is checked, so a slow `load` cannot let the three-second
 		// fallback fire first. Then the fallback is run on purpose and time flows again for the late libraries.
 		await page.clock.install();
@@ -21,6 +22,7 @@ test.describe('hero reveal fallback', () => {
 		await page.goto('/');
 		await expect(html).toHaveClass(/\bmotion\b/);
 		await expect(lines.first()).toBeHidden();
+		await expect(frame).toBeHidden();
 
 		// Before the fallback it is hidden, afterwards it is not: the fallback's own timing is pinned by the unit test.
 		await page.clock.runFor(3000);
@@ -28,15 +30,19 @@ test.describe('hero reveal fallback', () => {
 		await expect(html).not.toHaveClass(/\bmotion\b/);
 		await expect(lines).toHaveCount(3);
 		for (const line of await lines.all()) await expect(line).toBeVisible();
-		await expect(lede).toHaveCSS('opacity', '1');
+		await expect(frame).toBeVisible();
+		await expect(actions).toHaveCSS('opacity', '1');
 
-		// The libraries land at about 4.5 s: nothing may split, hide or restart the headline...
+		// The libraries land at about 4.5 s: nothing may hide, move or restart the hero...
 		await expect(html).toHaveAttribute('data-motion-ready', 'true', { timeout: 8000 });
 		await page.waitForTimeout(1500);
 		await expect(html).not.toHaveClass(/\bmotion\b/);
-		await expect(page.locator('.hero .split-char')).toHaveCount(0);
-		for (const line of await lines.all()) await expect(line).toBeVisible();
-		await expect(lede).toHaveCSS('opacity', '1');
+		for (const line of await lines.all()) {
+			await expect(line).toBeVisible();
+			await expect(line).toHaveCSS('transform', 'none');
+		}
+		await expect(frame).toHaveCSS('clip-path', 'none');
+		await expect(actions).toHaveCSS('opacity', '1');
 
 		// ...but the rest of the choreography did start: scroll triggers exist and the footer badge sits at its start pose.
 		expect(Number(await html.getAttribute('data-scroll-triggers'))).toBeGreaterThan(0);
