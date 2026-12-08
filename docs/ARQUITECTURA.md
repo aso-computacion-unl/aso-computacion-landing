@@ -109,13 +109,14 @@ flowchart LR
 | Rule | Code | Demo set |
 | --- | --- | --- |
 | Activity photo | `activityPhoto` in `src/lib/admin-content/activity-photo.ts`, called by `src/components/Commit.astro` for past stops only | `demoActivityPhotos` in `src/data/site.ts`: by activity id, by type (`taller`, `charla`, `evento`, `comunidad`), default |
-| News photo | `newsPhoto` in `src/lib/admin-content/news-photo.ts`, called by `src/components/News.astro` | `demoNewsPhotos` in `src/data/site.ts`: three photos, one per list position, so stories side by side differ |
+| News photo | `newsPhoto` in `src/lib/admin-content/news-photo.ts`, called by `src/components/News.astro`, `src/views/NewsIndexPage.astro` and `src/views/NewsPostPage.astro` | `demoNewsPhotos` in `src/data/site.ts`: three photos, one per list position, so stories side by side differ |
 
 The other stops of the track carry no photo: the founding shows its year, HEAD the word «HEAD», an upcoming activity its
 date and the last stop the Instagram glyph. The demo photos are stock images (`src/assets/demo/SOURCES.md`) that do not
 show the activity or the story, so they render with empty alt text and `aria-hidden`; the frame carries
-`data-photo="demo"` or `data-photo="admin"`. A news post page shows the admin's `cover` only, never a demo photo
-(`src/views/NewsPostPage.astro`).
+`data-photo="demo"` or `data-photo="admin"`. The news list and each post use the same rule and list position, so a post
+shows the same photo on the home, on `/novedades` and on its own page; the share image of a post is still the admin's
+`cover` only.
 
 ## Build and deploy
 
@@ -223,7 +224,35 @@ sequenceDiagram
 ```
 
 The spy runs only on the home page (`data-spy`) and only for `#` links; the Novedades link is a page link and is marked
-`aria-current="page"` on `/novedades` instead.
+`aria-current="page"` on `/novedades` and its posts instead. The 404 has no twin in English, so its language button goes
+to `/en/` (the `langHref` prop).
+
+### The inner pages
+
+The news list, the posts, the privacy policy and the 404 share the home's tokens and its pill header and footer. Each
+opens with `src/components/PageHead.astro` (the 404 draws its own): the hero's mono strip (`.page-strip`, the same rules
+as `.hero-meta`), then the title in 8/12 and the lead in 4/12, stacked below 760 px. Below the head they lay out in
+twelfths:
+
+| Page | From 1025 px | Below |
+| --- | --- | --- |
+| `/novedades` (`NewsIndexPage.astro`) | newest post as a lead row (photo 7/12, NUEVO), the rest in two half columns (`NewsCard.astro`) | one column; the cards pair up from 760 px |
+| `/novedades/<slug>` (`NewsPostPage.astro`) | 3/6/3: date, hash and `ShareBar` sticky at the left; the photo over 6+3; the prose at 62ch with «Sigue leyendo» (text only) at its right | photo, date and share, prose, related |
+| `/privacidad` (`PrivacyPage.astro`) | a sticky numbered index in 3/12; each section a row, heading 3 and text 6 of the remaining 9 | the index above the text, two columns on a tablet |
+| 404 (`src/pages/404.astro`) | giant mono 404 with the sky cursor in 5/12 beside the Spanish message; English in its own row under a dashed rule | one column |
+
+The privacy index marks the section being read (`src/scripts/toc.ts`):
+
+```mermaid
+sequenceDiagram
+    participant Page as Policy scroll or resize
+    participant Toc as toc.ts (one frame per change)
+    participant Links as Index links
+    Page->>Toc: scroll or resize
+    Toc->>Toc: tops of the sections, reading line at 25% of the window
+    Toc->>Toc: currentSection: last top above the line,<br/>the last section at the end of the page
+    Toc->>Links: aria-current="true" on its link, removed from the rest
+```
 
 ## Motion
 
@@ -391,14 +420,13 @@ Components pick a **role**, never a raw colour; the light theme repaints the sam
 | Mona Sans (variable, width axis) | `font-display` | Titles |
 | Inter (variable) | `font-sans` | Body text and UI |
 | Geist Mono (variable) | `font-mono` | Dates, labels, short hashes |
-| Audiowide | `font-brand` | The site name on the 404 page |
+| Audiowide | `font-brand` | Loaded, unused since the 404 took the site header |
 
 The navy bands (the forum, the footer) keep their own roles in both themes (`band`, `on-band`), and the Ideas band is
 the one sky fill of the page. Font sizes come from one type scale of nine roles (`--text-*` in `@theme`; Tailwind's
 defaults are cleared), and vertical rhythm from `--spacing-section` and `--spacing-head`. Use the utilities
-(`text-body`, `text-ink`, `bg-navy`, `py-section`), not raw values. The home has no red: the `signal` token (`#b7353e`)
-is still defined and paints only the preview banner, the date stamp of the news cards and posts, and the hover shadow of
-`Button.astro` on the news pages and the 404.
+(`text-body`, `text-ink`, `bg-navy`, `py-section`), not raw values. No page has red: the `signal` token (`#b7353e`) is
+still defined and paints only the preview banner.
 
 ---
 

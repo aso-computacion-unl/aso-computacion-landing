@@ -1,6 +1,7 @@
 ---
-// Share controls at the end of a news post. Without JS: links to WhatsApp, X and LinkedIn. With JS the script swaps
-// them for the browser's share sheet, or adds a "Copy link" button (see src/scripts/share.ts, src/lib/share.ts).
+// Share controls of a news post, in its side column: one full-width row per way. Without JS: links to WhatsApp, X and
+// LinkedIn. With JS the script swaps them for the browser's share sheet, or adds a "Copy link" button (see
+// src/scripts/share.ts, src/lib/share.ts).
 import { toLocale } from '../i18n/locales';
 import { useTranslations } from '../i18n/ui';
 import { buildShareLinks } from '../lib/share';
@@ -33,24 +34,24 @@ const networks = [
 	<h2 id="share-title" class="share-title">
 		{t('share.title')}
 	</h2>
-	<div class="share-actions">
-		<button type="button" class="share-btn" data-share-native hidden>
-			{t('share.native')}
-		</button>
-		<ul class="share-links" data-share-links>
-			{networks.map((network) => (
-				<li>
-					<a class="share-btn" href={network.href} target="_blank" rel="noopener noreferrer">
-						{network.name}
-						<span class="sr-only"> {t('newTab')}</span>
-					</a>
-				</li>
-			))}
-		</ul>
-		<button type="button" class="share-btn" data-share-copy hidden>
-			{t('share.copy')}
-		</button>
-	</div>
+	<button type="button" class="share-btn" data-share-native hidden>
+		{t('share.native')}
+		<span aria-hidden="true">↗</span>
+	</button>
+	<ul class="share-links" data-share-links>
+		{networks.map((network) => (
+			<li>
+				<a class="share-btn" href={network.href} target="_blank" rel="noopener noreferrer">
+					{network.name}
+					<span class="sr-only"> {t('newTab')}</span>
+					<span aria-hidden="true">↗</span>
+				</a>
+			</li>
+		))}
+	</ul>
+	<button type="button" class="share-btn share-copy" data-share-copy hidden>
+		{t('share.copy')}
+	</button>
 	<p class="share-status" role="status" aria-live="polite" data-share-status></p>
 </section>
 
@@ -59,58 +60,70 @@ const networks = [
 </script>
 
 <style>
-	.share {
-		margin-top: 3.5rem;
-	}
-
 	.share-title {
+		margin-bottom: 0.875rem;
+		padding-top: 1rem;
+		border-top: 2px solid var(--color-ink);
 		font-family: var(--font-mono);
 		font-size: var(--text-label);
-		line-height: 1.25rem;
-		color: var(--color-sky);
-	}
-
-	.share-actions {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.75rem;
-		margin-top: 0.75rem;
+		font-weight: 500;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--color-mist);
 	}
 
 	.share-links {
-		display: contents;
+		display: grid;
+		gap: 0.5rem;
 		list-style: none;
 	}
 
+	.share-links[hidden],
+	.share-btn[hidden] {
+		display: none;
+	}
+
 	.share-btn {
-		display: inline-flex;
+		display: flex;
+		justify-content: space-between;
 		align-items: center;
-		min-height: 2.75rem;
-		padding-inline: 1rem;
-		border: 1px solid var(--color-sky);
-		border-radius: 4px;
+		width: 100%;
+		min-height: 3.25rem;
+		padding-inline: 1.125rem;
+		border: 1px solid var(--color-ink);
 		background: transparent;
-		font-family: var(--font-mono);
-		font-size: var(--text-label);
 		color: var(--color-ink);
+		font-size: var(--text-secondary);
+		font-weight: 600;
+		line-height: 1;
+		text-decoration: none;
 		cursor: pointer;
 	}
 
 	.share-btn:hover {
-		background: color-mix(in srgb, var(--color-sky) 14%, transparent);
+		background: var(--color-action);
+		color: var(--color-on-action);
 	}
 
-	.share-btn:focus-visible {
-		outline: 2px solid var(--color-sky);
-		outline-offset: 3px;
+	.share-copy {
+		margin-top: 0.5rem;
+		border-width: 2px;
 	}
 
 	.share-status {
-		min-height: 1.25rem;
-		margin-top: 0.75rem;
+		min-height: 1.5em;
+		margin-top: 0.625rem;
 		font-family: var(--font-mono);
 		font-size: var(--text-label);
-		line-height: 1.25rem;
+		line-height: 1.5;
 		color: var(--color-mist);
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.share-btn {
+			transition:
+				background-color 0.25s,
+				color 0.25s;
+		}
 	}
 </style>

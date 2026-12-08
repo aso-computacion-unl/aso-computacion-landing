@@ -462,7 +462,7 @@ function magnets({ gsap }: EditorialKit) {
 		}
 		return pull;
 	};
-	const buttonOf = (event: Event) => (event.target instanceof Element ? event.target.closest('.btn') : null);
+	const buttonOf = (event: Event) => (event.target instanceof Element ? event.target.closest('.ink-btn') : null);
 	document.addEventListener('pointermove', (event) => {
 		const button = buttonOf(event);
 		if (!button || event.pointerType === 'touch') return;

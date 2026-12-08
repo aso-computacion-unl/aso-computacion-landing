@@ -1,5 +1,6 @@
 ---
-// The end of a news post: up to three other posts, newest first. Renders nothing when there are none.
+// «Sigue leyendo» beside a news post: up to three other posts, newest first, text only (the photo of the post is enough
+// on the page). Renders nothing when there are none.
 import { relatedNews } from '../lib/admin-content/news';
 import type { NewsItem } from '../lib/admin-content/model';
 import { useTranslations } from '../i18n/ui';
@@ -24,8 +25,8 @@ const related = relatedNews(getContent(locale).news, Astro.props.slug);
 		</h2>
 		<ul class="related-list">
 			{related.map((item) => (
-				<li class="min-w-0">
-					<NewsCard item={item} variant="row" as="h3" />
+				<li>
+					<NewsCard item={item} variant="text" as="h3" />
 				</li>
 			))}
 		</ul>
@@ -34,22 +35,44 @@ const related = relatedNews(getContent(locale).news, Astro.props.slug);
 
 <style>
 	.related {
-		margin-top: 3.5rem;
-		border-top: 1px solid color-mix(in srgb, var(--color-sky) 30%, transparent);
-		padding-top: 2rem;
+		min-width: 0;
 	}
 
 	.related-title {
+		margin-bottom: 0.875rem;
+		padding-top: 1rem;
+		border-top: 2px solid var(--color-ink);
 		font-family: var(--font-mono);
 		font-size: var(--text-label);
-		line-height: 1.25rem;
-		color: var(--color-sky);
+		font-weight: 500;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--color-mist);
 	}
 
 	.related-list {
 		display: grid;
-		gap: 1rem;
-		margin-top: 1.25rem;
 		list-style: none;
+	}
+
+	.related-list > li {
+		padding-block: 1.125rem 1.25rem;
+		border-bottom: 1px solid var(--hair);
+	}
+
+	.related-list > li:first-child {
+		padding-top: 0.25rem;
+	}
+
+	/* Two side by side while the post runs in one column (a tablet), one column on a phone. */
+	@media (min-width: 47.5rem) and (max-width: 64rem) {
+		.related-list {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			column-gap: clamp(1.25rem, 4.4vw, 4rem);
+		}
+
+		.related-list > li:nth-child(2) {
+			padding-top: 0.25rem;
+		}
 	}
 </style>

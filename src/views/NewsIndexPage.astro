@@ -1,54 +1,173 @@
 ---
-import Button from '../components/Button.astro';
 import NewsCard from '../components/NewsCard.astro';
-import SectionHead from '../components/SectionHead.astro';
+import PageHead from '../components/PageHead.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import { getContent } from '../data/content';
+import { demoNewsPhotos } from '../data/site';
 import { localizedPath, toLocale } from '../i18n/locales';
 import { useTranslations } from '../i18n/ui';
 import Layout from '../layouts/Layout.astro';
+import { newsPhoto } from '../lib/admin-content/news-photo';
 
-// With no news the page stays as a short empty state (and is not indexed): a shared or bookmarked link, or a build
-// that fell back to the committed snapshot, never lands on a 404.
+// The news as a front page (05): the strip and the title, then the newest post as a lead row and the rest in two half
+// columns. Every post shows its admin cover or a landing demo photo (S3), the same one the home gives it. With no news
+// the page stays as a small empty note (and is not indexed): a shared or bookmarked link, or a build that fell back to
+// the committed snapshot, never lands on a 404.
 const locale = toLocale(Astro.currentLocale);
 const t = useTranslations(locale);
 const { news, site } = getContent(locale);
-const empty = news.length === 0;
+const [newest, ...rest] = news.map((item, index) => ({ item, photo: newsPhoto(item, index, demoNewsPhotos) }));
+const count = t(news.length === 1 ? 'news.count.one' : 'news.count.other', { count: news.length });
+const home = localizedPath('/', locale);
 ---
 
 <Layout
 	title={`${t('news.title')} · ${site.name}`}
 	description={t('news.pageDescription', { name: site.name })}
-	noindex={empty}
+	noindex={!newest}
 >
 	<SiteHeader />
-	<main id="contenido" class="bg-navy py-section">
+	<main id="contenido" class="page">
 		<div class="wrap">
-			<SectionHead
-				level={1}
-				eyebrow="$ git tag --list"
+			<PageHead
+				cells={newest ? ['$ git tag --list', count] : ['$ git tag --list']}
 				title={t('news.title')}
-				lead={empty ? t('news.empty') : t('news.pageLead')}
-			/>
+				lead={newest ? t('news.pageLead') : undefined}
+			>
+				{newest && (
+					<Fragment slot="tab">
+						{t('news.latest')} · <time datetime={newest.item.date}>{newest.item.stamp}</time>
+					</Fragment>
+				)}
+			</PageHead>
 
-			{empty ? (
-				<div class="mt-12 flex flex-wrap gap-4 lg:mt-16">
-					<Button href={localizedPath('/#redes', locale)}>{t('news.seeSocials')}</Button>
-					<Button href={localizedPath('/', locale)} variant="ghost">
-						{t('news.backHome')}
-					</Button>
-				</div>
+			{newest ? (
+				<>
+					<NewsCard item={newest.item} photo={newest.photo} variant="lead" newest />
+					{rest.length > 0 && (
+						<ul class="news-cards" data-news-cards>
+							{rest.map(({ item, photo }) => (
+								<li>
+									<NewsCard item={item} photo={photo} variant="half" />
+								</li>
+							))}
+						</ul>
+					)}
+				</>
 			) : (
-				<ul class="mt-12 grid gap-4 lg:mt-16 xl:grid-cols-2 xl:gap-5">
-					{news.map((item) => (
-						<li class="min-w-0">
-							<NewsCard item={item} variant="row" as="h2" />
-						</li>
-					))}
-				</ul>
+				<section class="news-empty" aria-labelledby="news-empty-title" data-news-empty>
+					<h2 id="news-empty-title" class="news-empty-label">
+						{t('news.none')}
+					</h2>
+					<div class="news-empty-box" data-news-empty-box>
+						<p class="news-empty-git" aria-hidden="true">
+							$ git tag --list
+						</p>
+						<p class="news-empty-copy">{t('news.empty')}</p>
+						<div class="news-empty-acts">
+							<a class="ink-btn" href={`${home}#redes`}>
+								{t('news.seeSocials')} <span aria-hidden="true">→</span>
+							</a>
+							<a class="ink-btn ink-btn-line" href={home}>
+								{t('news.backHome')}
+							</a>
+						</div>
+					</div>
+				</section>
 			)}
 		</div>
 	</main>
 	<SiteFooter />
 </Layout>
+
+<style>
+	.news-cards {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 2.5rem clamp(1.25rem, 4.4vw, 4rem);
+		padding-top: clamp(2.5rem, 4.4vw, 4rem);
+		list-style: none;
+	}
+
+	@media (min-width: 47.5rem) {
+		.news-cards {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			row-gap: clamp(2.5rem, 4.4vw, 4rem);
+		}
+	}
+
+	/* Nothing published: a small note, the command in a dashed box with the two ways out. */
+	.news-empty {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 1.5rem clamp(1.25rem, 4.4vw, 4rem);
+		align-items: start;
+	}
+
+	@media (min-width: 47.5rem) {
+		.news-empty {
+			grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+		}
+	}
+
+	.news-empty-label {
+		padding-top: 1rem;
+		border-top: 2px solid var(--color-ink);
+		font-family: var(--font-mono);
+		font-size: var(--text-label);
+		font-weight: 500;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--color-mist);
+	}
+
+	.news-empty-box {
+		display: grid;
+		gap: 1.25rem 2.5rem;
+		align-items: center;
+		padding: 1.375rem 1.25rem;
+		border: 1px dashed var(--hair);
+	}
+
+	@media (min-width: 47.5rem) {
+		.news-empty-box {
+			grid-template-columns: minmax(0, 1fr) auto;
+			padding: 1.75rem 2rem;
+		}
+
+		.news-empty-git {
+			grid-column: 1 / -1;
+		}
+	}
+
+	.news-empty-git {
+		font-family: var(--font-mono);
+		font-size: var(--text-label);
+		font-weight: 600;
+		letter-spacing: 0.02em;
+	}
+
+	.news-empty-copy {
+		max-width: 46ch;
+		font-size: var(--text-lead);
+		line-height: 1.4;
+	}
+
+	.news-empty-acts {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+	}
+
+	.news-empty-acts .ink-btn {
+		gap: 0.75rem;
+	}
+
+	@media (max-width: 47.4375rem) {
+		.news-empty-acts .ink-btn {
+			flex: 1;
+			justify-content: center;
+		}
+	}
+</style>

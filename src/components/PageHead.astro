@@ -1,0 +1,123 @@
+---
+// The head of an inner page (05): the hero's mono strip on an ink rule (the first cell carries the sky square; an ink tab
+// or a tag can close it at the right), then the h1 in the 8/12 column and the lead in the 4/12 one, which stack below
+// 760px. `size` picks the title's role: a page name is giant, a news post's title is display.
+interface Props {
+	cells: string[];
+	// The strip cells that are only decoration for a screen reader (a short hash).
+	hiddenCells?: number[];
+	// A list sets the title as lines, the last one in the narrow, light cut.
+	title: string | string[];
+	lead?: string;
+	size?: 'page' | 'post';
+}
+
+const { cells, hiddenCells = [], title, lead, size = 'page' } = Astro.props;
+// A slot filled only on a condition is still "there": render it to know whether it has anything.
+const tab = Astro.slots.has('tab') ? (await Astro.slots.render('tab')).trim() : '';
+const end = Astro.slots.has('end') ? (await Astro.slots.render('end')).trim() : '';
+const lines = Array.isArray(title) ? title : undefined;
+---
+
+<div class="page-head">
+	<slot name="before" />
+	<div class="page-strip">
+		{cells.map((cell, index) => (
+			<p aria-hidden={hiddenCells.includes(index) ? 'true' : undefined}>
+				{index === 0 && <i />}
+				{cell}
+			</p>
+		))}
+		{tab && <p class="page-tab" set:html={tab} />}
+		{end && <p class="page-end" set:html={end} />}
+	</div>
+	<div class="page-row">
+		<div class="page-title">
+			<h1 class:list={['page-h1', `page-h1-${size}`]}>
+				{lines
+					? lines.map((line, index) => (
+							<span class:list={['page-ln', { 'page-lite': index > 0 && index === lines.length - 1 }]}>{line} </span>
+						))
+					: title}
+			</h1>
+		</div>
+		{(lead || Astro.slots.has('aside')) && (
+			<div class="page-aside">
+				{lead && <p class="page-lead">{lead}</p>}
+				<slot name="aside" />
+			</div>
+		)}
+	</div>
+</div>
+
+<style>
+	.page-head {
+		padding-top: clamp(1.75rem, 3vw, 3rem);
+	}
+
+	.page-row {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 1.5rem clamp(1.25rem, 4.4vw, 4rem);
+		align-items: end;
+		padding-block: clamp(1.5rem, 2.6vw, 2.5rem) clamp(1.75rem, 4vw, 3.5rem);
+		/* Admin titles and summaries: a word with no break point wraps inside its column. */
+		overflow-wrap: anywhere;
+	}
+
+	@media (min-width: 47.5rem) {
+		.page-row {
+			grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+		}
+
+		.page-aside {
+			justify-self: end;
+		}
+	}
+
+	.page-h1 {
+		font-family: var(--font-display);
+		font-stretch: 125%;
+		font-weight: 860;
+		line-height: 0.92;
+		letter-spacing: -0.045em;
+		text-transform: uppercase;
+	}
+
+	.page-title {
+		container-type: inline-size;
+	}
+
+	/* A page name never wraps mid-word: «NOVEDADES» measures about 7.7em, so 13cqi keeps it inside its column. */
+	.page-h1-page {
+		font-size: min(var(--text-giant), 13cqi);
+	}
+
+	.page-h1-post {
+		font-size: var(--text-display);
+		line-height: 0.94;
+	}
+
+	.page-ln {
+		display: block;
+	}
+
+	.page-lite {
+		padding-left: 0.9em;
+		font-stretch: 75%;
+		font-weight: 240;
+		letter-spacing: -0.025em;
+	}
+
+	@media (max-width: 47.4375rem) {
+		.page-lite {
+			padding-left: 0;
+		}
+	}
+
+	.page-lead {
+		max-width: 30ch;
+		font-size: var(--text-lead);
+		line-height: 1.35;
+	}
+</style>

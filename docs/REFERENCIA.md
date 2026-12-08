@@ -320,18 +320,21 @@ Where it shows up:
   beside it. Each story is one link to its post with its photo: the admin's `cover`, or a landing demo photo by list
   position while the post has none (`newsPhoto` in `src/lib/admin-content/news-photo.ts`). The section is left out when
   there are no news; the "Novedades" nav link stays, since `/novedades` always exists.
-- **`/novedades`**: every item. **`/novedades/<slug>`**: one static page per item, built by
-  `getStaticPaths` from the resolved content, with its own `<title>`, meta description (the
-  summary) and share image (the cover). The post ends with "Sigue leyendo" / "Keep reading": up to 3
-  other posts of the same language, newest first (`relatedNews` in `src/lib/admin-content/news.ts`),
-  left out when there are none.
+- **`/novedades`**: every item, the newest as a lead row with the NUEVO tag and the rest in two half columns, each with
+  the same photo the home gives it (the admin's `cover` or a demo photo). **`/novedades/<slug>`**: one static page per
+  item, built by `getStaticPaths` from the resolved content, with its own `<title>`, meta description (the summary) and
+  share image (the cover). The page opens with a «Todas las novedades» button; on a wide screen its date, hash and share
+  controls stay in view at the left of the prose, and "Sigue leyendo" / "Keep reading" sits at the right of the prose,
+  text only: up to 3 other posts of the same language, newest first (`relatedNews` in `src/lib/admin-content/news.ts`),
+  left out when there are none. The layouts are drawn in [ARQUITECTURA.md](ARQUITECTURA.md#the-inner-pages).
 - **Share** (`src/components/ShareBar.astro`): every post has "Compartir" / "Share" controls built from its
   canonical URL (`src/lib/share.ts`). Without JS they are links to WhatsApp, X and LinkedIn. With JS,
   `src/scripts/share.ts` shows the browser's share sheet (`navigator.share`) alone when there is one, and
   otherwise keeps the links and adds a "Copiar enlace" button that confirms in an `aria-live` region.
 - **No news** (the fallback snapshot has `"news": []`, and so does an admin that has none
-  published): there are no `/novedades/<slug>` pages, and `/novedades` still builds as a short
-  empty state marked `noindex`, so a shared or bookmarked link never ends in a 404.
+  published): there are no `/novedades/<slug>` pages, and `/novedades` still builds as a small
+  dashed note ("Sin publicaciones", with links to the socials and the home) marked `noindex`, so a shared or bookmarked
+  link never ends in a 404.
 - **Covers** are delivered by Cloudinary like any other photo (see Photos above).
 - **`body`** is a small Markdown subset rendered by `src/lib/admin-content/markdown.ts`:
   paragraphs (blank line), `**bold**`, `*italic*`, `[text](https://...)` and `- ` lists; a
@@ -380,6 +383,10 @@ Coverage thresholds (statements 59, branches 66, functions 62, lines 59) live in
 - `next-bar.spec.ts`: the next-activity bar shows after the hero, hides by its ticket and the footer, never covers the
   focused element, fits a phone and never shows without JS (it skips when the build has nothing upcoming).
 - `privacy.spec.ts`: the footer links to the privacy policy.
+- `inner-pages.spec.ts`: the inner pages on the fallback build: no sideways scroll at 1440, 1024, 390 and 320 px; the news
+  page's small empty note; the privacy index (every section numbered, each link jumps to its section, the section in view
+  is marked, sticky on a wide screen, above the text on a phone, both languages); the 404 (both language blocks and their
+  home links, the numeral beside the Spanish block, the site header and footer, still under reduced motion).
 - `site-header.spec.ts`: the header menu closes with a link, Escape or a click outside, and the scroll-spy marks the track and
   the menu alike.
 - `hero-layout.spec.ts`, `hero-a11y.spec.ts` and `hero-reveal.spec.ts`: the photo frame reaches from the headline row to
@@ -411,6 +418,10 @@ These build the site again against a mock admin (`e2e/support/admin-site.ts`, in
 - `editorial-b.spec.ts`: the tickets (one list of strips, ink on paper, the calendar link's name, no sideways scroll on a
   phone), the news front page and the forum band (layout, every link to the admin's forum in a new tab, the focus ring,
   the static markup without JS, the entrance with motion).
+- `inner-pages-news.spec.ts`: the news list and the posts against a mock admin with four posts: no sideways scroll at four
+  widths, the lead row and the two half columns at 1440, the admin cover or the demo photo, the post's side column in
+  view while the prose scrolls, the photo over the prose, «Sigue leyendo» text-only beside it, the back button and the
+  single end link, NUEVO only on the newest, the phone order (share under the photo), axe in both themes.
 - `moments.spec.ts`: the hero's mini ticket and the ribbon's next activity, and the Novedades title rising out of its masks
   (simply there under reduced motion), which need an admin with tickets and news.
 - `audit-landing-content.spec.ts`: content a real admin could send: the longest values the validator accepts, text with no
@@ -469,7 +480,8 @@ filters and `$ whoami` in the footer credit. The same map, as a diagram with the
 only `text-*` utilities (the comment above them says what each is for). Every section title uses `giant`, except the
 titles of Ideas, Foro and FAQ, which use `section` (`e2e/home-layout.spec.ts`). Two sizes are fitted to their box instead:
 the hero headline and the footer wordmark. Titles are Mona Sans expanded (`font-display`, 125% width), and so is the footer
-wordmark; the Audiowide face (`font-brand`) only sets the site name on the 404. Body text is Inter (`font-sans`), and dates, labels and hashes
+wordmark; the Audiowide face (`font-brand`) is still loaded but no page sets it since the 404 took the site header. The
+404 numeral is also fitted to its column. Body text is Inter (`font-sans`), and dates, labels and hashes
 use Geist Mono (`font-mono`). The colour roles and fonts are summed up in
 [ARQUITECTURA.md](ARQUITECTURA.md#visual-system).
 
@@ -499,7 +511,7 @@ in `Layout.astro` sets the theme before the first paint, so there is no flash. U
 (`text-ink`, `bg-navy`, `text-on-sky`), not `text-white`, and `.theme-dark-only` / `.theme-light-only` for
 pieces drawn once per theme.
 
-**Privacy policy.** `/privacidad/` and `/en/privacidad/` (the public URL Google asks for the OAuth app of the admin and the forum), linked from the footer. The text is in `src/i18n/privacy.ts` and describes what the admin and the forum store; change it with them and bump `privacyUpdated`. Contact: `contactEmail`.
+**Privacy policy.** `/privacidad/` and `/en/privacidad/` (the public URL Google asks for the OAuth app of the admin and the forum), linked from the footer. A numbered index beside the text marks the section being read (`src/scripts/toc.ts`). The text is in `src/i18n/privacy.ts` and describes what the admin and the forum store; change it with them and bump `privacyUpdated`. Contact: `contactEmail`.
 
 **Languages.** Spanish lives at `/`, English under `/en/` (`/en/`, `/en/novedades/`,
 `/en/novedades/<slug>/`, `/en/privacidad/`). The header switch goes to the same page in the other language, and every page
@@ -614,11 +626,11 @@ src/
 ├── lib/seo/              # canonical URL, social meta, JSON-LD (Organization, NewsArticle, Event), robots.txt, RSS items (+ tests)
 ├── lib/share.ts          # share links and which controls to show (+ test); lib/analytics.ts: Cloudflare beacon
 ├── i18n/                 # locales, localized paths, nav routing, UI dictionary (es/en)
-├── components/           # one Astro component per section (Hero, Registrations, News, ActivityGraph, Forum, ...), Intro, NextBar, Commit, Photo, Ticket, ShareBar
-├── scripts/              # client scripts: motion (+ policy, editorial-motion, editorial, intro, idle-motion), ui, theme, seats, ticket, ticket-deadline, next-bar, share
+├── components/           # one Astro component per section (Hero, Registrations, News, ActivityGraph, Forum, ...), Intro, NextBar, Commit, Photo, Ticket; the inner pages' PageHead, NewsCard, RelatedNews, ShareBar
+├── scripts/              # client scripts: motion (+ policy, editorial-motion, editorial, intro, idle-motion), ui, theme, seats, ticket, ticket-deadline, next-bar, share, toc
 ├── layouts/Layout.astro  # HTML shell, theme script, hreflang, canonical, social meta and JSON-LD
 ├── middleware.ts         # dev only: asks the admin again when the server started with the fallback
-├── views/                # the pages' bodies, shared by both languages (HomePage, NewsIndexPage, NewsPostPage, newsFeed)
+├── views/                # the pages' bodies, shared by both languages (HomePage, NewsIndexPage, NewsPostPage, PrivacyPage, newsFeed)
 ├── pages/                # thin routes: / and /novedades (es), /en/... (en); 404, robots.txt, RSS
 └── styles/               # global.css: Tailwind entry point, theme tokens, type scale, component and section styles
 e2e/                      # Playwright suites (see Tests); e2e/support/admin-site.ts builds the site against a mock admin
