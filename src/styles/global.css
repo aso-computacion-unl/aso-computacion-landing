@@ -3360,6 +3360,87 @@ html.motion :is(.forum-in, .forum-count, .forum-list > li, .forum-more) {
 	}
 }
 
+/* The intro (05 · Blanco y tinta): shown only while `html.motion.is-intro` (Intro.astro opts in, intro.ts takes it back);
+   a navy curtain over the window that lets every pointer through. Its pieces wait at their start pose: the line
+   undrawn, the count unseen, the wordmark below its clipped line. */
+@layer components {
+	.intro {
+		display: none;
+	}
+
+	html.motion.is-intro .intro {
+		position: fixed;
+		inset: 0;
+		z-index: 100;
+		display: block;
+		color: var(--color-on-band);
+		pointer-events: none;
+	}
+
+	.intro-bg {
+		position: absolute;
+		inset: 0;
+		background: var(--color-band);
+	}
+
+	.intro-line {
+		position: absolute;
+		inset-inline: max(1.25rem, 4vw);
+		top: 50%;
+		height: 1px;
+		background: var(--color-band-line);
+	}
+
+	.intro-line i {
+		position: absolute;
+		inset: 0;
+		background: var(--color-on-band);
+		transform: scaleX(0);
+		transform-origin: left center;
+	}
+
+	.intro-count {
+		position: absolute;
+		right: max(1.25rem, 4vw);
+		top: clamp(1.5rem, 5vh, 3.5rem);
+		font-family: var(--font-mono);
+		font-size: var(--text-giant);
+		font-weight: 300;
+		line-height: 0.8;
+		letter-spacing: -0.06em;
+		font-variant-numeric: tabular-nums;
+		opacity: 0;
+	}
+
+	.intro-mark {
+		position: absolute;
+		left: max(1.25rem, 4vw);
+		bottom: clamp(1.5rem, 5vh, 3.5rem);
+		display: flex;
+		gap: 0.25em;
+		overflow: hidden;
+		padding: 0.12em 0 0.06em;
+		font-family: var(--font-display);
+		font-size: var(--text-display);
+		font-stretch: 125%;
+		font-weight: 860;
+		line-height: 1;
+		letter-spacing: -0.045em;
+		text-transform: uppercase;
+	}
+
+	.intro-mark span {
+		display: inline-block;
+		transform: translateY(115%);
+	}
+
+	.intro-lite {
+		font-weight: 240;
+		font-stretch: 75%;
+		letter-spacing: -0.025em;
+	}
+}
+
 /* The `font-display` utility only sets the family; titles also take the expanded heavy cut. */
 @utility font-display {
 	font-family: var(--font-display);

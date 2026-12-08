@@ -1,0 +1,41 @@
+---
+// The intro (05 · Blanco y tinta): a navy curtain over the home where a line draws across, the years count from the
+// founding to today beside «ASO COMPUTACIÓN», and then the curtain lifts and the hero's own entrance plays
+// (src/scripts/intro.ts). Once per session and only where motion runs: the inline script below opts in only when the
+// layout set `html.motion` (never under reduced motion), on a visit that did not come for a section (#hash) and when the
+// session has not seen it. The curtain lets every pointer through and any key, click, wheel or scroll lifts it at once;
+// it is gone before the layout's three-second reveal fallback, and with that fallback (`motion` removed) it never shows.
+import { getContent } from '../data/content';
+import { timelineAnchors } from '../data/site';
+import { toLocale } from '../i18n/locales';
+
+const { site } = getContent(toLocale(Astro.currentLocale));
+const [first, ...rest] = site.name.split(' ');
+---
+
+<div class="intro" aria-hidden="true" data-intro>
+	<div class="intro-bg"></div>
+	<span class="intro-line">
+		<i></i>
+	</span>
+	<p class="intro-count" data-intro-count>
+		{timelineAnchors.initial.stamp}
+	</p>
+	<p class="intro-mark">
+		<span>{first}</span>
+		{rest.length > 0 && <span class="intro-lite">{rest.join(' ')}</span>}
+	</p>
+</div>
+<script is:inline>
+	(function () {
+		const root = document.documentElement;
+		if (!root.classList.contains('motion') || location.hash) return;
+		try {
+			if (sessionStorage.getItem('aso-intro')) return;
+		} catch {
+			// Storage blocked: no way to play it only once, so it does not play.
+			return;
+		}
+		root.classList.add('is-intro');
+	})();
+</script>

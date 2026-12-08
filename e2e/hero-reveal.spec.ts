@@ -28,6 +28,8 @@ test.describe('hero reveal fallback', () => {
 		await page.clock.runFor(3000);
 		await page.clock.resume();
 		await expect(html).not.toHaveClass(/\bmotion\b/);
+		// The intro's curtain goes with the fallback, and the late start does not bring it back.
+		await expect(page.locator('[data-intro]')).toBeHidden();
 		await expect(lines).toHaveCount(3);
 		for (const line of await lines.all()) await expect(line).toBeVisible();
 		await expect(frame).toBeVisible();
@@ -43,6 +45,8 @@ test.describe('hero reveal fallback', () => {
 		}
 		await expect(frame).toHaveCSS('clip-path', 'none');
 		await expect(actions).toHaveCSS('opacity', '1');
+		await expect(html).not.toHaveClass(/\bis-intro\b/);
+		await expect(page.locator('[data-intro]')).toHaveCount(0);
 
 		// ...but the rest of the choreography did start: scroll triggers exist and the letters of the footer's wordmark wait
 		// at their start pose, below the line they rise into.

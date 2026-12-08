@@ -4,6 +4,7 @@ import About from '../components/About.astro';
 import ActivityGraph from '../components/ActivityGraph.astro';
 import Board from '../components/Board.astro';
 import Hero from '../components/Hero.astro';
+import Intro from '../components/Intro.astro';
 import Join from '../components/Join.astro';
 import NextBar from '../components/NextBar.astro';
 import News from '../components/News.astro';
@@ -23,6 +24,7 @@ const { faq, latestNews, site, socials, sponsors, team, timeline } = getContent(
 ---
 
 <Layout title={`${site.name} · ${site.tagline}`} description={site.description} events={timeline}>
+	<Intro />
 	<SiteHeader />
 	<main id="contenido">
 		{/* Story first: who we are right after the hero, then the agenda (sign up, activities, news), then ask and meet us. */}

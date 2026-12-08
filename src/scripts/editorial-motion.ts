@@ -1,16 +1,18 @@
-// The editorial layer of the choreography, started by motion.ts once GSAP is loaded: the hero's lines rise out of their
-// masks while its photo frame opens, section headings rise (word by word, or line by line out of their masks), tickets
-// are dealt in and their stubs tear along the perforation while the day's digits roll, the Actividades track pins and
-// slides and the Nosotros stage pins and turns its pillars on a wide screen, the news, board and ideas photos open, the
-// forum's call slides in over its settling photo while its sign-in and threads rise, buttons lean toward a fine pointer,
-// and the letters of the footer's wordmark rise into place exactly as the page ends. Transform, opacity and clip paths
-// only. The pre-motion state of everything here lives behind `html.motion` in global.css, so a failure on the way (the
-// `motion` class is removed) leaves the page complete, and reduced motion never gets this far.
+// The editorial layer of the choreography, started by motion.ts once GSAP is loaded: once the intro's curtain opens
+// (intro.ts), the hero's lines rise out of their masks while its photo frame opens, section headings rise (word by word,
+// or line by line out of their masks), tickets are dealt in and their stubs tear along the perforation while the day's
+// digits roll, the Actividades track pins and slides and the Nosotros stage pins and turns its pillars on a wide screen,
+// the news, board and ideas photos open, the forum's call slides in over its settling photo while its sign-in and
+// threads rise, buttons lean toward a fine pointer, and the letters of the footer's wordmark rise into place exactly as
+// the page ends. Transform, opacity and clip paths only. The pre-motion state of everything here lives behind
+// `html.motion` in global.css, so a failure on the way (the `motion` class is removed) leaves the page complete, and
+// reduced motion never gets this far.
 
 import type { gsap } from 'gsap';
 import type { ScrollTrigger } from 'gsap/ScrollTrigger';
 import type { SplitText } from 'gsap/SplitText';
 import { dealTilt, magnetOffset, trackHead, trackScroll } from './editorial';
+import { playIntro } from './intro';
 import type { MotionPlan } from './motion-policy';
 
 export interface EditorialKit {
@@ -43,9 +45,13 @@ const PIN_QUERY = '(min-width: 64rem) and (min-height: 50rem) and (max-height: 8
 // What rises in after the hero's headline and photo; its pre-motion state is in global.css.
 const HERO_RISE = '.hero .hero-meta > *, .hero .hero-cta, .hero .hero-mini, .hero .hero-cap';
 
-async function heroIntro({ gsap }: EditorialKit) {
-	// The headline waits for its font (a second at most), so the lines rise at their final size.
-	await Promise.race([document.fonts?.ready, new Promise((resolve) => setTimeout(resolve, 900))]);
+async function heroIntro({ gsap }: EditorialKit, introEnds: Promise<void>) {
+	// The headline waits for its font (a second at most), so the lines rise at their final size, and for the intro's
+	// curtain to open (src/scripts/intro.ts).
+	await Promise.all([
+		Promise.race([document.fonts?.ready, new Promise((resolve) => setTimeout(resolve, 900))]),
+		introEnds,
+	]);
 	// The lines rise out of their masks, the photo frame opens from the bottom while the image settles from a close-up,
 	// then the meta, the actions, the mini ticket and the caption rise in.
 	const lines = qa('.hero .hero-line > span');
@@ -437,8 +443,10 @@ function magnets({ gsap }: EditorialKit) {
 }
 
 export function initEditorial(kit: EditorialKit) {
-	// If the intro fails halfway, the page falls back to its complete static state, as when motion itself fails.
-	if (!kit.late) void heroIntro(kit).catch(() => document.documentElement.classList.remove('motion'));
+	// The intro's curtain, then the hero's entrance. If either fails halfway, the page falls back to its complete static
+	// state, as when motion itself fails.
+	const introEnds = playIntro(kit.gsap, kit.late);
+	if (!kit.late) void heroIntro(kit, introEnds).catch(() => document.documentElement.classList.remove('motion'));
 	lineHeadings(kit);
 	headings(kit);
 	entrances(kit);
