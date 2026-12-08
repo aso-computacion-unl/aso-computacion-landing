@@ -41,5 +41,10 @@ export default defineConfig({
 		: [sitemap({ i18n: { defaultLocale: 'es', locales: { es: 'es-EC', en: 'en-US' } } })],
 	vite: {
 		plugins: [tailwindcss()],
+		build: {
+			// A component stylesheet under 8 KB (the header's) ships inside the page instead of as a second render-blocking
+			// request. Other assets keep Vite's default 4 KB limit.
+			assetsInlineLimit: (file, content) => (file.endsWith('.css') ? content.length < 8192 : undefined),
+		},
 	},
 });
