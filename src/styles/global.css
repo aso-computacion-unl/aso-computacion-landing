@@ -41,6 +41,12 @@
 	--color-paper-edge: #9fb3cc;
 	--color-stub: #2bb2e4;
 	--color-mist-paper: #d9d9d9;
+	/* Band: the navy-deep bands (the forum) in both themes, a step apart from the page either way, with white text
+	   (`on-band`), their hairline and soft text. */
+	--color-band: #03224a;
+	--color-band-line: #33507a;
+	--color-band-soft: #9fb3cc;
+	--color-on-band: #fff;
 	/* Exponential ease-out: how everything new arrives. */
 	--ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
 
@@ -98,8 +104,6 @@
 	--color-action: #03224a;
 	--color-on-action: #ffffff;
 	color-scheme: light;
-	/* Paper on a white page needs its own outline. */
-	--paper-ring: #9fb3cc;
 }
 
 /* Pieces drawn for one theme only (the white and the colour isotype). */
@@ -110,7 +114,6 @@
 
 @layer base {
 	html {
-		--paper-ring: transparent;
 		font-variant-ligatures: none;
 		color-scheme: dark;
 		background: var(--color-navy);
@@ -245,325 +248,6 @@
 		background: var(--color-brand);
 		mix-blend-mode: screen;
 		pointer-events: none;
-	}
-
-	/* Board: each card slides a "git show" panel over the photo (hover, focus, tap). */
-	.member {
-		--show-h: 80%;
-		position: relative;
-		overflow: hidden;
-		container-type: inline-size;
-		border-radius: 4px;
-		background: var(--color-navy-deep);
-		cursor: default;
-	}
-
-	.member .portrait {
-		position: absolute;
-		inset: 0;
-	}
-
-	.rest-hint {
-		display: none;
-	}
-
-	.member-lg {
-		--show-h: 62%;
-	}
-
-	@media (min-width: 64rem) {
-		.member {
-			--show-h: 70%;
-		}
-
-		.member-lg {
-			--show-h: 62%;
-		}
-	}
-
-	.plate {
-		position: absolute;
-		z-index: 2;
-		inset: auto 0.625rem 0.625rem 0.625rem;
-		padding: 0.5rem 0.75rem;
-		background: var(--color-navy-lift);
-	}
-
-	.plate p:first-child {
-		font-weight: 600;
-		line-height: 1.25;
-		color: var(--color-ink);
-	}
-
-	.plate p:last-child {
-		margin-top: 0.125rem;
-		font-family: var(--font-mono);
-		font-size: var(--text-small);
-		line-height: 1.25;
-		color: var(--color-mist);
-	}
-
-	/* Phones: the card is a column. The photo keeps its whole frame and the plate sits under it (never over a face);
-	   the plate stretches so every card in a row ends at the same line. */
-	@media (max-width: 47.99rem) {
-		.member {
-			display: flex;
-			flex-direction: column;
-		}
-
-		.member .portrait {
-			position: relative;
-			inset: auto;
-			flex: none;
-			aspect-ratio: 3 / 4;
-		}
-
-		.member-wide .portrait {
-			aspect-ratio: 4 / 3;
-		}
-
-		.member-lg,
-		.member {
-			--show-h: 82%;
-		}
-
-		.plate {
-			position: static;
-			flex: 1;
-			padding: 0.625rem 0.75rem 0.75rem;
-		}
-	}
-
-	.hint {
-		position: absolute;
-		z-index: 2;
-		top: 0.625rem;
-		left: 0.625rem;
-		padding: 0.25rem 0.5rem;
-		background: var(--color-action);
-		color: var(--color-on-action);
-		font-family: var(--font-mono);
-		font-size: var(--text-small);
-		font-weight: 600;
-		line-height: 1;
-	}
-
-	.show {
-		position: absolute;
-		z-index: 3;
-		inset: auto 0 0 0;
-		height: var(--show-h);
-		display: flex;
-		flex-direction: column;
-		overflow: hidden;
-		background: var(--color-navy-lift);
-		transform: translateY(101%);
-	}
-
-	.show-cmd {
-		flex: none;
-		padding: 0.375rem 0.75rem;
-		background: var(--color-action);
-		color: var(--color-on-action);
-		font-family: var(--font-mono);
-		font-size: var(--text-small);
-		font-weight: 700;
-		line-height: 1.2;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-
-	.show-body {
-		display: flex;
-		flex: 1;
-		flex-direction: column;
-		min-height: 0;
-		padding: clamp(0.5rem, 4cqw, 1rem) clamp(0.625rem, 5cqw, 1.25rem);
-	}
-
-	.show-role {
-		font-family: var(--font-display);
-		font-stretch: 125%;
-		font-weight: 800;
-		font-size: var(--text-title);
-		line-height: 1.1;
-		color: var(--color-ink);
-	}
-
-	.show-name {
-		margin-top: 0.25rem;
-		font-size: var(--text-secondary);
-		font-weight: 600;
-		line-height: 1.25;
-		color: var(--color-mist);
-	}
-
-	.show-fun {
-		margin-top: auto;
-		display: grid;
-		gap: 0.25rem;
-		font-family: var(--font-mono);
-		font-size: var(--text-label);
-		line-height: 1.3;
-	}
-
-	.show-fun dl {
-		display: grid;
-		gap: inherit;
-	}
-
-	.show-fun .demo-tag {
-		justify-self: start;
-	}
-
-	.show-fun dt {
-		color: var(--color-sky);
-	}
-
-	.show-fun dd {
-		color: var(--color-ink);
-	}
-
-	@media (prefers-reduced-motion: no-preference) {
-		.show {
-			transition: transform 320ms cubic-bezier(0.16, 1, 0.3, 1);
-		}
-	}
-
-	.member:focus-visible {
-		outline: 2px solid var(--color-sky);
-		outline-offset: 3px;
-	}
-
-	.member:focus-visible .show,
-	.member.is-open .show {
-		transform: none !important;
-	}
-
-	.member:focus-visible .hint,
-	.member.is-open .hint,
-	.member:focus-visible .plate,
-	.member.is-open .plate {
-		visibility: hidden;
-	}
-
-	@media (hover: hover) {
-		.member {
-			cursor: pointer;
-		}
-
-		.member:hover .show {
-			transform: none !important;
-		}
-
-		.member:hover .hint,
-		.member:hover .plate {
-			visibility: hidden;
-		}
-	}
-
-	/* Wide desktop: the two large cards split in two (photo left, role and name right); the panel slides over the right half. */
-	@media (min-width: 80rem) {
-		.rest-hint {
-			position: absolute;
-			z-index: 3;
-			top: 1.5rem;
-			left: calc(40% + 2rem);
-			display: flex;
-			flex-direction: column;
-			gap: 0.5rem;
-			font-family: var(--font-mono);
-			font-size: var(--text-label);
-			line-height: 1.3;
-			color: var(--color-mist);
-		}
-
-		.rest-hint > span:first-child {
-			align-self: flex-start;
-			padding: 0.25rem 0.5rem;
-			background: var(--color-sky);
-			color: var(--color-on-sky);
-			font-weight: 700;
-		}
-
-		.rest-fun {
-			display: grid;
-			gap: 0.5rem;
-			margin-top: 1rem;
-			font-size: var(--text-label);
-			line-height: 1.3;
-		}
-
-		.rest-fun dl {
-			display: grid;
-			gap: inherit;
-		}
-
-		.rest-fun .demo-tag {
-			justify-self: start;
-		}
-
-		.rest-fun dt {
-			color: var(--color-sky);
-		}
-
-		.rest-fun dd {
-			color: var(--color-ink);
-		}
-
-		.member:hover .rest-hint,
-		.member:focus-visible .rest-hint,
-		.member.is-open .rest-hint {
-			visibility: hidden;
-		}
-
-		.member-lg .portrait {
-			right: auto;
-			width: 40%;
-		}
-
-		.member-lg .plate {
-			inset: 0 0 0 40%;
-			display: flex;
-			flex-direction: column;
-			justify-content: flex-end;
-			padding: 1.5rem 2rem;
-		}
-
-		.member-lg .plate p:first-child {
-			order: 1;
-			margin-top: 0.5rem;
-			font-size: var(--text-lead);
-			font-weight: 500;
-			color: var(--color-mist);
-		}
-
-		.member-lg .plate p:last-child {
-			order: 0;
-			margin-top: 0;
-			font-family: var(--font-display);
-			font-stretch: 125%;
-			font-weight: 800;
-			font-size: var(--text-title);
-			line-height: 1.05;
-			color: var(--color-ink);
-		}
-
-		.member-lg .show {
-			inset: 0 0 0 40%;
-			height: auto;
-			transform: translateX(101%);
-		}
-
-		.member-lg .show-body {
-			padding: 1.5rem 2rem;
-		}
-
-		.member-lg .show-fun {
-			font-size: var(--text-secondary);
-			gap: 0.625rem;
-		}
 	}
 
 	/* Hero, ink on paper: a meta strip on a full-width ink rule; the headline (left 7/12) over the actions and the mini
@@ -1258,36 +942,6 @@
 		}
 	}
 
-	/* Directiva aside: a big number and the real roles. No faces here, they live in the cards below. */
-	.count {
-		display: flex;
-		align-items: center;
-		gap: 1.5rem;
-	}
-
-	.count > div {
-		min-width: 0;
-	}
-
-	.count-num {
-		font-family: var(--font-display);
-		font-stretch: 125%;
-		font-weight: 800;
-		font-size: var(--text-display);
-		line-height: 0.8;
-		color: transparent;
-		-webkit-text-stroke: 2px var(--color-sky);
-	}
-
-	.count-label {
-		font-family: var(--font-display);
-		font-stretch: 125%;
-		font-weight: 800;
-		font-size: var(--text-lead);
-		line-height: 1.15;
-		color: var(--color-ink);
-	}
-
 	/* Join: the four reasons as a big numbered list. */
 	.reasons {
 		display: grid;
@@ -1326,255 +980,11 @@
 		color: var(--color-on-sky);
 	}
 
-	/* FAQ: native <details>, one question per summary with the plus/minus mark on the title row. */
-	.faq-list {
-		display: grid;
-		align-items: start;
-		gap: 0.75rem;
-	}
-
-	@media (min-width: 64rem) {
-		.faq-list {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-			gap: 1rem 1.25rem;
-		}
-	}
-
-	.faq-item {
-		border-radius: 4px;
-		background: var(--color-navy-lift);
-		interpolate-size: allow-keywords;
-	}
-
-	.faq-item summary {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) auto;
-		align-items: center;
-		gap: 1rem;
-		padding: 1.125rem 1.25rem;
-		list-style: none;
-		cursor: pointer;
-	}
-
-	.faq-item summary::-webkit-details-marker {
-		display: none;
-	}
-
-	.faq-title {
-		display: block;
-		font-size: var(--text-lead);
-		font-stretch: 118%;
-		font-weight: 700;
-		line-height: 1.3;
-		letter-spacing: -0.01em;
-		color: var(--color-ink);
-	}
-
-	.faq-plus {
-		position: relative;
-		width: 1.25rem;
-		height: 1.25rem;
-	}
-
-	.faq-plus::before,
-	.faq-plus::after {
-		content: '';
-		position: absolute;
-		inset: 0;
-		margin: auto;
-		width: 100%;
-		height: 2px;
-		background: var(--color-sky);
-	}
-
-	.faq-plus::after {
-		transform: rotate(90deg);
-	}
-
-	.faq-item[open] .faq-plus::after {
-		transform: rotate(0deg);
-	}
-
-	.faq-item[open] summary {
-		padding-bottom: 0.5rem;
-	}
-
-	.faq-item summary:hover .faq-title {
-		color: var(--color-sky);
-	}
-
-	.faq-a {
-		padding: 0 1.25rem 1.5rem;
-		font-size: var(--text-body);
-		line-height: 1.55;
-		color: var(--color-mist);
-	}
-
-	@media (prefers-reduced-motion: no-preference) {
-		.faq-item::details-content {
-			block-size: 0;
-			overflow: clip;
-			transition:
-				block-size 320ms cubic-bezier(0.16, 1, 0.3, 1),
-				content-visibility 320ms allow-discrete;
-		}
-
-		.faq-item[open]::details-content {
-			block-size: auto;
-		}
-
-		.faq-plus::after {
-			transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
-		}
-	}
-
 	/* An address segment moves to the next line whole; it only breaks when it is wider than the box. */
 	.url-seg {
 		display: inline-block;
 		max-width: 100%;
 		overflow-wrap: break-word;
-	}
-
-	/* The question for a missing answer goes after the list; the link is a 44px target. */
-	.faq-after {
-		margin-top: 2rem;
-		font-size: var(--text-lead);
-		color: var(--color-mist);
-	}
-
-	.faq-after a {
-		display: inline-flex;
-		align-items: center;
-		min-height: 2.75rem;
-		color: var(--color-ink);
-	}
-
-	.faq-after-text {
-		text-decoration: underline;
-		text-decoration-color: var(--color-signal);
-		text-decoration-thickness: 3px;
-		text-underline-offset: 5px;
-	}
-
-	/* The door is a paper ticket like the ones in Inscripciones: the way in is the only action, on a sky stub. */
-	.forum-door {
-		--tk-notch: var(--color-navy);
-		display: flex;
-		flex: none;
-		flex-direction: column;
-		color: var(--color-on-paper);
-		border-radius: 6px;
-		box-shadow: 0 4px 0 var(--color-paper-edge);
-	}
-
-	.forum-door-top {
-		display: grid;
-		gap: 0.75rem;
-		padding: 1.5rem 1.25rem;
-		border-radius: 6px 6px 0 0;
-		background: var(--color-paper);
-		box-shadow: inset 0 0 0 1px var(--paper-ring);
-	}
-
-	@media (min-width: 40rem) {
-		.forum-door-top {
-			padding: 1.75rem 1.75rem 1.5rem;
-		}
-	}
-
-	.forum-door-title {
-		font-family: var(--font-display);
-		font-stretch: 125%;
-		font-weight: 800;
-		font-size: var(--text-title);
-		line-height: 1.1;
-		letter-spacing: -0.02em;
-		text-wrap: balance;
-	}
-
-	.forum-door-text {
-		font-size: var(--text-secondary);
-		line-height: 1.45;
-		color: var(--color-paper-soft);
-	}
-
-	.forum-door-perf {
-		position: relative;
-		height: 0;
-		border-top: 2px dashed var(--color-paper-edge);
-		background: var(--color-paper);
-	}
-
-	.forum-door-perf::before,
-	.forum-door-perf::after {
-		content: '';
-		position: absolute;
-		top: -0.8125rem;
-		width: 1.5rem;
-		height: 1.5rem;
-		border-radius: 50%;
-		background: var(--tk-notch);
-	}
-
-	.forum-door-perf::before {
-		left: -0.75rem;
-	}
-
-	.forum-door-perf::after {
-		right: -0.75rem;
-	}
-
-	.forum-door-stub {
-		display: grid;
-		gap: 1rem;
-		padding: 1.25rem 1.25rem 1.5rem;
-		border-radius: 0 0 6px 6px;
-		background: var(--color-stub);
-	}
-
-	@media (min-width: 40rem) {
-		.forum-door-stub {
-			padding: 1.5rem 1.75rem 1.75rem;
-		}
-	}
-
-	.forum-door-stub .btn {
-		display: block;
-		width: 100%;
-	}
-
-	.forum-door-stub .btn-face {
-		justify-content: space-between;
-	}
-
-	.forum-door-stub .btn:focus-visible {
-		outline-color: var(--color-on-paper);
-	}
-
-	.forum-note {
-		font-family: var(--font-mono);
-		font-size: var(--text-label);
-		line-height: 1.5;
-	}
-
-	.forum-note strong {
-		font-weight: 650;
-	}
-
-	.forum-google {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.75rem;
-	}
-
-	/* The Google mark keeps its own colours, so it sits on white in both themes. */
-	.forum-g {
-		display: grid;
-		place-items: center;
-		width: 1.75rem;
-		height: 1.75rem;
-		border-radius: 2px;
-		background: #fff;
 	}
 
 	/* src/scripts/idle-motion.ts marks a block that is off screen: its loops wait there. */
@@ -1930,29 +1340,14 @@
 	   word longer than the box wraps inside it instead of pushing the page sideways. Not `main`: on the whole page it
 	   split "Vicepresidente" in the board cards. */
 	.hero-mini-body,
-	.count,
 	.faq-title,
 	.faq-a {
 		overflow-wrap: break-word;
 	}
 }
 
-/* Unlayered on purpose: these must beat the aspect utilities used for the phone and tablet shapes. */
-@media (min-width: 64rem) {
-	.member-lg {
-		aspect-ratio: 4 / 3;
-	}
-}
-
-@media (min-width: 80rem) {
-	.member-lg {
-		aspect-ratio: 2.05 / 1;
-	}
-}
-
 /* Pre-motion state: only applied when JS runs and the visitor accepts motion. */
-html.motion [data-reason],
-html.motion [data-step] {
+html.motion [data-reason] {
 	opacity: 0;
 	transform: translateY(3rem);
 }
@@ -1965,22 +1360,9 @@ html.motion [data-j-in] {
 	transform: translateY(105%);
 }
 
-/* Phones get the same entrances as desktop, with shorter travel so nothing leaves the narrow column. */
-html.motion [data-member] {
-	opacity: 0;
-	transform: translateY(3rem) rotate(2deg);
-}
-
-@media (min-width: 48rem) {
-	html.motion [data-member] {
-		opacity: 0;
-		transform: translateY(4.5rem) rotate(3deg);
-	}
-}
-
 /* The editorial layer's pre-motion state (src/scripts/editorial-motion.ts): the hero lines wait inside their masks, the
-   photo frame waits closed, the meta, actions, mini ticket and caption wait to rise, the tickets and the forum window
-   wait for their entrance and the news photos wait closed. */
+   photo frame waits closed, the meta, actions, mini ticket and caption wait to rise, the tickets wait for their
+   entrance, the news and board photos wait closed and the forum's sign-in, count, threads and links wait to rise. */
 html.motion .hero-line > span,
 html.motion .hero-frame {
 	visibility: hidden;
@@ -1998,13 +1380,13 @@ html.motion .tk-item {
 	transform: translateY(5.625rem);
 }
 
-html.motion .news-fig {
+html.motion .news-fig,
+html.motion .board-fig {
 	clip-path: inset(100% 0% 0% 0%);
 }
 
-html.motion .forum-app {
+html.motion :is(.forum-in, .forum-count, .forum-list > li, .forum-more) {
 	opacity: 0;
-	transform: translateY(5rem) rotate(-1.5deg);
 }
 
 /* The clips letters and words rise out of (SplitText masks): room for descenders and for the tight tracking, with the
@@ -2019,7 +1401,7 @@ html.motion .forum-app {
    to the admin's event page; the Actividades track reads from the founding to what comes next. */
 @layer components {
 	/* The 05 sections' heads: a plain mono eyebrow (no numbered badge, no red), the title as masked lines. */
-	:is(.tk-section, .act, .us, .news-sec) .eyebrow {
+	:is(.tk-section, .act, .us, .news-sec, .board-sec, .faq-sec) .eyebrow {
 		margin-bottom: 1.125rem;
 		padding-bottom: 0;
 		border-bottom: 0;
@@ -2028,7 +1410,7 @@ html.motion .forum-app {
 		color: var(--color-mist);
 	}
 
-	:is(.tk-section, .act, .us, .news-sec) .eyebrow::before {
+	:is(.tk-section, .act, .us, .news-sec, .board-sec, .faq-sec) .eyebrow::before {
 		content: none;
 	}
 
@@ -3331,6 +2713,567 @@ html.motion .forum-app {
 
 	.news-story:hover .news-read > span {
 		transform: translateX(8px);
+	}
+}
+
+/* Foro, Directiva and FAQ (05 · Blanco y tinta): the forum as a navy band with the sign-in and the example threads, the
+   board as a grid of grayscale portraits and the questions as an accordion between hairlines. */
+@layer components {
+	.board-sec,
+	.faq-sec {
+		--hair: color-mix(in srgb, var(--color-ink) 24%, transparent);
+		background: var(--color-navy);
+		color: var(--color-ink);
+	}
+
+	/* Foro. The band is navy in both themes, with white text and a white focus ring. One column below 1025px; from there
+	   the call at the left and the threads at the right, over a photo that covers the right half (the whole band below). */
+	.forum-sec {
+		position: relative;
+		overflow: hidden;
+		background: var(--color-band);
+		color: var(--color-on-band);
+	}
+
+	.forum-sec :focus-visible {
+		outline-color: var(--color-on-band);
+	}
+
+	/* The photo under a flat band-colour scrim, with a light grain on top. */
+	.forum-photo {
+		position: absolute;
+		inset: 0 0 0 auto;
+		width: 100%;
+		margin: 0;
+		overflow: hidden;
+	}
+
+	.forum-photo img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
+	.forum-photo::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		background: color-mix(in srgb, var(--color-band) 58%, transparent);
+	}
+
+	.forum-photo svg {
+		position: absolute;
+		inset: 0;
+		z-index: 1;
+		width: 100%;
+		height: 100%;
+		opacity: 0.16;
+		pointer-events: none;
+	}
+
+	.forum-grid {
+		position: relative;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: clamp(2.5rem, 4.4vw, 4rem);
+	}
+
+	@media (min-width: 64.0625rem) {
+		.forum-photo {
+			width: min(50%, 53.75rem);
+		}
+
+		.forum-grid {
+			grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+		}
+	}
+
+	.forum-cta {
+		display: flex;
+		flex-direction: column;
+		justify-content: space-between;
+		gap: clamp(2.5rem, 4.4vw, 4rem);
+		min-width: 0;
+	}
+
+	.forum-eyebrow {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.5rem 0.75rem;
+		margin-bottom: 1.125rem;
+		font-family: var(--font-mono);
+		font-size: var(--text-label);
+		font-weight: 500;
+		line-height: 1.5;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--color-band-soft);
+	}
+
+	.forum-eyebrow .demo-tag {
+		margin-left: 0;
+		border-color: color-mix(in srgb, var(--color-band-soft) 60%, transparent);
+		color: var(--color-band-soft);
+	}
+
+	/* The call, one line each (a line too long for the column wraps); the second is the narrow, light counter-voice, set
+	   in from the first from 760px. */
+	.forum-heading {
+		font-family: var(--font-display);
+		font-stretch: 125%;
+		font-weight: 860;
+		font-size: var(--text-section);
+		line-height: 0.92;
+		letter-spacing: -0.045em;
+		text-transform: uppercase;
+		overflow-wrap: break-word;
+	}
+
+	.forum-sl {
+		display: block;
+		line-height: 1.02;
+	}
+
+	.forum-lite {
+		font-weight: 240;
+		font-stretch: 75%;
+		letter-spacing: -0.025em;
+	}
+
+	@media (min-width: 47.5rem) {
+		.forum-lite {
+			padding-left: 1.2em;
+		}
+	}
+
+	.forum-in {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 1rem;
+	}
+
+	/* Google sign-in, like the official light button: white, the coloured G, a dark label. */
+	.forum-google {
+		display: inline-flex;
+		align-items: center;
+		gap: 1.125rem;
+		width: min(100%, 32.5rem);
+		min-height: 5.25rem;
+		padding: 0 1.875rem 0 1.625rem;
+		background: var(--color-paper);
+		color: var(--color-on-paper);
+		font-size: var(--text-lead);
+		font-weight: 650;
+		line-height: 1;
+		letter-spacing: -0.015em;
+		text-decoration: none;
+	}
+
+	.forum-google:hover {
+		background: color-mix(in srgb, var(--color-on-paper) 10%, var(--color-paper));
+	}
+
+	.forum-google:focus-visible {
+		outline-offset: 4px;
+	}
+
+	.forum-google svg {
+		flex: none;
+		width: 1.875rem;
+		height: 1.875rem;
+	}
+
+	.forum-google .go {
+		margin-left: auto;
+		font-size: var(--text-title);
+		font-weight: 400;
+	}
+
+	.forum-note {
+		max-width: 44ch;
+		font-size: var(--text-body);
+		line-height: 1.5;
+		color: color-mix(in srgb, var(--color-on-band) 85%, var(--color-band));
+	}
+
+	.forum-note b {
+		font-weight: 600;
+		color: var(--color-on-band);
+	}
+
+	.forum-side {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		justify-content: flex-end;
+		gap: 0.75rem;
+		min-width: 0;
+	}
+
+	.forum-count {
+		display: flex;
+		align-items: center;
+		gap: 0.625rem;
+		margin-bottom: 0.25rem;
+		font-family: var(--font-mono);
+		font-size: var(--text-label);
+		font-weight: 500;
+		line-height: 1.5;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+	}
+
+	.forum-count i {
+		flex: none;
+		width: 0.5rem;
+		height: 0.5rem;
+		border-radius: 50%;
+		background: var(--color-stub);
+	}
+
+	.forum-list {
+		display: grid;
+		gap: 0.75rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	/* A thread: its category, its title and an arrow, as a card over the photo. */
+	.forum-link {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		gap: 0.75rem 1.25rem;
+		align-items: center;
+		padding: 1.25rem 1.375rem;
+		border: 1px solid var(--color-band-line);
+		background: color-mix(in srgb, var(--color-band) 80%, transparent);
+		-webkit-backdrop-filter: blur(6px);
+		backdrop-filter: blur(6px);
+		color: inherit;
+		text-decoration: none;
+	}
+
+	a.forum-link:hover,
+	a.forum-link:focus-visible {
+		border-color: var(--color-on-band);
+		background: color-mix(in srgb, var(--color-band) 92%, transparent);
+	}
+
+	.forum-kind {
+		grid-column: 1;
+		justify-self: start;
+		padding: 0.25rem 0.5rem;
+		border: 1px solid var(--color-band-soft);
+		color: var(--color-band-soft);
+		font-family: var(--font-mono);
+		font-size: var(--text-small);
+		font-weight: 500;
+		line-height: 1;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+	}
+
+	.forum-title {
+		grid-column: 1;
+		font-family: var(--font-display);
+		font-stretch: 110%;
+		font-weight: 700;
+		font-size: var(--text-lead);
+		line-height: 1.15;
+		letter-spacing: -0.025em;
+		overflow-wrap: break-word;
+	}
+
+	.forum-arrow {
+		grid-column: 2;
+		grid-row: 1 / 3;
+		font-size: var(--text-lead);
+	}
+
+	.forum-more {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: 0.75rem 1.5rem;
+		margin-top: 0.5rem;
+		font-size: var(--text-body);
+	}
+
+	.forum-more a {
+		display: inline-flex;
+		align-items: center;
+		min-height: 2.75rem;
+		font-weight: 600;
+		text-decoration: none;
+	}
+
+	.forum-more-text {
+		text-decoration: underline;
+		text-decoration-thickness: 2px;
+		text-underline-offset: 6px;
+	}
+
+	.forum-more a:hover .forum-more-text {
+		text-decoration-color: var(--color-stub);
+	}
+
+	@media (max-width: 47.49rem) {
+		.forum-google {
+			width: 100%;
+		}
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.forum-google,
+		.forum-link {
+			transition:
+				background-color 0.25s,
+				border-color 0.25s;
+		}
+
+		.forum-google .go {
+			transition: transform 0.35s var(--ease-expo);
+		}
+
+		.forum-google:hover .go {
+			transform: translateX(6px);
+		}
+
+		.forum-title {
+			transition: transform 0.45s var(--ease-expo);
+		}
+
+		a.forum-link:hover .forum-title,
+		a.forum-link:focus-visible .forum-title {
+			transform: translateX(8px);
+		}
+	}
+
+	/* Directiva. Two portraits a row on a phone, three from 760px, four from 1025px; the count takes the next cell. */
+	.board-grid {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 2rem 1rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	@media (min-width: 47.5rem) {
+		.board-grid {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+			gap: 3rem 1.5rem;
+		}
+	}
+
+	@media (min-width: 64.0625rem) {
+		.board-grid {
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+		}
+	}
+
+	.board-fig {
+		margin: 0;
+		overflow: hidden;
+		aspect-ratio: 4 / 5;
+		background: var(--color-navy-deep);
+	}
+
+	.board-fig img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		object-position: 50% 20%;
+		filter: grayscale(1) contrast(1.06);
+	}
+
+	.board-name {
+		display: block;
+		margin-top: 1rem;
+		font-family: var(--font-display);
+		font-stretch: 112%;
+		font-weight: 760;
+		font-size: var(--text-body);
+		line-height: 1.15;
+		letter-spacing: -0.02em;
+		overflow-wrap: break-word;
+	}
+
+	.board-role {
+		display: block;
+		margin-top: 0.25rem;
+		color: var(--color-mist);
+		overflow-wrap: break-word;
+	}
+
+	@media (min-width: 47.5rem) {
+		.board-name {
+			font-size: var(--text-lead);
+		}
+	}
+
+	.board-total {
+		align-self: end;
+		font-family: var(--font-display);
+		font-stretch: 75%;
+		font-weight: 240;
+		font-size: var(--text-title);
+		line-height: 1.05;
+		letter-spacing: -0.02em;
+		text-transform: uppercase;
+	}
+
+	.board-total b {
+		display: block;
+		margin-bottom: 0.75rem;
+		font-family: var(--font-mono);
+		font-weight: 200;
+		font-size: var(--text-display);
+		line-height: 0.8;
+		letter-spacing: -0.08em;
+	}
+
+	/* FAQ. The title over the list; from 1280px the title at the left (5/12) and the list at the right. Like the forum's
+	   call, the title takes the smaller section role. */
+	.faq-grid {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--spacing-head);
+	}
+
+	.faq-sec .h2-xl {
+		font-size: var(--text-section);
+	}
+
+	@media (min-width: 80rem) {
+		.faq-grid {
+			grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+			gap: clamp(1.25rem, 4.4vw, 4rem);
+		}
+	}
+
+	.faq-col {
+		min-width: 0;
+	}
+
+	.faq-item {
+		border-bottom: 1px solid var(--hair);
+		interpolate-size: allow-keywords;
+	}
+
+	.faq-item:first-child {
+		border-top: 2px solid var(--color-ink);
+	}
+
+	.faq-item summary {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		align-items: center;
+		gap: 1.5rem;
+		padding-block: 1.625rem;
+		list-style: none;
+		cursor: pointer;
+	}
+
+	.faq-item summary::-webkit-details-marker {
+		display: none;
+	}
+
+	.faq-title {
+		font-family: var(--font-display);
+		font-stretch: 108%;
+		font-weight: 680;
+		font-size: var(--text-lead);
+		line-height: 1.2;
+		letter-spacing: -0.02em;
+	}
+
+	@media (min-width: 64.0625rem) {
+		.faq-title {
+			font-size: var(--text-title);
+		}
+	}
+
+	.faq-item summary:hover .faq-title {
+		text-decoration: underline 2px var(--color-stub);
+		text-underline-offset: 6px;
+	}
+
+	/* The mark: a plus that turns into a minus. */
+	.faq-plus {
+		position: relative;
+		width: 1.25rem;
+		height: 1.25rem;
+	}
+
+	.faq-plus::before,
+	.faq-plus::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 2px;
+		margin: auto;
+		background: var(--color-ink);
+	}
+
+	.faq-plus::after {
+		transform: rotate(90deg);
+	}
+
+	.faq-item[open] .faq-plus::after {
+		transform: rotate(0deg);
+	}
+
+	.faq-a {
+		max-width: 60ch;
+		padding-bottom: 1.75rem;
+		font-size: var(--text-body);
+		line-height: 1.55;
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.faq-item::details-content {
+			block-size: 0;
+			overflow: clip;
+			transition:
+				block-size 320ms var(--ease-expo),
+				content-visibility 320ms allow-discrete;
+		}
+
+		.faq-item[open]::details-content {
+			block-size: auto;
+		}
+
+		.faq-plus::after {
+			transition: transform 220ms var(--ease-expo);
+		}
+	}
+
+	/* The question for a missing answer goes after the list; the link is a 44px target. */
+	.faq-after {
+		margin-top: 2rem;
+		font-size: var(--text-body);
+	}
+
+	.faq-after a {
+		display: inline-flex;
+		align-items: center;
+		min-height: 2.75rem;
+		font-weight: 600;
+	}
+
+	.faq-after-text {
+		text-decoration: underline;
+		text-decoration-thickness: 2px;
+		text-underline-offset: 6px;
+	}
+
+	.faq-after a:hover .faq-after-text {
+		text-decoration-color: var(--color-stub);
 	}
 }
 

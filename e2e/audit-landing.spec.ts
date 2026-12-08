@@ -224,7 +224,8 @@ test.describe('FAQ accordion', () => {
 			0,
 		);
 		await expect(faq.getByText(/git help/)).toHaveCount(0);
-		await expect(faq.locator('header .lead')).toHaveText('Lo que más nos preguntan.');
+		await expect(faq.getByRole('heading', { level: 2, name: 'Preguntas frecuentes' })).toBeVisible();
+		await expect(faq.locator('header .lead')).toHaveCount(0);
 	});
 
 	test('opens and closes by click, one at a time', async ({ page }) => {

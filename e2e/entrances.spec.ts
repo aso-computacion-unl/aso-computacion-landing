@@ -1,12 +1,13 @@
 import { expect, test, type Page } from '@playwright/test';
 
-// The tickets and the forum window wait for their entrance behind `html.motion` (global.css) and are dealt in by
-// editorial-motion.ts as they scroll into view; the news photos wait closed and open. Both halves are checked: the
-// waiting state is real (it is what the entrance starts from) and every piece does arrive; without motion nothing waits.
-const pieces = ['.tk-item', '.forum-app'];
-const photos = '.news-fig';
-// `inset(100% 0% 0% 0%)` as getComputedStyle serializes it: Chromium drops the left inset, equal to the right one.
-const CLOSED = 'inset(100% 0% 0%)';
+// The tickets and the forum's sign-in, count, threads and links wait for their entrance behind `html.motion`
+// (global.css) and come in by editorial-motion.ts as they scroll into view; the news and board photos wait closed and
+// open. Both halves are checked: the waiting state is real (it is what the entrance starts from) and every piece does
+// arrive; without motion nothing waits.
+const pieces = ['.tk-item', '.forum-in', '.forum-list > li'];
+const photos = '.news-fig, .board-fig';
+// Closed from the bottom; the browser may shorten the repeated zero offsets when it serialises the value.
+const CLOSED = /^inset\(100% 0%( 0%){0,2}\)$/;
 
 const opacities = (page: Page, selector: string) =>
 	page.locator(selector).evaluateAll((nodes) => nodes.map((node) => getComputedStyle(node).opacity));
@@ -32,8 +33,8 @@ test.describe('editorial entrances', () => {
 				if ((await page.locator(selector).count()) === 0) continue; // The news list is absent on a build without news.
 				expect(new Set(await opacities(page, selector)), selector).toEqual(new Set(['0']));
 			}
-			// The news section is absent on a build without news.
-			for (const clip of await clips(page)) expect(clip).toBe(CLOSED);
+			// The news section is absent on a build without news; the board's photos are there.
+			for (const clip of await clips(page)) expect(clip).toMatch(CLOSED);
 		} finally {
 			release();
 		}

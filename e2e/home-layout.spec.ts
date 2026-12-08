@@ -66,8 +66,9 @@ for (const width of [390, 768, 1440]) {
 	test.describe(`at ${width}px`, () => {
 		test.use({ viewport: { width, height: 900 } });
 
-		// Only the join title is its own, smaller role (the card that invites to propose); every section title, the
-		// Inscripciones one included, is giant. The hero headline is left out of the count: it fits its column.
+		// The join title (the card that invites to propose), the forum's call and the FAQ title (05 · Blanco y tinta sets
+		// both smaller) share the smaller section role; every other section title, the Inscripciones one included, is giant.
+		// The hero headline is left out of the count: it fits its column.
 		test('every section title has the same size and the page uses at most nine text sizes', async ({ page }) => {
 			await page.goto('/');
 			await page.evaluate(() => document.fonts.ready);
@@ -79,12 +80,16 @@ for (const width of [390, 768, 1440]) {
 					const hasText = [...element.childNodes].some((node) => node.nodeType === 3 && node.textContent?.trim());
 					if (hasText) sizes.add(getComputedStyle(element).fontSize);
 				});
-				const titles = [...document.querySelectorAll('main section[id] h2:not(.join-title)')].map(
-					(h2) => getComputedStyle(h2).fontSize,
-				);
-				return { sizes: [...sizes], titles };
+				const smaller = '.join-title, #foro-title, #faq-title';
+				const size = (h2: Element) => getComputedStyle(h2).fontSize;
+				const titles = [...document.querySelectorAll(`main section[id] h2:not(${smaller})`)].map(size);
+				const small = [...document.querySelectorAll(`main section[id] h2:is(${smaller})`)].map(size);
+				return { sizes: [...sizes], titles, small };
 			});
 			expect(new Set(result.titles).size).toBe(1);
+			expect(result.small.length).toBe(3);
+			expect(new Set(result.small).size).toBe(1);
+			expect(parseFloat(result.small[0])).toBeLessThan(parseFloat(result.titles[0]));
 			expect(result.titles.length).toBeGreaterThan(3);
 			expect(result.sizes.length, result.sizes.join(', ')).toBeLessThanOrEqual(9);
 		});
@@ -440,6 +445,57 @@ test.describe('the Nosotros stage', () => {
 					expect(boxes[index].top).toBeGreaterThanOrEqual(boxes[index - 1].bottom - 1);
 				for (let index = 0; index < boxes.length; index += 1) expect(await wordLift(page, index)).toBe(0);
 			});
+		});
+	}
+});
+
+// Directiva and FAQ follow 05 · Blanco y tinta: the board is a grid of portraits with the name and the role under each
+// and the count in the cell after the last one; the FAQ title sits at the left of the questions on a wide screen.
+test.describe('Directiva and FAQ', () => {
+	test.use({ reducedMotion: 'reduce' });
+
+	test('the board shows every member as a portrait, name and role, four a row, then how many they are', async ({
+		page,
+	}) => {
+		await page.setViewportSize({ width: 1440, height: 900 });
+		await page.goto('/');
+		const board = page.locator('#directiva');
+		await expect(board.getByRole('heading', { level: 2, name: 'Quienes te representan' })).toBeVisible();
+		const members = board.getByRole('listitem');
+		const count = await members.count();
+		expect(count).toBeGreaterThan(0);
+		for (const member of await members.all()) {
+			await expect(member.getByRole('img')).toHaveAttribute('alt', /\S/);
+			await expect(member.locator('.board-name')).not.toBeEmpty();
+			await expect(member.locator('.board-role')).not.toBeEmpty();
+		}
+		// The count is decoration (the heading says who they are), in the cell after the last portrait.
+		const total = board.locator('.board-total');
+		await expect(total).toHaveAttribute('aria-hidden', 'true');
+		await expect(total.locator('b')).toHaveText(String(count));
+		const lefts = await board
+			.locator('.board-grid > li')
+			.evaluateAll((items) => items.map((item) => Math.round(item.getBoundingClientRect().left)));
+		expect(new Set(lefts.slice(0, 4)).size).toBe(4);
+		if (count >= 4) expect(lefts[4]).toBe(lefts[0]);
+		// The "git show" panels and their hints are gone; nothing in the board takes focus.
+		await expect(board.locator('[data-member], .show, .hint, [tabindex]')).toHaveCount(0);
+	});
+
+	for (const [width, beside] of [
+		[1440, true],
+		[390, false],
+	] as const) {
+		test(`at ${width}px the FAQ title is ${beside ? 'at the left of' : 'over'} the questions`, async ({ page }) => {
+			await page.setViewportSize({ width, height: 900 });
+			await page.goto('/');
+			const faq = page.locator('#faq');
+			const title = (await faq.getByRole('heading', { level: 2 }).boundingBox())!;
+			const list = (await faq.locator('.faq-list').boundingBox())!;
+			if (beside) {
+				expect(title.x + title.width).toBeLessThanOrEqual(list.x);
+				expect(Math.abs(title.y - list.y)).toBeLessThan(80);
+			} else expect(title.y + title.height).toBeLessThanOrEqual(list.y);
 		});
 	}
 });

@@ -33,15 +33,6 @@ describe('editorial sections copy', () => {
 	it('fills the forum totals', () => {
 		expect(useTranslations('es')('forum.stats', { threads: 3, categories: 3 })).toBe('3 hilos · 3 categorías');
 		expect(useTranslations('en')('forum.stats', { threads: 3, categories: 3 })).toBe('3 threads · 3 categories');
-		expect(useTranslations('es')('forum.window', { name: 'ASO Computación' })).toBe('foro · ASO Computación');
-	});
-
-	it('leaves the forum status template to the script, which fills {count} and {total}', () => {
-		for (const locale of ['es', 'en'] as const) {
-			const template = useTranslations(locale)('forum.shown');
-			expect(template).toContain('{count}');
-			expect(template).toContain('{total}');
-		}
 	});
 });
 

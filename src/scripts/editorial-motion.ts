@@ -1,9 +1,9 @@
 // The editorial layer of the choreography, started by motion.ts once GSAP is loaded: the hero's lines rise out of their
 // masks while its photo frame opens, section headings rise (word by word, or line by line out of their masks), tickets
 // are dealt in and their stubs tear along the perforation while the day's digits roll, the Actividades track pins and
-// slides and the Nosotros stage pins and turns its pillars on a wide screen, the news photos open and the forum window
-// enters, buttons lean toward a fine pointer, and the footer logo makes one full turn that ends exactly at the bottom of
-// the page. Transform, opacity and clip paths only.
+// slides and the Nosotros stage pins and turns its pillars on a wide screen, the news and board photos open, the forum's
+// call slides in over its settling photo while its sign-in and threads rise, buttons lean toward a fine pointer, and the
+// footer logo makes one full turn that ends exactly at the bottom of the page. Transform, opacity and clip paths only.
 // The pre-motion state of everything here lives behind `html.motion` in global.css, so a failure on the way (the
 // `motion` class is removed) leaves the page complete, and reduced motion never gets this far.
 
@@ -111,13 +111,55 @@ function entrances({ gsap, reveal }: EditorialKit) {
 			{ clipPath: 'inset(0% 0% 0% 0%)', duration: 1.1, stagger: 0.12, ease: 'power3.inOut' },
 		),
 	);
-	reveal('.forum-app', 'top 85%', (batch) =>
+	// The board's portraits open from the bottom one after another, each settling from a close-up.
+	reveal('.board-fig', 'top 85%', (batch) => {
 		gsap.fromTo(
 			batch,
-			{ y: 80, rotate: -1.5, opacity: 0 },
-			{ y: 0, rotate: 0, opacity: 1, duration: 1.2, ease: 'expo.out' },
+			{ clipPath: 'inset(100% 0% 0% 0%)' },
+			{ clipPath: 'inset(0% 0% 0% 0%)', duration: 1.1, stagger: 0.09, ease: 'power3.inOut' },
+		);
+		gsap.fromTo(
+			batch.map((figure) => figure.querySelector('img')).filter(Boolean),
+			{ scale: 1.2 },
+			{ scale: 1, duration: 1.6, stagger: 0.09, ease: 'power3.out' },
+		);
+	});
+	// The forum's sign-in rises, then its count, threads and links stack in one after another.
+	reveal('.forum-in', 'top 92%', (batch) =>
+		gsap.fromTo(batch, { y: 32, opacity: 0 }, { y: 0, opacity: 1, duration: 0.9, ease: 'power3.out' }),
+	);
+	reveal('.forum-count, .forum-list > li, .forum-more', 'top 92%', (batch) =>
+		gsap.fromTo(batch, { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, stagger: 0.14, ease: 'power3.out' }),
+	);
+}
+
+// How far (in % of its width) each line of the forum's call starts from its place: alternating sides.
+const FORUM_FROM = [-18, 14, -10];
+
+// The forum band: the lines of its call come in from alternating sides as the band scrolls in, and its photo settles
+// from a close-up while the band crosses the screen. The band clips them, so nothing scrolls the page sideways. The lines
+// keep their full colour all the way (05 also fades them, which would leave the text unreadable on the way in).
+function forumBand({ gsap }: EditorialKit) {
+	const band = q<HTMLElement>('[data-forum]');
+	if (!band) return;
+	qa('.forum-sl', band).forEach((line, index) =>
+		gsap.fromTo(
+			line,
+			{ xPercent: FORUM_FROM[index % FORUM_FROM.length] },
+			{
+				xPercent: 0,
+				ease: 'none',
+				scrollTrigger: { trigger: band, start: 'top 85%', end: 'center 60%', scrub: true },
+			},
 		),
 	);
+	const photo = q('.forum-photo img', band);
+	if (photo)
+		gsap.fromTo(
+			photo,
+			{ scale: 1.18 },
+			{ scale: 1, ease: 'none', scrollTrigger: { trigger: band, start: 'top bottom', end: 'bottom top', scrub: true } },
+		);
 }
 
 // A ticket's stub tears along the perforation while the ticket scrolls in (sideways on a wide screen, down where the stub
@@ -429,6 +471,7 @@ export function initEditorial(kit: EditorialKit) {
 	tickets(kit);
 	activitiesTrack(kit);
 	usStage(kit);
+	forumBand(kit);
 	footer(kit);
 	if (kit.plan.magnetic) magnets(kit);
 }

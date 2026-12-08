@@ -1,133 +1,45 @@
 ---
+// The board (05 · Blanco y tinta): «Directiva», «Quienes te / representan» as masked lines, then every member from the
+// admin as a grayscale portrait with the name and the role under it, and how many they are in the cell after the last
+// one. Hidden by the page when the admin lists nobody.
 import Photo from './Photo.astro';
-import { isRemote } from '../lib/admin-content/map';
+import SectionHead from './SectionHead.astro';
 import { getContent } from '../data/content';
 import { toLocale } from '../i18n/locales';
 import { useTranslations } from '../i18n/ui';
-import SectionHead from './SectionHead.astro';
+import { isRemote } from '../lib/admin-content/map';
 
 const locale = toLocale(Astro.currentLocale);
 const t = useTranslations(locale);
 const { team } = getContent(locale);
-
-// Grid math (7 people, no holes): phones 2 cols (6 small cards in pairs, last one wide), tablets 6 cols
-// (2 wide, 3 small, 2 half), desktop 10 cols (2 wide of 5, then 5 small of 2).
-// On phones a card is a column (photo, then the name plate underneath), so its height comes from the photo and no
-// aspect class applies below md; from md up the card keeps its own aspect and the plate overlays the photo.
-const layout = [
-	'member-lg md:col-span-3 md:aspect-square lg:col-span-5',
-	'member-lg md:col-span-3 md:aspect-square lg:col-span-5',
-	'md:aspect-[3/4] md:col-span-2 lg:col-span-2',
-	'md:aspect-[3/4] md:col-span-2 lg:col-span-2',
-	'md:aspect-[3/4] md:col-span-2 lg:col-span-2',
-	'md:col-span-3 md:aspect-square lg:col-span-2 lg:aspect-[3/4]',
-	'member-wide col-span-2 md:col-span-3 md:aspect-square lg:col-span-2 lg:aspect-[3/4] [&_img]:object-[50%_25%] md:[&_img]:object-[50%_30%] lg:[&_img]:object-top',
-];
-
-// Boards of any other size still get a sensible card: extra members use the small portrait.
-const extraLayout = 'md:aspect-[3/4] md:col-span-2 lg:col-span-2';
-
-// Handle shown in the "git show" panel: first name only, no accents. Not a real social handle.
-const handle = (name: string) =>
-	name
-		.split(' ')[0]
-		.normalize('NFD')
-		.replace(/[\u0300-\u036f]/g, '')
-		.toLowerCase();
 ---
 
-<section id="directiva" class="deep bg-navy-deep py-section">
+<section id="directiva" class="board-sec py-section" aria-labelledby="directiva-title">
 	<div class="wrap">
-		<SectionHead eyebrow="$ git shortlog" title={t('board.title')} lead={t('board.lead')}>
-			<div slot="aside" class="count">
-				<p class="count-num" aria-hidden="true">
-					{team.length}
-				</p>
-				<div>
-					<p class="count-label">{t('board.count')}</p>
-				</div>
-			</div>
-		</SectionHead>
+		<SectionHead eyebrow={t('board.title')} title={[t('board.heading.1'), t('board.heading.2')]} id="directiva-title" />
 
-		<ul class="mt-12 grid grid-cols-2 gap-2.5 md:grid-cols-6 md:gap-4 lg:mt-16 lg:grid-cols-10 lg:gap-5">
-			{team.map((member, index) => (
-				<li class:list={['member', layout[index] ?? extraLayout]} tabindex="0" data-member>
-					<div class="duo portrait">
+		<ul class="board-grid mt-head">
+			{team.map((member) => (
+				<li>
+					<figure class="board-fig">
 						<Photo
 							photo={member.photo}
-							box={{ width: index < 2 ? 960 : 480, height: index < 2 ? 720 : 640 }}
-							widths={isRemote(member.photo) ? [480, 960] : undefined}
-							sizes={
-								isRemote(member.photo)
-									? index < 2
-										? '(min-width: 1024px) 28rem, 50vw'
-										: '(min-width: 1024px) 14rem, 50vw'
-									: undefined
-							}
+							box={{ width: 600, height: 750 }}
+							widths={isRemote(member.photo) ? [320, 640] : [300, 600]}
+							sizes="(min-width: 64.0625rem) 22vw, (min-width: 47.5rem) 30vw, 46vw"
 							fit="cover"
 							position="top"
-							loading="lazy"
-							class="object-top"
 						/>
-					</div>
-					<p class="hint" aria-hidden="true">
-						{t('board.hint')}
-					</p>
-					{index < 2 && (
-						<div class="rest-hint" aria-hidden="true">
-							<span>git show @{handle(member.name)}</span>
-							<span>{t('board.more')}</span>
-							{member.fun && (
-								<div class="rest-fun">
-									<dl>
-										<div>
-											<dt>{t('board.language')}</dt>
-											<dd>{member.fun.language}</dd>
-										</div>
-										<div>
-											<dt>commit message</dt>
-											<dd>"{member.fun.motto}"</dd>
-										</div>
-									</dl>
-									<span class="demo-tag" style="margin-left:0">
-										demo
-									</span>
-								</div>
-							)}
-						</div>
-					)}
-					<div class="plate" aria-hidden="true">
-						<p>{member.name}</p>
-						<p>{member.role}</p>
-					</div>
-					<div class="show">
-						<p class="show-cmd" aria-hidden="true">
-							git show @{handle(member.name)}
-						</p>
-						<div class="show-body">
-							<p class="show-role">{member.role}</p>
-							<p class="show-name">{member.name}</p>
-							{member.fun && (
-								<div class="show-fun">
-									<dl>
-										<div>
-											<dt>{t('board.language')}</dt>
-											<dd>{member.fun.language}</dd>
-										</div>
-										<div>
-											<dt>commit message</dt>
-											<dd>"{member.fun.motto}"</dd>
-										</div>
-									</dl>
-									<span class="demo-tag" style="margin-left:0" title={t('demo.detail')}>
-										demo
-									</span>
-								</div>
-							)}
-						</div>
-					</div>
+					</figure>
+					<strong class="board-name">{member.name}</strong>
+					<span class="board-role">{member.role}</span>
 				</li>
 			))}
+			{/* How many they are, in the cell after the last portrait. The heading already says who they are. */}
+			<li class="board-total" aria-hidden="true">
+				<b>{team.length}</b>
+				{t('board.count')}
+			</li>
 		</ul>
 	</div>
 </section>

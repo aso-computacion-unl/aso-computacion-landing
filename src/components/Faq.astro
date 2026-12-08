@@ -1,6 +1,7 @@
 ---
-// The questions people ask most, as a plain accordion: one <details> per question, the plus/minus mark on the title row.
-// The list is the admin's FAQ (src/data/content.ts); the question for a missing answer goes after it, to the forum.
+// The questions people ask most (05 · Blanco y tinta): the title «Preguntas / frecuentes» at the left, at the right a plain
+// accordion between hairlines (one <details> per question, the plus/minus mark on the title row) and, after it, the way
+// to ask a missing question in the forum. The list is the admin's FAQ (src/data/content.ts).
 import { getContent } from '../data/content';
 import { toLocale } from '../i18n/locales';
 import { useTranslations } from '../i18n/ui';
@@ -10,31 +11,33 @@ const t = useTranslations(locale);
 const { faq } = getContent(locale);
 ---
 
-<section id="faq" class="bg-navy py-section">
-	<div class="wrap">
-		<SectionHead eyebrow={t('faq.eyebrow')} title={faq.title} lead={faq.lead} demo={faq.demo} />
+<section id="faq" class="faq-sec py-section" aria-labelledby="faq-title">
+	<div class="wrap faq-grid">
+		<SectionHead eyebrow={t('faq.eyebrow')} title={faq.title} demo={faq.demo} id="faq-title" />
 
-		<div class="faq-list mt-head">
-			{faq.items.map((item) => (
-				<details class="faq-item" name="faq">
-					<summary>
-						<span class="faq-title">{item.q}</span>
-						<span class="faq-plus" aria-hidden="true" />
-					</summary>
-					<div class="faq-a">
-						<p>{item.a}</p>
-					</div>
-				</details>
-			))}
+		<div class="faq-col">
+			<div class="faq-list">
+				{faq.items.map((item) => (
+					<details class="faq-item" name="faq">
+						<summary>
+							<span class="faq-title">{item.q}</span>
+							<span class="faq-plus" aria-hidden="true" />
+						</summary>
+						<div class="faq-a">
+							<p>{item.a}</p>
+						</div>
+					</details>
+				))}
+			</div>
+
+			<p class="faq-after">
+				{t('faq.forumBefore')}{' '}
+				<a href="#foro">
+					<span class="faq-after-text">
+						{t('faq.forumLink')} <span aria-hidden="true">→</span>
+					</span>
+				</a>
+			</p>
 		</div>
-
-		<p class="faq-after">
-			{t('faq.forumBefore')}{' '}
-			<a href="#foro">
-				<span class="faq-after-text">
-					{t('faq.forumLink')} <span aria-hidden="true">→</span>
-				</span>
-			</a>
-		</p>
 	</div>
 </section>
