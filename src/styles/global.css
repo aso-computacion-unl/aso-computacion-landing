@@ -250,325 +250,6 @@
 		pointer-events: none;
 	}
 
-	/* Board: each card slides a "git show" panel over the photo (hover, focus, tap). */
-	.member {
-		--show-h: 80%;
-		position: relative;
-		overflow: hidden;
-		container-type: inline-size;
-		border-radius: 4px;
-		background: var(--color-navy-deep);
-		cursor: default;
-	}
-
-	.member .portrait {
-		position: absolute;
-		inset: 0;
-	}
-
-	.rest-hint {
-		display: none;
-	}
-
-	.member-lg {
-		--show-h: 62%;
-	}
-
-	@media (min-width: 64rem) {
-		.member {
-			--show-h: 70%;
-		}
-
-		.member-lg {
-			--show-h: 62%;
-		}
-	}
-
-	.plate {
-		position: absolute;
-		z-index: 2;
-		inset: auto 0.625rem 0.625rem 0.625rem;
-		padding: 0.5rem 0.75rem;
-		background: var(--color-navy-lift);
-	}
-
-	.plate p:first-child {
-		font-weight: 600;
-		line-height: 1.25;
-		color: var(--color-ink);
-	}
-
-	.plate p:last-child {
-		margin-top: 0.125rem;
-		font-family: var(--font-mono);
-		font-size: var(--text-small);
-		line-height: 1.25;
-		color: var(--color-mist);
-	}
-
-	/* Phones: the card is a column. The photo keeps its whole frame and the plate sits under it (never over a face);
-	   the plate stretches so every card in a row ends at the same line. */
-	@media (max-width: 47.99rem) {
-		.member {
-			display: flex;
-			flex-direction: column;
-		}
-
-		.member .portrait {
-			position: relative;
-			inset: auto;
-			flex: none;
-			aspect-ratio: 3 / 4;
-		}
-
-		.member-wide .portrait {
-			aspect-ratio: 4 / 3;
-		}
-
-		.member-lg,
-		.member {
-			--show-h: 82%;
-		}
-
-		.plate {
-			position: static;
-			flex: 1;
-			padding: 0.625rem 0.75rem 0.75rem;
-		}
-	}
-
-	.hint {
-		position: absolute;
-		z-index: 2;
-		top: 0.625rem;
-		left: 0.625rem;
-		padding: 0.25rem 0.5rem;
-		background: var(--color-action);
-		color: var(--color-on-action);
-		font-family: var(--font-mono);
-		font-size: var(--text-small);
-		font-weight: 600;
-		line-height: 1;
-	}
-
-	.show {
-		position: absolute;
-		z-index: 3;
-		inset: auto 0 0 0;
-		height: var(--show-h);
-		display: flex;
-		flex-direction: column;
-		overflow: hidden;
-		background: var(--color-navy-lift);
-		transform: translateY(101%);
-	}
-
-	.show-cmd {
-		flex: none;
-		padding: 0.375rem 0.75rem;
-		background: var(--color-action);
-		color: var(--color-on-action);
-		font-family: var(--font-mono);
-		font-size: var(--text-small);
-		font-weight: 700;
-		line-height: 1.2;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-
-	.show-body {
-		display: flex;
-		flex: 1;
-		flex-direction: column;
-		min-height: 0;
-		padding: clamp(0.5rem, 4cqw, 1rem) clamp(0.625rem, 5cqw, 1.25rem);
-	}
-
-	.show-role {
-		font-family: var(--font-display);
-		font-stretch: 125%;
-		font-weight: 800;
-		font-size: var(--text-title);
-		line-height: 1.1;
-		color: var(--color-ink);
-	}
-
-	.show-name {
-		margin-top: 0.25rem;
-		font-size: var(--text-secondary);
-		font-weight: 600;
-		line-height: 1.25;
-		color: var(--color-mist);
-	}
-
-	.show-fun {
-		margin-top: auto;
-		display: grid;
-		gap: 0.25rem;
-		font-family: var(--font-mono);
-		font-size: var(--text-label);
-		line-height: 1.3;
-	}
-
-	.show-fun dl {
-		display: grid;
-		gap: inherit;
-	}
-
-	.show-fun .demo-tag {
-		justify-self: start;
-	}
-
-	.show-fun dt {
-		color: var(--color-sky);
-	}
-
-	.show-fun dd {
-		color: var(--color-ink);
-	}
-
-	@media (prefers-reduced-motion: no-preference) {
-		.show {
-			transition: transform 320ms cubic-bezier(0.16, 1, 0.3, 1);
-		}
-	}
-
-	.member:focus-visible {
-		outline: 2px solid var(--color-sky);
-		outline-offset: 3px;
-	}
-
-	.member:focus-visible .show,
-	.member.is-open .show {
-		transform: none !important;
-	}
-
-	.member:focus-visible .hint,
-	.member.is-open .hint,
-	.member:focus-visible .plate,
-	.member.is-open .plate {
-		visibility: hidden;
-	}
-
-	@media (hover: hover) {
-		.member {
-			cursor: pointer;
-		}
-
-		.member:hover .show {
-			transform: none !important;
-		}
-
-		.member:hover .hint,
-		.member:hover .plate {
-			visibility: hidden;
-		}
-	}
-
-	/* Wide desktop: the two large cards split in two (photo left, role and name right); the panel slides over the right half. */
-	@media (min-width: 80rem) {
-		.rest-hint {
-			position: absolute;
-			z-index: 3;
-			top: 1.5rem;
-			left: calc(40% + 2rem);
-			display: flex;
-			flex-direction: column;
-			gap: 0.5rem;
-			font-family: var(--font-mono);
-			font-size: var(--text-label);
-			line-height: 1.3;
-			color: var(--color-mist);
-		}
-
-		.rest-hint > span:first-child {
-			align-self: flex-start;
-			padding: 0.25rem 0.5rem;
-			background: var(--color-sky);
-			color: var(--color-on-sky);
-			font-weight: 700;
-		}
-
-		.rest-fun {
-			display: grid;
-			gap: 0.5rem;
-			margin-top: 1rem;
-			font-size: var(--text-label);
-			line-height: 1.3;
-		}
-
-		.rest-fun dl {
-			display: grid;
-			gap: inherit;
-		}
-
-		.rest-fun .demo-tag {
-			justify-self: start;
-		}
-
-		.rest-fun dt {
-			color: var(--color-sky);
-		}
-
-		.rest-fun dd {
-			color: var(--color-ink);
-		}
-
-		.member:hover .rest-hint,
-		.member:focus-visible .rest-hint,
-		.member.is-open .rest-hint {
-			visibility: hidden;
-		}
-
-		.member-lg .portrait {
-			right: auto;
-			width: 40%;
-		}
-
-		.member-lg .plate {
-			inset: 0 0 0 40%;
-			display: flex;
-			flex-direction: column;
-			justify-content: flex-end;
-			padding: 1.5rem 2rem;
-		}
-
-		.member-lg .plate p:first-child {
-			order: 1;
-			margin-top: 0.5rem;
-			font-size: var(--text-lead);
-			font-weight: 500;
-			color: var(--color-mist);
-		}
-
-		.member-lg .plate p:last-child {
-			order: 0;
-			margin-top: 0;
-			font-family: var(--font-display);
-			font-stretch: 125%;
-			font-weight: 800;
-			font-size: var(--text-title);
-			line-height: 1.05;
-			color: var(--color-ink);
-		}
-
-		.member-lg .show {
-			inset: 0 0 0 40%;
-			height: auto;
-			transform: translateX(101%);
-		}
-
-		.member-lg .show-body {
-			padding: 1.5rem 2rem;
-		}
-
-		.member-lg .show-fun {
-			font-size: var(--text-secondary);
-			gap: 0.625rem;
-		}
-	}
-
 	/* Hero, ink on paper: a meta strip on a full-width ink rule; the headline (left 7/12) over the actions and the mini
 	   ticket; the framed photo (right 5/12) from the headline's row down to the ticket's bottom, with its caption under the
 	   frame (the ticket keeps the caption's height, --cap, free below it so both bottoms line up). Below 1024px one column:
@@ -1261,36 +942,6 @@
 		}
 	}
 
-	/* Directiva aside: a big number and the real roles. No faces here, they live in the cards below. */
-	.count {
-		display: flex;
-		align-items: center;
-		gap: 1.5rem;
-	}
-
-	.count > div {
-		min-width: 0;
-	}
-
-	.count-num {
-		font-family: var(--font-display);
-		font-stretch: 125%;
-		font-weight: 800;
-		font-size: var(--text-display);
-		line-height: 0.8;
-		color: transparent;
-		-webkit-text-stroke: 2px var(--color-sky);
-	}
-
-	.count-label {
-		font-family: var(--font-display);
-		font-stretch: 125%;
-		font-weight: 800;
-		font-size: var(--text-lead);
-		line-height: 1.15;
-		color: var(--color-ink);
-	}
-
 	/* Join: the four reasons as a big numbered list. */
 	.reasons {
 		display: grid;
@@ -1812,23 +1463,9 @@
 	   word longer than the box wraps inside it instead of pushing the page sideways. Not `main`: on the whole page it
 	   split "Vicepresidente" in the board cards. */
 	.hero-mini-body,
-	.count,
 	.faq-title,
 	.faq-a {
 		overflow-wrap: break-word;
-	}
-}
-
-/* Unlayered on purpose: these must beat the aspect utilities used for the phone and tablet shapes. */
-@media (min-width: 64rem) {
-	.member-lg {
-		aspect-ratio: 4 / 3;
-	}
-}
-
-@media (min-width: 80rem) {
-	.member-lg {
-		aspect-ratio: 2.05 / 1;
 	}
 }
 
@@ -1846,22 +1483,9 @@ html.motion [data-j-in] {
 	transform: translateY(105%);
 }
 
-/* Phones get the same entrances as desktop, with shorter travel so nothing leaves the narrow column. */
-html.motion [data-member] {
-	opacity: 0;
-	transform: translateY(3rem) rotate(2deg);
-}
-
-@media (min-width: 48rem) {
-	html.motion [data-member] {
-		opacity: 0;
-		transform: translateY(4.5rem) rotate(3deg);
-	}
-}
-
 /* The editorial layer's pre-motion state (src/scripts/editorial-motion.ts): the hero lines wait inside their masks, the
    photo frame waits closed, the meta, actions, mini ticket and caption wait to rise, the tickets wait for their
-   entrance, the news photos wait closed and the forum's sign-in, count, threads and links wait to rise. */
+   entrance, the news and board photos wait closed and the forum's sign-in, count, threads and links wait to rise. */
 html.motion .hero-line > span,
 html.motion .hero-frame {
 	visibility: hidden;
@@ -1879,7 +1503,8 @@ html.motion .tk-item {
 	transform: translateY(5.625rem);
 }
 
-html.motion .news-fig {
+html.motion .news-fig,
+html.motion .board-fig {
 	clip-path: inset(100% 0% 0% 0%);
 }
 
@@ -1899,7 +1524,7 @@ html.motion :is(.forum-in, .forum-count, .forum-list > li, .forum-more) {
    to the admin's event page; the Actividades track reads from the founding to what comes next. */
 @layer components {
 	/* The 05 sections' heads: a plain mono eyebrow (no numbered badge, no red), the title as masked lines. */
-	:is(.tk-section, .act, .us, .news-sec) .eyebrow {
+	:is(.tk-section, .act, .us, .news-sec, .board-sec) .eyebrow {
 		margin-bottom: 1.125rem;
 		padding-bottom: 0;
 		border-bottom: 0;
@@ -1908,7 +1533,7 @@ html.motion :is(.forum-in, .forum-count, .forum-list > li, .forum-more) {
 		color: var(--color-mist);
 	}
 
-	:is(.tk-section, .act, .us, .news-sec) .eyebrow::before {
+	:is(.tk-section, .act, .us, .news-sec, .board-sec) .eyebrow::before {
 		content: none;
 	}
 
@@ -3213,8 +2838,15 @@ html.motion :is(.forum-in, .forum-count, .forum-list > li, .forum-more) {
 	}
 }
 
-/* Foro (05 · Blanco y tinta): the forum as a navy band with the sign-in and the example threads. */
+/* Foro and Directiva (05 · Blanco y tinta): the forum as a navy band with the sign-in and the example threads, the board
+   as a grid of grayscale portraits. */
 @layer components {
+	.board-sec {
+		--hair: color-mix(in srgb, var(--color-ink) 24%, transparent);
+		background: var(--color-navy);
+		color: var(--color-ink);
+	}
+
 	/* Foro. The band is navy in both themes, with white text and a white focus ring. One column below 1025px; from there
 	   the call at the left and the threads at the right, over a photo that covers the right half (the whole band below). */
 	.forum-sec {
@@ -3539,6 +3171,90 @@ html.motion :is(.forum-in, .forum-count, .forum-list > li, .forum-more) {
 		a.forum-link:focus-visible .forum-title {
 			transform: translateX(8px);
 		}
+	}
+
+	/* Directiva. Two portraits a row on a phone, three from 760px, four from 1025px; the count takes the next cell. */
+	.board-grid {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 2rem 1rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	@media (min-width: 47.5rem) {
+		.board-grid {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+			gap: 3rem 1.5rem;
+		}
+	}
+
+	@media (min-width: 64.0625rem) {
+		.board-grid {
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+		}
+	}
+
+	.board-fig {
+		margin: 0;
+		overflow: hidden;
+		aspect-ratio: 4 / 5;
+		background: var(--color-navy-deep);
+	}
+
+	.board-fig img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		object-position: 50% 20%;
+		filter: grayscale(1) contrast(1.06);
+	}
+
+	.board-name {
+		display: block;
+		margin-top: 1rem;
+		font-family: var(--font-display);
+		font-stretch: 112%;
+		font-weight: 760;
+		font-size: var(--text-body);
+		line-height: 1.15;
+		letter-spacing: -0.02em;
+		overflow-wrap: break-word;
+	}
+
+	.board-role {
+		display: block;
+		margin-top: 0.25rem;
+		color: var(--color-mist);
+		overflow-wrap: break-word;
+	}
+
+	@media (min-width: 47.5rem) {
+		.board-name {
+			font-size: var(--text-lead);
+		}
+	}
+
+	.board-total {
+		align-self: end;
+		font-family: var(--font-display);
+		font-stretch: 75%;
+		font-weight: 240;
+		font-size: var(--text-title);
+		line-height: 1.05;
+		letter-spacing: -0.02em;
+		text-transform: uppercase;
+	}
+
+	.board-total b {
+		display: block;
+		margin-bottom: 0.75rem;
+		font-family: var(--font-mono);
+		font-weight: 200;
+		font-size: var(--text-display);
+		line-height: 0.8;
+		letter-spacing: -0.08em;
 	}
 }
 

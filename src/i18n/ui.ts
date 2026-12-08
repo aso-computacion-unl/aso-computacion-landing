@@ -107,11 +107,9 @@ const es = {
 	'notFound.home': 'Volver al inicio',
 
 	'board.title': 'Directiva',
-	'board.lead': 'Quienes hoy representan a los estudiantes de Computación.',
+	'board.heading.1': 'Quienes te',
+	'board.heading.2': 'representan',
 	'board.count': 'personas que te representan',
-	'board.hint': '¿quién es?',
-	'board.more': 'pasa el cursor o toca para ver más',
-	'board.language': 'lenguaje favorito',
 
 	'sponsors.title': 'Aliados',
 	'sponsors.eyebrow': 'Con el apoyo de',
@@ -253,11 +251,9 @@ const en: Record<keyof typeof es, string> = {
 	'notFound.home': 'Back to the English home',
 
 	'board.title': 'Board',
-	'board.lead': 'The people who represent Computer Science students today.',
+	'board.heading.1': 'The people who',
+	'board.heading.2': 'represent you',
 	'board.count': 'people who represent you',
-	'board.hint': 'who is it?',
-	'board.more': 'hover or tap to see more',
-	'board.language': 'favorite language',
 
 	'sponsors.title': 'Allies',
 	'sponsors.eyebrow': 'Supported by',

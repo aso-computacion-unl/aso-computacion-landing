@@ -1,10 +1,10 @@
 // Scroll choreography (GSAP + ScrollTrigger, Lenis for smooth scroll). Transform and opacity only.
-//   - Page: join reasons rise, the collage rows slide against each other, board cards stagger up; the ribbon's and the
-//     hero cursor's CSS loops pause off screen.
+//   - Page: join reasons rise and the collage rows slide against each other; the ribbon's and the hero cursor's CSS
+//     loops pause off screen.
 //   - Editorial layer (editorial-motion.ts): the hero lines rise while its photo frame opens, headings rise, tickets are
 //     dealt in and tear at the perforation, the Actividades track and the Nosotros stage pin on a wide screen, the news
-//     photos open, the forum's call slides in, buttons lean toward a fine pointer, and the footer logo turns once as the
-//     page ends.
+//     and board photos open, the forum's call slides in, buttons lean toward a fine pointer, and the footer logo turns
+//     once as the page ends.
 // Everything is visible without JS. The pre-motion state lives behind `html.motion` (set in Layout, removed
 // when motion is reduced or this script fails), so reduced motion gets no pinned track and no movement at all.
 // Loading: GSAP and ScrollTrigger are fetched after the first paint, once the browser is idle, and never under reduced
@@ -64,36 +64,7 @@ async function init(plan: MotionPlan) {
 			full: '(min-width: 768px)',
 			phone: '(max-width: 767px)',
 		},
-		(ctx) => {
-			const { full } = ctx.conditions as { full: boolean };
-
-			/* ---------- Directiva: cards stagger up, large photos drift ---------- */
-			reveal('[data-member]', 'top 92%', (batch) =>
-				gsap.to(batch, {
-					opacity: 1,
-					y: 0,
-					rotate: 0,
-					duration: 0.95,
-					ease: 'expo.out',
-					stagger: 0.09,
-				}),
-			);
-
-			if (full) {
-				qa<HTMLElement>('.member-lg .portrait img').forEach((img) => {
-					gsap.fromTo(
-						img,
-						{ yPercent: -6, scale: 1.16 },
-						{
-							yPercent: 6,
-							scale: 1.16,
-							ease: 'none',
-							scrollTrigger: { trigger: img.closest('.member'), start: 'top bottom', end: 'bottom top', scrub: true },
-						},
-					);
-				});
-			}
-
+		() => {
 			/* ---------- Join: headline rises, collage rows slide against each other, stickers pop, reasons rise ---------- */
 			reveal('[data-j-in]', 'top 92%', (batch) =>
 				gsap.to(batch, { yPercent: 0, y: 0, duration: 1, ease: 'expo.out', stagger: 0.12 }),

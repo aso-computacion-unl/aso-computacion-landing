@@ -417,3 +417,37 @@ test.describe('the Nosotros stage', () => {
 		});
 	}
 });
+
+// Directiva follows 05 · Blanco y tinta: the board is a grid of portraits with the name and the role under each and the
+// count in the cell after the last one.
+test.describe('Directiva', () => {
+	test.use({ reducedMotion: 'reduce' });
+
+	test('the board shows every member as a portrait, name and role, four a row, then how many they are', async ({
+		page,
+	}) => {
+		await page.setViewportSize({ width: 1440, height: 900 });
+		await page.goto('/');
+		const board = page.locator('#directiva');
+		await expect(board.getByRole('heading', { level: 2, name: 'Quienes te representan' })).toBeVisible();
+		const members = board.getByRole('listitem');
+		const count = await members.count();
+		expect(count).toBeGreaterThan(0);
+		for (const member of await members.all()) {
+			await expect(member.getByRole('img')).toHaveAttribute('alt', /\S/);
+			await expect(member.locator('.board-name')).not.toBeEmpty();
+			await expect(member.locator('.board-role')).not.toBeEmpty();
+		}
+		// The count is decoration (the heading says who they are), in the cell after the last portrait.
+		const total = board.locator('.board-total');
+		await expect(total).toHaveAttribute('aria-hidden', 'true');
+		await expect(total.locator('b')).toHaveText(String(count));
+		const lefts = await board
+			.locator('.board-grid > li')
+			.evaluateAll((items) => items.map((item) => Math.round(item.getBoundingClientRect().left)));
+		expect(new Set(lefts.slice(0, 4)).size).toBe(4);
+		if (count >= 4) expect(lefts[4]).toBe(lefts[0]);
+		// The "git show" panels and their hints are gone; nothing in the board takes focus.
+		await expect(board.locator('[data-member], .show, .hint, [tabindex]')).toHaveCount(0);
+	});
+});
