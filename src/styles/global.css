@@ -2332,7 +2332,8 @@ html.motion :is(.forum-in, .forum-count, .forum-list > li, .forum-more) {
 		color: var(--color-ink);
 	}
 
-	/* Nosotros. By default the framed photo of the first pillar beside the list of pillars (stacked below 1025px). */
+	/* Nosotros. By default the framed photo of the first pillar beside the list of pillars, stacked below 64rem: the width
+	   where the stage may pin (PIN_QUERY in editorial-motion.ts), so a pinned stage always has its two columns. */
 	.us-stage {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
@@ -2340,7 +2341,7 @@ html.motion :is(.forum-in, .forum-count, .forum-list > li, .forum-more) {
 		align-items: start;
 	}
 
-	@media (min-width: 64.0625rem) {
+	@media (min-width: 64rem) {
 		.us-stage {
 			grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
 			gap: clamp(1.25rem, 4.4vw, 4rem);
