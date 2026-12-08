@@ -3140,6 +3140,104 @@ html.motion :is(.forum-in, .forum-count, .forum-list > li, .forum-more) {
 	}
 }
 
+/* The footer (05 · Blanco y tinta): a navy band in both themes with white text and a white focus ring, the legal line and
+   the credit over the wordmark, which spans the width of the page and is cut at the band's bottom edge. */
+@layer components {
+	.site-foot {
+		overflow: hidden;
+		padding-top: clamp(3rem, 5vw, 4.5rem);
+		background: var(--color-band);
+		color: var(--color-band-soft);
+		font-size: var(--text-secondary);
+		line-height: 1.5;
+	}
+
+	.site-foot :focus-visible {
+		outline-color: var(--color-on-band);
+	}
+
+	.foot-legal {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: 1rem 2rem;
+	}
+
+	.foot-credit ul {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 1.25rem;
+		margin: 0.25rem 0 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.foot-credit code {
+		margin-right: 0.5rem;
+		font-family: var(--font-mono);
+		font-weight: 600;
+		color: var(--color-on-band);
+	}
+
+	.foot-credit b {
+		font-weight: 600;
+		color: var(--color-on-band);
+	}
+
+	.foot-link {
+		display: inline-flex;
+		align-items: center;
+		min-height: 2.75rem;
+		color: var(--color-on-band);
+		text-decoration: underline;
+		text-decoration-thickness: 1px;
+		text-underline-offset: 0.25em;
+	}
+
+	/* The privacy link is part of the legal sentence. */
+	.foot-legal > p > .foot-link {
+		display: inline;
+	}
+
+	.foot-link:hover {
+		text-decoration-color: var(--color-stub);
+		text-decoration-thickness: 2px;
+	}
+
+	/* The wordmark fills the width: its size is a share of the box's width (the two words measure about 6.6em in Mona
+	   Sans at these cuts), not a role of the type scale. Each letter rises out of the clipped line. */
+	.foot-markbox {
+		margin-top: clamp(3rem, 6vw, 6rem);
+		container-type: inline-size;
+	}
+
+	.foot-mark {
+		overflow: hidden;
+		padding: 0.14em 0 0.04em;
+		white-space: nowrap;
+		font-family: var(--font-display);
+		font-size: 15cqi;
+		font-stretch: 125%;
+		font-weight: 860;
+		line-height: 0.82;
+		letter-spacing: -0.045em;
+		text-transform: uppercase;
+		color: var(--color-on-band);
+	}
+
+	.foot-word,
+	.foot-ch {
+		display: inline-block;
+	}
+
+	.foot-lite {
+		margin-left: 0.18em;
+		font-weight: 240;
+		font-stretch: 75%;
+		letter-spacing: -0.025em;
+	}
+}
+
 /* The `font-display` utility only sets the family; titles also take the expanded heavy cut. */
 @utility font-display {
 	font-family: var(--font-display);

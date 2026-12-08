@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 // The motion libraries are separate chunks; on a slow connection they arrive late. The hero must not stay invisible
 // meanwhile (src/layouts/Layout.astro gives up after three seconds), and a late start must not hide it again, while the
-// moments below the hero (scroll triggers, the footer badge) still start.
+// moments below the hero (scroll triggers, the footer's wordmark) still start.
 test.describe('hero reveal fallback', () => {
 	test('shows the headline after three seconds without motion; motion arriving late keeps it and starts the rest', async ({
 		page,
@@ -44,8 +44,9 @@ test.describe('hero reveal fallback', () => {
 		await expect(frame).toHaveCSS('clip-path', 'none');
 		await expect(actions).toHaveCSS('opacity', '1');
 
-		// ...but the rest of the choreography did start: scroll triggers exist and the footer badge sits at its start pose.
+		// ...but the rest of the choreography did start: scroll triggers exist and the letters of the footer's wordmark wait
+		// at their start pose, below the line they rise into.
 		expect(Number(await html.getAttribute('data-scroll-triggers'))).toBeGreaterThan(0);
-		await expect(page.locator('[data-foot-logo]')).not.toHaveCSS('transform', 'none');
+		await expect(page.locator('[data-foot-word] .foot-ch').first()).not.toHaveCSS('transform', 'none');
 	});
 });

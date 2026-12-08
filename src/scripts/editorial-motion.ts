@@ -3,8 +3,8 @@
 // are dealt in and their stubs tear along the perforation while the day's digits roll, the Actividades track pins and
 // slides and the Nosotros stage pins and turns its pillars on a wide screen, the news, board and ideas photos open, the
 // forum's call slides in over its settling photo while its sign-in and threads rise, buttons lean toward a fine pointer,
-// and the footer logo makes one full turn that ends exactly at the bottom of the page. Transform, opacity and clip paths only.
-// The pre-motion state of everything here lives behind `html.motion` in global.css, so a failure on the way (the
+// and the letters of the footer's wordmark rise into place exactly as the page ends. Transform, opacity and clip paths
+// only. The pre-motion state of everything here lives behind `html.motion` in global.css, so a failure on the way (the
 // `motion` class is removed) leaves the page complete, and reduced motion never gets this far.
 
 import type { gsap } from 'gsap';
@@ -386,18 +386,20 @@ function usStage({ gsap }: EditorialKit) {
 	});
 }
 
-// The footer logo turns once as the footer scrolls in and finishes upright exactly when the page ends (the trigger ends at
-// the footer's bottom meeting the window's bottom); the wordmark slides in alongside.
+// The footer's wordmark: its letters rise out of the clipped line one after another as it scrolls in, all in place
+// exactly when the page ends (the trigger ends at the wordmark's bottom meeting the window's bottom).
 function footer({ gsap }: EditorialKit) {
-	const brand = q('[data-foot-brand]');
-	const trigger = brand?.closest('footer');
-	if (!brand || !trigger) return;
-	const scrollTrigger = { trigger, start: 'top bottom', end: 'bottom bottom', scrub: true };
-	gsap.fromTo('[data-foot-logo]', { rotate: -360, scale: 0.4 }, { rotate: 0, scale: 1, ease: 'none', scrollTrigger });
+	const mark = q('[data-foot-word]');
+	if (!mark) return;
 	gsap.fromTo(
-		'[data-foot-word]',
-		{ xPercent: 20, opacity: 0 },
-		{ xPercent: 0, opacity: 1, ease: 'none', scrollTrigger },
+		qa('.foot-ch', mark),
+		{ yPercent: 100 },
+		{
+			yPercent: 0,
+			ease: 'none',
+			stagger: 0.04,
+			scrollTrigger: { trigger: mark, start: 'top bottom', end: 'bottom bottom', scrub: true },
+		},
 	);
 }
 

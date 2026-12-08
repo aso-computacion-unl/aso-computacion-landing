@@ -288,6 +288,44 @@ test.describe('activities track', () => {
 	});
 });
 
+// The footer (05 · Blanco y tinta): the legal line and the credit over «ASO COMPUTACIÓN» as wide as the page.
+test.describe('footer', () => {
+	test.use({ reducedMotion: 'reduce' });
+
+	for (const width of [320, 390, 1440]) {
+		test(`the wordmark spans the page without widening it at ${width}px`, async ({ page }) => {
+			await page.setViewportSize({ width, height: 900 });
+			await page.goto('/');
+			await page.evaluate(() => document.fonts.ready);
+			const footer = page.getByRole('contentinfo');
+			await expect(footer.getByRole('link', { name: 'Privacidad' })).toBeVisible();
+			await expect(footer.getByRole('list', { name: 'Contacto del autor' }).getByRole('link')).toHaveCount(4);
+			await expect(footer).toContainText('$ whoami');
+			const mark = footer.locator('[data-foot-word]');
+			await expect(mark).toHaveAttribute('aria-hidden', 'true');
+			const { box, inner } = await mark.evaluate((node) => {
+				const words = [...node.children].map((child) => child.getBoundingClientRect());
+				return { box: node.getBoundingClientRect().width, inner: words.at(-1)!.right - words[0].left };
+			});
+			expect(inner).toBeLessThanOrEqual(box);
+			expect(inner).toBeGreaterThan(box * 0.9);
+			expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+		});
+	}
+});
+
+test('with motion the letters of the wordmark wait below their line and are in place when the page ends', async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 1440, height: 900 });
+	await page.goto('/');
+	await expect(page.locator('html')).toHaveAttribute('data-motion-ready', 'true');
+	const last = page.locator('[data-foot-word] .foot-ch').last();
+	await expect(last).toHaveCSS('transform', /matrix\(1, 0, 0, 1, 0, [1-9]/);
+	await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
+	await expect(last).toHaveCSS('transform', /none|matrix\(1, 0, 0, 1, 0, 0\)/);
+});
+
 // WCAG 1.4.10 asks for no sideways scrolling at 320 px, and the touch bar of the page is 44 px.
 test.describe('small screens', () => {
 	test.use({ viewport: { width: 320, height: 640 } });
