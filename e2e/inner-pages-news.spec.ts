@@ -83,6 +83,31 @@ for (const width of [1440, 1024, 390, 320]) {
 	});
 }
 
+test.describe('news cards', () => {
+	for (const width of [1440, 1280, 1024]) {
+		test(`at ${width}px no card title splits a word across lines`, async ({ page }) => {
+			await page.setViewportSize({ width, height: 900 });
+			await open(page, '/novedades/');
+			// With breaking inside words turned off, a title whose longest word does not fit would stick out of its box.
+			const split = await page.locator('.nc-title').evaluateAll((titles) =>
+				titles
+					.filter((title) => {
+						(title as HTMLElement).style.overflowWrap = 'normal';
+						return title.scrollWidth > title.clientWidth + 1;
+					})
+					.map((title) => title.textContent?.trim()),
+			);
+			expect(split).toEqual([]);
+		});
+	}
+
+	test('the git line reads «git show <slug>» with a space', async ({ page }) => {
+		await page.setViewportSize({ width: 1440, height: 900 });
+		await open(page, '/novedades/');
+		await expect(page.locator('.nc-git').first()).toHaveText('git show estrenamos-sitio-web');
+	});
+});
+
 test.describe('news list', () => {
 	test('at 1440 the newest post is a lead row with a 7/12 photo, and the rest sit in two half columns', async ({
 		page,
