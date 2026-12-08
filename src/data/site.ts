@@ -92,14 +92,11 @@ export const demoPillars: Pillar[] = [
 ];
 
 export const navLinks = [
-	{ label: 'Nosotros', href: '#nosotros' },
 	{ label: 'Inscripciones', href: '#inscripciones' },
 	{ label: 'Actividades', href: '#actividades' },
 	{ label: 'Novedades', href: '/novedades' },
 	{ label: 'Foro', href: '#foro' },
 	{ label: 'Directiva', href: '#directiva' },
-	{ label: 'FAQ', href: '#faq' },
-	{ label: 'Redes', href: '#redes' },
 ];
 
 // The three entries of the activity graph that are not events: they belong to the landing, not to the admin.
@@ -404,14 +401,11 @@ const enCopy: LandingCopy = {
 		sr: 'We are the Computer Science ASO: students, community and your voice.',
 	},
 	navLinks: [
-		{ label: 'About', href: '#nosotros' },
 		{ label: 'Sign-ups', href: '#inscripciones' },
 		{ label: 'Activities', href: '#actividades' },
 		{ label: 'News', href: '/novedades' },
 		{ label: 'Forum', href: '#foro' },
 		{ label: 'Board', href: '#directiva' },
-		{ label: 'FAQ', href: '#faq' },
-		{ label: 'Socials', href: '#redes' },
 	],
 	timelineAnchors: {
 		next: {

@@ -1,4 +1,6 @@
 ---
+// The header: a floating pill that stays on top. The links sit in one segmented track (the section on screen is a raised
+// thumb with a sky dot), the language and the theme are round icon buttons; below 1024 px the links fold into a menu.
 import IsotypeColor from '../assets/brand/isotype-color.svg';
 import IsotypeWhite from '../assets/brand/isotype-white.svg';
 import { getContent } from '../data/content';
@@ -13,106 +15,359 @@ const { navLinks, site } = getContent(locale);
 const other: Locale = locale === 'es' ? 'en' : 'es';
 
 const { homePath, onHome, hrefFor, isCurrent } = navRouting(Astro.url.pathname, locale);
+const links = navLinks.map((link) => ({
+	label: link.label,
+	href: hrefFor(link.href),
+	current: isCurrent(link.href),
+}));
+const [brandBold, ...brandRest] = site.name.split(' ');
+const langHref = alternatePath(Astro.url.pathname, other);
 ---
 
-<header class="sticky top-0 z-50 border-b border-sky/30 bg-navy">
+<header class="site-top" data-site-top data-spy={onHome ? '' : undefined}>
 	<a
 		href="#contenido"
 		class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:bg-sky focus:px-4 focus:py-2 focus:font-semibold focus:text-on-sky"
 	>
 		{t('skip')}
 	</a>
-	<nav aria-label={t('nav.label')} class="wrap flex h-16 items-center justify-between gap-2 sm:gap-3">
-		<a
-			href={onHome ? '#top' : homePath}
-			class="hidden min-h-11 min-w-11 shrink-0 items-center gap-3 min-[340px]:flex"
-			aria-label={t('nav.home', { name: site.name })}
-		>
-			<IsotypeWhite class="theme-dark-only h-6 w-auto sm:h-8" aria-hidden="true" />
-			<IsotypeColor class="theme-light-only h-6 w-auto sm:h-8" aria-hidden="true" />
-			<span class="hidden font-brand text-secondary text-ink md:inline">{site.name}</span>
+	<nav aria-label={t('nav.label')} class="site-pill">
+		<a href={onHome ? '#top' : homePath} class="site-brand" aria-label={t('nav.home', { name: site.name })}>
+			<IsotypeWhite class="theme-dark-only" aria-hidden="true" />
+			<IsotypeColor class="theme-light-only" aria-hidden="true" />
+			<span class="site-brand-word" aria-hidden="true">
+				{brandBold} <span>{brandRest.join(' ')}</span>
+			</span>
 		</a>
-		<ul class="nav-scroll flex min-w-0 items-center gap-2 overflow-x-auto font-mono text-small [scrollbar-width:none] min-[400px]:gap-3.5 min-[400px]:text-label sm:gap-0">
-			{navLinks.map((link) => (
-				<li class="nav-item flex shrink-0 items-center">
-					<a
-						href={hrefFor(link.href)}
-						aria-current={isCurrent(link.href) ? 'page' : undefined}
-						class="group flex min-h-11 min-w-11 items-center justify-center gap-2 text-mist hover:text-ink aria-[current=page]:text-ink sm:px-1"
-					>
-						<span class="hidden size-2 rounded-full bg-sky group-hover:bg-ink sm:block" aria-hidden="true" />
-						{link.label.toLowerCase()}
-					</a>
-				</li>
-			))}
-		</ul>
-		<div class="flex shrink-0 items-center font-mono text-small min-[400px]:text-label">
+		<div class="site-actions">
+			<ul class="site-track">
+				{links.map((link) => (
+					<li>
+						<a href={link.href} aria-current={link.current ? 'page' : undefined}>
+							{link.label}
+						</a>
+					</li>
+				))}
+			</ul>
 			<a
-				href={alternatePath(Astro.url.pathname, other)}
+				href={langHref}
 				hreflang={other}
 				lang={other}
 				aria-label={`${t('lang.switchText')}, ${t('lang.switchLabel')}`}
-				class="flex min-h-11 min-w-11 items-center justify-center px-1 text-mist hover:text-ink sm:px-1.5"
+				class="site-round site-lang"
 			>
 				{t('lang.switchText')}
 			</a>
-			<button
-				type="button"
-				data-theme-toggle
-				aria-pressed="true"
-				aria-label={t('theme.toggle')}
-				class="flex h-11 w-11 items-center justify-center text-mist hover:text-ink"
-			>
+			<button type="button" data-theme-toggle aria-pressed="true" aria-label={t('theme.toggle')} class="site-round">
 				<!-- The icon is the theme the button switches to: sun while dark, moon while light. -->
 				<svg
-					class="theme-dark-only size-[1.125rem]"
+					class="theme-dark-only"
 					viewBox="0 0 24 24"
 					fill="none"
 					stroke="currentColor"
-					stroke-width="2"
+					stroke-width="1.8"
 					stroke-linecap="round"
 					aria-hidden="true"
 					focusable="false"
 				>
-					<circle cx="12" cy="12" r="4" />
-					<path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+					<circle cx="12" cy="12" r="4.2" />
+					<path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" />
 				</svg>
 				<svg
-					class="theme-light-only size-[1.125rem]"
+					class="theme-light-only"
 					viewBox="0 0 24 24"
 					fill="none"
 					stroke="currentColor"
-					stroke-width="2"
+					stroke-width="1.8"
 					stroke-linecap="round"
 					stroke-linejoin="round"
 					aria-hidden="true"
 					focusable="false"
 				>
-					<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+					<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />
 				</svg>
 			</button>
+			<details class="site-menu" data-site-menu>
+				<summary>{t('nav.menu')}</summary>
+				<ul>
+					{links.map((link) => (
+						<li>
+							<a href={link.href} aria-current={link.current ? 'page' : undefined}>
+								{link.label}
+							</a>
+						</li>
+					))}
+					<li>
+						<a href={langHref} hreflang={other} lang={other}>
+							{t('lang.switchText')} · {t('lang.switchLabel')}
+						</a>
+					</li>
+				</ul>
+			</details>
 		</div>
 	</nav>
 </header>
 
+<script>
+	// On the home page the track marks the section in the middle of the screen; the menu closes once a link is chosen.
+	const top = document.querySelector<HTMLElement>('[data-site-top]');
+	const menu = top?.querySelector<HTMLDetailsElement>('[data-site-menu]');
+	menu?.addEventListener('click', (event) => {
+		if ((event.target as Element).closest('a')) menu.open = false;
+	});
+	if (top?.hasAttribute('data-spy') && 'IntersectionObserver' in window) {
+		const links = [...top.querySelectorAll<HTMLAnchorElement>('.site-track a[href^="#"]')];
+		const sections = links
+			.map((link) => document.getElementById(link.hash.slice(1)))
+			.filter((section): section is HTMLElement => section !== null);
+		const seen = new Set<Element>();
+		const observer = new IntersectionObserver(
+			(entries) => {
+				for (const entry of entries) {
+					if (entry.isIntersecting) seen.add(entry.target);
+					else seen.delete(entry.target);
+				}
+				const current = sections.filter((section) => seen.has(section)).pop();
+				for (const link of links) {
+					if (current && link.hash === `#${current.id}`) link.setAttribute('aria-current', 'location');
+					else link.removeAttribute('aria-current');
+				}
+			},
+			{ rootMargin: '-45% 0px -50% 0px' },
+		);
+		for (const section of sections) observer.observe(section);
+	}
+</script>
+
 <style>
-	/* Whenever the links do not fit (up to about 1280 px in Spanish) they scroll sideways; a fade on the right edge says
-	   there is more. */
-	@media (max-width: 79.99rem) {
-		.nav-scroll {
-			mask-image: linear-gradient(to right, #000 calc(100% - 1.5rem), transparent);
-			padding-right: 1.5rem;
+	.site-top {
+		position: sticky;
+		top: 0.625rem;
+		z-index: 50;
+		margin-top: 0.625rem;
+		padding-inline: max(0.375rem, calc((100% - min(92%, 1600px)) / 2 - 0.875rem));
+	}
+
+	.site-pill {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+		min-height: 3.75rem;
+		padding: 0.375rem 0.375rem 0.375rem 1.25rem;
+		border: 1px solid color-mix(in srgb, var(--color-ink) 24%, transparent);
+		border-radius: 999px;
+		background: color-mix(in srgb, var(--color-navy) 80%, transparent);
+		-webkit-backdrop-filter: blur(14px) saturate(1.3);
+		backdrop-filter: blur(14px) saturate(1.3);
+		box-shadow: 0 10px 30px -18px rgb(3 34 74 / 0.45);
+	}
+
+	/* The wordmark: ASO heavy and wide, the rest light and narrow. */
+	.site-brand {
+		display: inline-flex;
+		min-height: 2.75rem;
+		align-items: center;
+		gap: 0.5em;
+		color: var(--color-ink);
+		font-family: var(--font-display);
+		font-size: 1.1875rem;
+		font-weight: 860;
+		font-stretch: 125%;
+		letter-spacing: -0.03em;
+		text-decoration: none;
+		text-transform: uppercase;
+	}
+
+	.site-brand svg {
+		height: 1.6em;
+		width: auto;
+		flex: none;
+	}
+
+	.site-brand-word span {
+		font-weight: 240;
+		font-stretch: 75%;
+	}
+
+	.site-actions {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+	}
+
+	.site-track {
+		display: flex;
+		gap: 2px;
+		margin: 0 0.25rem 0 0;
+		padding: 4px;
+		list-style: none;
+		border-radius: 999px;
+		background: var(--color-navy-deep);
+	}
+
+	.site-track a {
+		position: relative;
+		display: inline-flex;
+		min-height: 2.75rem; /* the project's 44 px target */
+		align-items: center;
+		padding: 0 1.0625rem;
+		border-radius: 999px;
+		color: var(--color-mist);
+		font-size: 0.9375rem;
+		font-weight: 550;
+		text-decoration: none;
+		transition:
+			background 0.3s var(--ease-expo),
+			color 0.3s,
+			box-shadow 0.3s;
+	}
+
+	.site-track a:hover {
+		background: color-mix(in srgb, var(--color-navy) 55%, transparent);
+		color: var(--color-ink);
+	}
+
+	.site-track a:active,
+	.site-track a[aria-current] {
+		background: var(--color-navy);
+		color: var(--color-ink);
+		box-shadow:
+			0 1px 2px rgb(3 34 74 / 0.16),
+			0 6px 14px -8px rgb(3 34 74 / 0.45);
+	}
+
+	.site-track a[aria-current]::after {
+		content: '';
+		position: absolute;
+		left: 50%;
+		bottom: 5px;
+		width: 4px;
+		height: 4px;
+		margin-left: -2px;
+		border-radius: 50%;
+		background: var(--color-stub);
+	}
+
+	.site-round {
+		display: inline-grid;
+		width: 3rem;
+		height: 3rem;
+		flex: none;
+		place-items: center;
+		padding: 0;
+		border: 0;
+		border-radius: 50%;
+		background: var(--color-navy-deep);
+		color: var(--color-ink);
+		cursor: pointer;
+		text-decoration: none;
+		transition:
+			background 0.25s,
+			color 0.25s;
+	}
+
+	.site-round:hover,
+	.site-round:active {
+		background: var(--color-action);
+		color: var(--color-on-action);
+	}
+
+	.site-round svg {
+		width: 1.25rem;
+		height: 1.25rem;
+	}
+
+	.site-lang {
+		font-family: var(--font-mono);
+		font-size: 0.8125rem;
+		font-weight: 600;
+		letter-spacing: 0.06em;
+	}
+
+	.site-menu {
+		display: none;
+		position: relative;
+	}
+
+	.site-menu summary {
+		display: flex;
+		min-height: 2.875rem;
+		align-items: center;
+		padding: 0 1.25rem;
+		border-radius: 999px;
+		background: var(--color-action);
+		color: var(--color-on-action);
+		cursor: pointer;
+		font-size: 1rem;
+		font-weight: 650;
+		list-style: none;
+	}
+
+	.site-menu summary::-webkit-details-marker {
+		display: none;
+	}
+
+	.site-menu ul {
+		position: absolute;
+		top: calc(100% + 0.625rem);
+		right: 0;
+		z-index: 5;
+		display: flex;
+		min-width: 15rem;
+		flex-direction: column;
+		margin: 0;
+		padding: 0.5rem;
+		list-style: none;
+		border: 1px solid color-mix(in srgb, var(--color-ink) 24%, transparent);
+		border-radius: 1.375rem;
+		background: var(--color-navy);
+		box-shadow: 0 18px 40px -20px rgb(3 34 74 / 0.5);
+	}
+
+	.site-menu a {
+		display: block;
+		padding: 0.75rem 1.125rem;
+		border-radius: 999px;
+		color: var(--color-ink);
+		font-size: 1.125rem;
+		text-decoration: none;
+	}
+
+	.site-menu a:hover,
+	.site-menu a[aria-current] {
+		background: var(--color-navy-deep);
+	}
+
+	@media (max-width: 63.99rem) {
+		.site-track,
+		.site-lang {
+			display: none;
+		}
+
+		.site-menu {
+			display: block;
 		}
 	}
 
-	/* Short sky segment between items: the nav reads as a tiny branch. */
-	@media (min-width: 40rem) {
-		.nav-item:not(:last-child)::after {
-			content: '';
-			width: 1.25rem;
-			height: 2px;
-			margin-inline: 0.25rem;
-			background: var(--color-sky);
+	@media (max-width: 47.49rem) {
+		.site-pill {
+			padding-left: 0.875rem;
+		}
+
+		.site-brand {
+			font-size: 1rem;
+		}
+
+		.site-menu summary {
+			padding: 0 1rem;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.site-track a,
+		.site-round {
+			transition: none;
 		}
 	}
 </style>
