@@ -15,9 +15,9 @@ import {
 	type StaticSite,
 } from './support/admin-site';
 
-// The hero's mini ticket and the ribbon's next activity, and the small moment from the degree (hacking in the Novedades
-// title). They need an admin with tickets and news, so the build is a real one against a mock. Each moment is quiet:
-// nothing runs under reduced motion, and the page never shifts while one plays.
+// The hero's mini ticket and the ribbon's next activity, and the Novedades title that rises out of its masks. They need an
+// admin with tickets and news, so the build is a real one against a mock. Each moment is quiet: nothing runs under
+// reduced motion.
 test.describe.configure({ mode: 'serial' });
 
 const DAY = 86_400_000;
@@ -102,40 +102,31 @@ test.describe('moments from the degree', () => {
 		});
 	});
 
-	test.describe('hacking (Novedades title)', () => {
-		test('keeps the real title for assistive technology and moves nothing while it resolves', async ({ page }) => {
+	test.describe('the Novedades title', () => {
+		test('reads «Lo último» and rises out of its masks as it comes into view', async ({ page }) => {
 			await open(page, `${site.url}/`);
-			const heading = page.getByRole('heading', { name: 'Novedades', level: 2 });
-			await expect(heading).toBeAttached();
-			const box = () =>
-				heading.evaluate((node) => {
-					const rect = node.getBoundingClientRect();
-					return { top: Math.round(rect.top + scrollY), height: Math.round(rect.height) };
-				});
-			const before = await box();
+			await page.waitForFunction(() => document.documentElement.dataset.motionReady === 'true');
+			const heading = page.getByRole('heading', { name: 'Lo último', level: 2 });
+			const lines = heading.locator('.sh-line > span');
+			await expect(lines).toHaveCount(2);
+			const lift = (index: number) =>
+				lines.nth(index).evaluate((node) => new DOMMatrix(getComputedStyle(node).transform).m42);
+			// Below the fold, each line still waits under its mask.
+			expect(await lift(0)).toBeGreaterThan(0);
 			await heading.scrollIntoViewIfNeeded();
-			const seen: string[] = [];
-			const shifts: { top: number; height: number }[] = [];
-			for (let i = 0; i < 12; i += 1) {
-				seen.push(await heading.locator('[data-decrypt]').innerText());
-				shifts.push(await box());
-				await page.waitForTimeout(150);
-			}
-			for (const sample of shifts) expect(sample).toEqual(before);
-			// It was scrambled for a moment, and it ends as the real title.
-			expect(seen.some((text) => text !== 'Novedades')).toBe(true);
-			await expect(heading.locator('[data-decrypt]')).toHaveText('Novedades', { timeout: 8000 });
-			await expect(heading.locator('.dc')).toHaveCount(0);
+			await expect.poll(() => lift(1), { timeout: 4000 }).toBeCloseTo(0, 0);
+			await expect(heading.locator('[data-decrypt], .dc')).toHaveCount(0);
 		});
 
-		test('with reduced motion the title is simply written', async ({ browser }) => {
+		test('with reduced motion the title is simply there', async ({ browser }) => {
 			const context = await browser.newContext({ reducedMotion: 'reduce' });
 			const page = await context.newPage();
 			await open(page, `${site.url}/`);
-			await page.getByRole('heading', { name: 'Novedades', level: 2 }).scrollIntoViewIfNeeded();
-			await page.waitForTimeout(500);
-			await expect(page.locator('#novedades [data-decrypt]')).toHaveText('Novedades');
-			await expect(page.locator('#novedades .dc')).toHaveCount(0);
+			const heading = page.getByRole('heading', { name: 'Lo último', level: 2 });
+			await heading.scrollIntoViewIfNeeded();
+			await expect(heading).toBeVisible();
+			for (const line of await heading.locator('.sh-line > span').all())
+				await expect(line).toHaveCSS('transform', 'none');
 			await context.close();
 		});
 	});

@@ -54,10 +54,10 @@
 	/*
 	 * Type scale: the only font sizes of the landing (CSS and utilities such as text-body). The Tailwind defaults are
 	 * cleared so a stray text-xl cannot add a ninth size. Three fluid roles scale with the viewport and the rest are fixed:
-	 *   display   the hero headline, and the oversized numerals and tile words (80px at 1440, 44px on phones)
-	 *   giant     every section title, h2 or the h1 of a news page, and the Nosotros manifesto (108px at 1440, 41px on phones)
-	 *   section   the join title and its numerals (72px at 1440, 40px on phones)
-	 *   title     card, tile and ticket titles, 28px
+	 *   display   the hero headline and the oversized numerals (80px at 1440, 44px on phones)
+	 *   giant     every section title, h2 or the h1 of a news page, and the pillar words (108px at 1440, 41px on phones)
+	 *   section   the join title and its numerals, the lead news story (72px at 1440, 40px on phones)
+	 *   title     card, ticket, pillar and news titles, 28px
 	 *   lead      lead paragraphs and sub-titles, 22px
 	 *   body      running text, 18px
 	 *   secondary UI text, buttons and notes, 16px
@@ -758,7 +758,7 @@
 	}
 
 	.hero-btn-primary:hover,
-	.ink-btn:not(.ink-btn-line, .is-disabled):hover {
+	.ink-btn:not(.ink-btn-line):hover {
 		border-color: color-mix(in srgb, var(--color-action) 86%, var(--color-navy));
 		background: color-mix(in srgb, var(--color-action) 86%, var(--color-navy));
 	}
@@ -938,18 +938,6 @@
 		}
 	}
 
-	/* Moments from the degree, quiet: transform and opacity only, paused off screen, and a calm end state under reduced
-	   motion. Hacking (Novedades): the title's letters resolve out of symbols, each in the width it will have. */
-	.dc {
-		display: inline-block;
-		white-space: pre;
-	}
-
-	.dc:not(.ok) {
-		color: var(--color-sky);
-		font-weight: 500;
-	}
-
 	/* Buttons: flat two-layer. The face presses down onto an offset, darker base layer. No blur. */
 	.btn {
 		--face: var(--color-action);
@@ -1056,189 +1044,6 @@
 		.btn:hover .btn-glyph,
 		.btn:focus-visible .btn-glyph {
 			transform: translateX(4px);
-		}
-	}
-
-	/* Nosotros manifesto: huge Audiowide statement, one word rotates. */
-	.manifesto {
-		font-family: var(--font-display);
-		font-stretch: 125%;
-		font-weight: 800;
-		font-size: var(--text-giant);
-		line-height: 0.92;
-		letter-spacing: -0.045em;
-		max-width: 16ch;
-		color: var(--color-ink);
-	}
-
-	.m-line {
-		display: block;
-		overflow: hidden;
-		padding-block: 0.06em;
-		margin-block: -0.06em;
-	}
-
-	.m-in {
-		display: block;
-	}
-
-	.rotor {
-		color: var(--color-sky);
-	}
-
-	.rotor-word {
-		display: block;
-	}
-
-	.rotor-word::after {
-		content: '.';
-		color: var(--color-ink);
-	}
-
-	/* With motion, the three words share one cell and take turns. Without it, all three stay visible. */
-	html.motion .rotor {
-		display: inline-grid;
-		overflow: hidden;
-		vertical-align: bottom;
-	}
-
-	html.motion .rotor-word {
-		grid-area: 1 / 1;
-	}
-
-	html.motion .rotor-word:not(:first-child) {
-		transform: translateY(110%);
-	}
-
-	/* Bento grid: three pillars, flat tiles of different weight. */
-	.bento {
-		display: grid;
-		gap: 0.75rem;
-	}
-
-	.tile {
-		position: relative;
-		display: flex;
-		flex-direction: column;
-		overflow: hidden;
-		container-type: inline-size;
-		border-radius: 4px;
-		background: var(--color-navy-lift);
-	}
-
-	.tile-body {
-		position: relative;
-		padding: 1.5rem;
-	}
-
-	/* The word of a pillar: solid display type (Mona Sans 900, expanded), sky on the dark tiles. */
-	.tile-word {
-		display: block;
-		margin-bottom: 1rem;
-		font-family: var(--font-display);
-		font-stretch: 125%;
-		font-weight: 900;
-		font-size: var(--text-display);
-		line-height: 0.9;
-		letter-spacing: -0.045em;
-		color: var(--color-sky);
-	}
-
-	.tile-title {
-		font-family: var(--font-display);
-		font-stretch: 125%;
-		font-weight: 800;
-		font-size: var(--text-title);
-		line-height: 1.1;
-		color: var(--color-ink);
-	}
-
-	.tile-text {
-		margin-top: 0.75rem;
-		max-width: 44ch;
-		font-size: var(--text-body);
-		line-height: 1.5;
-		color: var(--color-mist);
-	}
-
-	.tile .demo-tag {
-		margin-top: 1.25rem;
-	}
-
-	.tile-photo {
-		order: -1;
-		aspect-ratio: 2 / 1;
-	}
-
-	.tile-photo img {
-		position: absolute;
-		inset: 0;
-	}
-
-	/* The sky tile is the single bright relief of the grid: a deep blue, the same in both themes, so the white word and text
-	   keep their contrast (the editorial roles in sections.css). */
-	.tile-2 {
-		background: var(--ed-sky-paper);
-	}
-
-	/* APOYO reads white on its blue tile (the approved artboard). */
-	.tile-2 .tile-word {
-		color: var(--ed-on-accent);
-	}
-
-	.tile-2 .tile-title,
-	.tile-2 .tile-text {
-		color: var(--ed-on-accent);
-	}
-
-	.tile-2 .demo-tag {
-		border-color: color-mix(in srgb, var(--ed-on-accent) 60%, transparent);
-		color: var(--ed-on-accent);
-	}
-
-	@media (min-width: 64rem) {
-		.bento {
-			grid-template-columns: repeat(12, minmax(0, 1fr));
-			gap: 1.25rem;
-		}
-
-		.tile-0 {
-			grid-column: 1 / 8;
-			min-height: 22rem;
-		}
-
-		.tile-1 {
-			grid-column: 8 / 13;
-			grid-row: 1 / 3;
-		}
-
-		.tile-2 {
-			grid-column: 1 / 8;
-		}
-
-		.tile-2 .tile-body {
-			width: 56%;
-		}
-
-		.tile-body {
-			padding: 2rem;
-		}
-
-		.tile-0 .tile-photo {
-			position: absolute;
-			inset: 0 0 0 auto;
-			width: 38%;
-			aspect-ratio: auto;
-		}
-
-		.tile-0 .tile-body {
-			width: 62%;
-		}
-
-		.tile-1 .tile-photo {
-			flex: 1;
-			aspect-ratio: auto;
-			min-height: 14rem;
 		}
 	}
 
@@ -1519,29 +1324,6 @@
 		font-size: var(--text-title);
 		line-height: 1.1;
 		color: var(--color-on-sky);
-	}
-
-	.tile-iso {
-		position: absolute;
-		z-index: 0;
-		right: -4%;
-		bottom: -18%;
-		height: 120%;
-		width: auto;
-		color: var(--color-on-sky);
-		opacity: 0.35;
-		pointer-events: none;
-	}
-
-	.tile-iso path {
-		fill: none !important;
-		stroke: currentColor !important;
-		stroke-width: 2px !important;
-		vector-effect: non-scaling-stroke;
-	}
-
-	.tile-2 .tile-body {
-		z-index: 1;
 	}
 
 	/* FAQ: native <details>, one question per summary with the plus/minus mark on the title row. */
@@ -2149,7 +1931,6 @@
 	   split "Vicepresidente" in the board cards. */
 	.hero-mini-body,
 	.count,
-	.tile-body,
 	.faq-title,
 	.faq-a {
 		overflow-wrap: break-word;
@@ -2170,7 +1951,6 @@
 }
 
 /* Pre-motion state: only applied when JS runs and the visitor accepts motion. */
-html.motion [data-tile],
 html.motion [data-reason],
 html.motion [data-step] {
 	opacity: 0;
@@ -2181,7 +1961,6 @@ html.motion [data-pop] {
 	transform: scale(0);
 }
 
-html.motion [data-m-in],
 html.motion [data-j-in] {
 	transform: translateY(105%);
 }
@@ -2200,8 +1979,8 @@ html.motion [data-member] {
 }
 
 /* The editorial layer's pre-motion state (src/scripts/editorial-motion.ts): the hero lines wait inside their masks, the
-   photo frame waits closed, the meta, actions, mini ticket and caption wait to rise, and tickets, news and the forum
-   window wait for their entrance. */
+   photo frame waits closed, the meta, actions, mini ticket and caption wait to rise, the tickets and the forum window
+   wait for their entrance and the news photos wait closed. */
 html.motion .hero-line > span,
 html.motion .hero-frame {
 	visibility: hidden;
@@ -2219,9 +1998,8 @@ html.motion .tk-item {
 	transform: translateY(5.625rem);
 }
 
-html.motion .news-list > li {
-	opacity: 0;
-	transform: translateX(-3.75rem);
+html.motion .news-fig {
+	clip-path: inset(100% 0% 0% 0%);
 }
 
 html.motion .forum-app {
@@ -2240,8 +2018,8 @@ html.motion .forum-app {
 /* Inscripciones and Actividades, ink on paper (05 · Blanco y tinta): the tickets carry the seats, the deadline and the link
    to the admin's event page; the Actividades track reads from the founding to what comes next. */
 @layer components {
-	/* The two sections' heads: a plain mono eyebrow (no numbered badge, no red), the title as masked lines. */
-	:is(.tk-section, .act) .eyebrow {
+	/* The 05 sections' heads: a plain mono eyebrow (no numbered badge, no red), the title as masked lines. */
+	:is(.tk-section, .act, .us, .news-sec) .eyebrow {
 		margin-bottom: 1.125rem;
 		padding-bottom: 0;
 		border-bottom: 0;
@@ -2250,7 +2028,7 @@ html.motion .forum-app {
 		color: var(--color-mist);
 	}
 
-	:is(.tk-section, .act) .eyebrow::before {
+	:is(.tk-section, .act, .us, .news-sec) .eyebrow::before {
 		content: none;
 	}
 
@@ -2611,11 +2389,12 @@ html.motion .forum-app {
 		display: none;
 	}
 
-	/* The dot and the meter take the ticket's accent (src/styles/sections.css). */
+	/* The live dot is the sky accent; the meter fills in ink. */
 	.tk-live::before {
 		content: '';
 		width: 0.5rem;
 		height: 0.5rem;
+		background: var(--color-stub);
 	}
 
 	@media (prefers-reduced-motion: no-preference) {
@@ -2639,6 +2418,7 @@ html.motion .forum-app {
 	.tk-meter i {
 		display: block;
 		height: 100%;
+		background: var(--color-ink);
 	}
 
 	/* Why a ticket stopped taking registrations: an ink label, not a colour edge. */
@@ -2682,15 +2462,6 @@ html.motion .forum-app {
 
 	.tk-cal {
 		padding-block: 0.75rem;
-	}
-
-	/* A closed ticket keeps its action, quiet and unusable (src/scripts/ticket.ts). */
-	.ink-btn.is-disabled,
-	.ink-btn.is-disabled:hover {
-		border-color: var(--hair);
-		background: none;
-		color: var(--color-mist);
-		cursor: not-allowed;
 	}
 
 	/* Actividades: the head over a 2px ink rule, the counter at its right (only while the track is pinned). */
@@ -3166,6 +2937,400 @@ html.motion .forum-app {
 		height: 2px;
 		background: var(--color-stub);
 		transform-origin: 0% 50%;
+	}
+}
+
+/* Nosotros and Novedades, ink on paper (05 · Blanco y tinta): what we do, one pillar at a time, and the news as a front
+   page. */
+@layer components {
+	.us,
+	.news-sec {
+		--hair: color-mix(in srgb, var(--color-ink) 24%, transparent);
+		background: var(--color-navy);
+		color: var(--color-ink);
+	}
+
+	/* Nosotros. By default the framed photo of the first pillar beside the list of pillars, stacked below 64rem: the width
+	   where the stage may pin (PIN_QUERY in editorial-motion.ts), so a pinned stage always has its two columns. */
+	.us-stage {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 2rem;
+		align-items: start;
+	}
+
+	@media (min-width: 64rem) {
+		.us-stage {
+			grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+			gap: clamp(1.25rem, 4.4vw, 4rem);
+		}
+	}
+
+	.us-media {
+		position: relative;
+		width: min(100%, 37.5rem);
+		aspect-ratio: 4 / 3;
+		overflow: hidden;
+		background: var(--color-brand);
+	}
+
+	.us-pic {
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		filter: grayscale(1) contrast(1.06);
+	}
+
+	.us-pic:not(:first-child) {
+		display: none;
+	}
+
+	/* A pillar with no photo: the isotype on the tint. */
+	.us-iso {
+		display: grid;
+		place-items: center;
+		background: var(--color-navy-deep);
+		filter: none;
+	}
+
+	.us-iso svg {
+		width: 34%;
+		height: auto;
+	}
+
+	.us-intro {
+		max-width: 26ch;
+		margin-bottom: 1.75rem;
+		font-size: var(--text-lead);
+		line-height: 1.3;
+	}
+
+	.us-prog {
+		display: none;
+	}
+
+	.us-list {
+		border-top: 2px solid var(--color-ink);
+	}
+
+	/* Admin text: a long word wraps inside the column. */
+	.us-item {
+		padding: 1.75rem 0;
+		border-bottom: 1px solid var(--hair);
+		overflow-wrap: break-word;
+	}
+
+	.us-no {
+		font-family: var(--font-mono);
+		font-size: var(--text-label);
+		font-weight: 500;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--color-mist);
+	}
+
+	/* The pillar's word, as big as a section title, then what we do in the narrow light cut: each a line that rises out
+	   of its mask while the stage is pinned (editorial-motion.ts). */
+	.us-word,
+	.us-title {
+		font-family: var(--font-display);
+		text-transform: uppercase;
+	}
+
+	.us-word {
+		margin: 0.625rem 0 0.75rem;
+		font-size: var(--text-giant);
+		font-stretch: 125%;
+		font-weight: 860;
+		line-height: 0.92;
+		letter-spacing: -0.045em;
+	}
+
+	.us-title {
+		margin-bottom: 0.875rem;
+		font-size: var(--text-title);
+		font-stretch: 75%;
+		font-weight: 240;
+		line-height: 1;
+		letter-spacing: -0.025em;
+	}
+
+	.us-ln {
+		display: block;
+		overflow: hidden;
+		padding: 0.22em 0.1em 0.04em;
+		margin: -0.22em -0.1em 0;
+	}
+
+	.us-ln > span {
+		display: block;
+	}
+
+	.us-text {
+		max-width: 34ch;
+	}
+
+	/* Pinned (editorial-motion.ts adds .is-pin on a wide screen with motion): the pillars share one place and take turns,
+	   the photos stack in a taller frame and crossfade, and a sky bar with a counter says how far along the stage is. */
+	.us.is-pin .us-stage {
+		min-height: 70vh;
+		align-items: center;
+	}
+
+	.us.is-pin .us-media {
+		width: min(100%, 40rem);
+		height: min(66vh, 35rem);
+		aspect-ratio: auto;
+	}
+
+	.us.is-pin .us-pic {
+		display: block;
+		position: absolute;
+		inset: 0;
+	}
+
+	.us.is-pin .us-iso {
+		display: grid;
+	}
+
+	.us.is-pin .us-prog {
+		display: flex;
+		align-items: center;
+		gap: 1.125rem;
+		margin-bottom: 1.5rem;
+		font-family: var(--font-mono);
+		font-size: var(--text-label);
+		font-weight: 500;
+		letter-spacing: 0.1em;
+		color: var(--color-mist);
+	}
+
+	.us-bar {
+		position: relative;
+		flex: 1;
+		height: 2px;
+		background: var(--color-navy-deep);
+	}
+
+	.us-bar i {
+		position: absolute;
+		inset: 0;
+		background: var(--color-stub);
+		transform: scaleX(0);
+		transform-origin: 0% 50%;
+	}
+
+	.us.is-pin .us-list {
+		display: grid;
+		border-bottom: 1px solid var(--hair);
+	}
+
+	.us.is-pin .us-item {
+		grid-area: 1 / 1;
+		border: 0;
+	}
+
+	/* Novedades. The head is a masthead between an ink rule and a hairline: the title on one line, the newest post's date
+	   and the way to every post at its right. */
+	.news-sec .section-head {
+		padding-block: 1.125rem 1.25rem;
+		border-top: 2px solid var(--color-ink);
+		border-bottom: 1px solid var(--hair);
+	}
+
+	@media (min-width: 64rem) {
+		.news-sec .section-head.has-aside {
+			grid-template-columns: minmax(0, 1fr) auto;
+		}
+	}
+
+	.news-sec .sh-line {
+		display: inline-block;
+	}
+
+	.news-sec .sh-line:not(:last-child) {
+		margin-right: 0.12em;
+	}
+
+	.news-mast-aside {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 1rem;
+	}
+
+	@media (min-width: 64rem) {
+		.news-mast-aside {
+			flex-direction: row;
+			align-items: center;
+			gap: 2rem;
+		}
+	}
+
+	.news-mast-date {
+		display: grid;
+		gap: 0.25rem;
+		font-family: var(--font-mono);
+		font-size: var(--text-label);
+		font-weight: 500;
+		line-height: 1.5;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--color-mist);
+	}
+
+	@media (min-width: 64rem) {
+		.news-mast-date {
+			text-align: right;
+		}
+	}
+
+	.news-all {
+		gap: 0.75rem;
+	}
+
+	/* The stories: one column on a phone; from 760px the lead story takes the row and the next two share one; from 1025px
+	   the lead story is the left column and the other two stack at its right. */
+	.news-grid {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: clamp(1.75rem, 3vw, 2.75rem) clamp(1.25rem, 4.4vw, 4rem);
+	}
+
+	.news-grid > li + li {
+		padding-top: clamp(1.25rem, 2vw, 1.75rem);
+		border-top: 1px solid var(--hair);
+	}
+
+	@media (min-width: 47.5rem) {
+		.news-grid {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+
+		.news-grid > li:first-child {
+			grid-column: 1 / -1;
+		}
+	}
+
+	@media (min-width: 64.0625rem) {
+		.news-grid {
+			grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+		}
+
+		.news-grid > li:first-child {
+			grid-column: auto;
+			grid-row: 1 / 3;
+		}
+
+		.news-grid > li:only-child {
+			grid-column: 1 / -1;
+		}
+
+		.news-grid > li:nth-child(2) {
+			padding-top: 0;
+			border-top: 0;
+		}
+	}
+
+	.news-story {
+		display: flex;
+		flex-direction: column;
+		gap: 0.875rem;
+		height: 100%;
+		text-decoration: none;
+	}
+
+	.news-story:focus-visible {
+		outline-offset: 6px;
+	}
+
+	.news-fig {
+		overflow: hidden;
+		aspect-ratio: 2 / 1;
+		background: var(--color-navy-deep);
+	}
+
+	.news-grid > li:first-child:not(:only-child) .news-fig {
+		aspect-ratio: 4 / 3;
+	}
+
+	.news-fig img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		filter: grayscale(1) contrast(1.06);
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.news-fig img {
+			transition: transform 0.8s var(--ease-expo);
+		}
+
+		.news-read > span {
+			transition: transform 0.35s var(--ease-expo);
+		}
+	}
+
+	.news-story:hover .news-fig img,
+	.news-story:focus-visible .news-fig img {
+		transform: scale(1.04);
+	}
+
+	.news-story time {
+		font-family: var(--font-mono);
+		font-size: var(--text-label);
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: var(--color-mist);
+	}
+
+	.news-sec .news-title {
+		font-family: var(--font-display);
+		font-size: var(--text-title);
+		font-stretch: 118%;
+		font-weight: 800;
+		line-height: 1.04;
+		letter-spacing: -0.035em;
+		overflow-wrap: break-word;
+	}
+
+	.news-grid > li:first-child .news-title {
+		font-size: var(--text-section);
+		line-height: 0.98;
+		letter-spacing: -0.045em;
+	}
+
+	.news-story:hover .news-title {
+		text-decoration: underline 3px var(--color-stub);
+		text-underline-offset: 8px;
+	}
+
+	.news-new {
+		display: inline-block;
+		margin-left: 0.875rem;
+		padding: 0.375rem 0.5rem;
+		vertical-align: middle;
+		background: var(--color-stub);
+		color: var(--color-on-paper);
+		font-family: var(--font-mono);
+		font-size: var(--text-small);
+		font-weight: 600;
+		line-height: 1;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+	}
+
+	.news-read {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.625rem;
+		margin-top: auto;
+		font-weight: 600;
+	}
+
+	.news-story:hover .news-read > span {
+		transform: translateX(8px);
 	}
 }
 

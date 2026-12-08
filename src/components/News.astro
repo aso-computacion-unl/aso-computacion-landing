@@ -1,48 +1,71 @@
 ---
-// Home section: a teaser for the news laid out as a front page (S6). The three latest posts, each one link to its post:
-// the newest is a full-width banner (big day, month and year, a "Nuevo" badge, title, round arrow) and the rest are
-// cards, two to a row, with the same big day. One button goes to the news page, which has the rest. The title decrypts
-// once (src/scripts/moments.ts). Hidden by the page when there is nothing to show. The look is in src/styles/sections.css.
+// Home section: the latest news as a front page. A masthead (the title "Lo / último" as masked lines, what the section is,
+// the date of the newest post and the way to the news page), then the newest post as the lead story and the next two
+// beside it. Each story is one link to its post with its photo: the admin's cover, or a landing demo photo while the
+// post has none (src/lib/admin-content/news-photo.ts). Hidden by the page when there is nothing to show.
+import Photo from './Photo.astro';
+import SectionHead from './SectionHead.astro';
 import { getContent } from '../data/content';
+import { demoNewsPhotos } from '../data/site';
 import { localizedPath, toLocale } from '../i18n/locales';
 import { useTranslations } from '../i18n/ui';
-import Button from './Button.astro';
-import SectionHead from './SectionHead.astro';
+import { newsPhoto } from '../lib/admin-content/news-photo';
 
 const locale = toLocale(Astro.currentLocale);
 const t = useTranslations(locale);
 const { latestNews } = getContent(locale);
-
-// "14 abr 2026" → the day is the big numeral and the rest its caption (a month-only date has the month in its place).
-const split = (stamp: string) => {
-	const [big, ...rest] = stamp.trim().split(/\s+/);
-	return { big, rest: rest.join(' ') };
-};
-const posts = latestNews.map((item) => ({ item, when: split(item.stamp) }));
+const stories = latestNews.map((item, index) => ({ item, chosen: newsPhoto(item, index, demoNewsPhotos) }));
+const newest = latestNews[0];
 ---
 
-<section id="novedades" class="deep bg-navy-deep py-section">
+<section id="novedades" class="news-sec py-section" aria-labelledby="novedades-title">
 	<div class="wrap">
-		<SectionHead eyebrow={t('news.eyebrow')} title={t('news.title')} lead={t('news.lead')} decrypt>
-			<div slot="aside" class="flex lg:justify-end">
-				<Button href={localizedPath('/novedades', locale)}>{t('news.seeAll')}</Button>
+		<SectionHead
+			eyebrow={t('news.title')}
+			title={[t('news.heading.1'), t('news.heading.2')]}
+			lead={t('news.lead')}
+			id="novedades-title"
+		>
+			<div slot="aside" class="news-mast-aside">
+				{newest && (
+					<p class="news-mast-date">
+						{t('news.latest')}
+						<time datetime={newest.date}>{newest.stamp}</time>
+					</p>
+				)}
+				<a class="ink-btn ink-btn-line news-all" href={localizedPath('/novedades', locale)}>
+					{t('news.seeAll')}
+					<span aria-hidden="true">→</span>
+				</a>
 			</div>
 		</SectionHead>
 
-		<ul class="news-list mt-head">
-			{posts.map(({ item, when }, index) => (
+		<ul class="news-grid mt-head">
+			{stories.map(({ item, chosen }, index) => (
 				<li>
-					<a class="news-link" href={item.href}>
-						<span class="news-head">
-							<time class="news-when" datetime={item.date}>
-								<b>{when.big}</b>
-								<span>{when.rest}</span>
-							</time>
+					<a class="news-story" href={item.href}>
+						<figure
+							class="news-fig"
+							data-photo={chosen.demo ? 'demo' : 'admin'}
+							aria-hidden={chosen.demo ? 'true' : undefined}
+						>
+							<Photo
+								photo={chosen.photo}
+								alt={chosen.demo ? '' : chosen.photo.alt}
+								box={index === 0 ? { width: 960, height: 720 } : { width: 720, height: 360 }}
+								widths={index === 0 ? [640, 960, 1280] : [480, 720]}
+								sizes={index === 0 ? '(min-width: 64rem) 52vw, 92vw' : '(min-width: 64rem) 36vw, 92vw'}
+								fit="cover"
+							/>
+						</figure>
+						<time datetime={item.date}>{item.stamp}</time>
+						<strong class="news-title">
+							{item.title}
 							{index === 0 && <span class="news-new">{t('news.new')}</span>}
-						</span>
-						<span class="news-title">{item.title}</span>
-						<span class="news-arrow" aria-hidden="true">
-							→
+						</strong>
+						<span class="news-read">
+							{t('news.read')}
+							<span aria-hidden="true">→</span>
 						</span>
 					</a>
 				</li>

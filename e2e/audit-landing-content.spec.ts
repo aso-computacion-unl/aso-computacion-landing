@@ -189,15 +189,36 @@ test.describe('hostile content', () => {
 		});
 	}
 
-	test("Nosotros keeps the manifesto then the tiles and never prints the admin's about text", async ({ page }) => {
+	test("Nosotros keeps its title then the admin's pillars and never prints the admin's about text", async ({
+		page,
+	}) => {
 		await open(page, `${site.url}/`);
 		const section = page.locator('#nosotros');
 		// S4: the statement and the facts were removed from the home, so long or hostile about text has no place in it.
 		await expect(section.locator('.about-statement')).toHaveCount(0);
 		expect(await section.innerText()).not.toContain(sentence(TEXT).slice(0, 80));
-		const manifesto = await section.locator('[data-manifesto]').boundingBox();
-		const tiles = await section.locator('.bento').boundingBox();
-		expect(manifesto && tiles && manifesto.y < tiles.y).toBe(true);
+		const title = await section.getByRole('heading', { level: 2 }).boundingBox();
+		const stage = await section.locator('[data-us-stage]').boundingBox();
+		expect(title && stage && title.y < stage.y).toBe(true);
+		await expect(section.getByRole('heading', { level: 3, name: word(TITLE) })).toHaveCount(1);
+	});
+
+	test("a news story shows the admin's cover, and a landing demo photo when the post has none (S3)", async ({
+		page,
+	}) => {
+		await open(page, `${site.url}/`);
+		const story = (slug: string) => page.locator(`#novedades a.news-story[href$="/novedades/${slug}"] .news-fig`);
+		// The admin's cover wins, with the alt text the admin wrote.
+		const cover = story('noticia-sin-cortes');
+		await expect(cover).toHaveAttribute('data-photo', 'admin');
+		await expect(cover.locator('img')).toHaveAttribute('src', /res\.cloudinary\.com/);
+		await expect(cover.locator('img')).toHaveAttribute('alt', 'Portada rota');
+		// Without one the story shows a landing demo photo, bundled and decorative (it is not a photo of the story).
+		const demo = story('noticia-sin-portada');
+		await expect(demo).toHaveAttribute('data-photo', 'demo');
+		await expect(demo).toHaveAttribute('aria-hidden', 'true');
+		await expect(demo.locator('img')).toHaveAttribute('src', /^\/_astro\//);
+		await expect(demo.locator('img')).toHaveAttribute('alt', '');
 	});
 
 	test("a past activity shows the admin's photo, and a landing demo photo when the admin has none (S3)", async ({

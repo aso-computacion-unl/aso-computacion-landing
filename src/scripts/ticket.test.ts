@@ -20,14 +20,15 @@ function ticket() {
 	const body = element();
 	const action = element();
 	action.attributes.href = '/inscribirse';
-	action.attributes.target = '_blank';
-	action.attributes.rel = 'noopener';
 	const extra = element();
 	const root = {
 		querySelector: (selector: string) =>
 			selector === '[data-ticket-state]' ? state : selector === '.tk' ? body : null,
 		querySelectorAll: (selector: string) =>
-			selector === '[data-reg-action]' ? [action] : selector === '[data-reg-extra]' ? [extra] : [],
+			selector
+				.split(',')
+				.map((part) => part.trim())
+				.flatMap((part) => (part === '[data-reg-action]' ? [action] : part === '[data-reg-extra]' ? [extra] : [])),
 	};
 	return { root: root as unknown as HTMLElement, state, body, action, extra };
 }
@@ -53,11 +54,10 @@ describe('closeTicket', () => {
 		expect(extra.attributes.hidden).toBe('');
 	});
 
-	it('turns the action link into disabled plain text', () => {
+	it('takes the sign-up action away: a closed or full ticket offers none', () => {
 		const { root, action } = ticket();
 		closeTicket(root, 'Cerrado');
-		expect(action.classes.has('is-disabled')).toBe(true);
-		expect(action.attributes).toEqual({ 'aria-disabled': 'true' });
+		expect(action.attributes.hidden).toBe('');
 	});
 
 	it('tells the motion script to measure again', () => {

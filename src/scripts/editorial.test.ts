@@ -1,7 +1,5 @@
-import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { DEAL_TILTS, dealTilt, magnetOffset, trackHead, trackScroll } from './editorial';
-import { ISOTYPE_LEFT, ISOTYPE_RIGHT, ISOTYPE_VIEWBOX } from './editorial-isotype';
+import { DEAL_TILTS, dealTilt, magnetOffset, stageFits, trackHead, trackScroll, US_PIN_TOP } from './editorial';
 
 describe('dealTilt', () => {
 	it('alternates the tilt of the cards dealt in, repeating after each set', () => {
@@ -39,6 +37,25 @@ describe('trackScroll', () => {
 	});
 });
 
+describe('stageFits', () => {
+	it('pins a stage whose copy ends inside the viewport below the pin line', () => {
+		expect(stageFits(500, 900)).toBe(true);
+		// Exactly to the bottom edge still shows every line.
+		expect(stageFits(900 * (1 - US_PIN_TOP), 900)).toBe(true);
+	});
+
+	it('keeps the stage static when the copy runs past the bottom edge', () => {
+		// A 2000-character pillar in its narrow column: far taller than the room below the pin line.
+		expect(stageFits(1600, 900)).toBe(false);
+		expect(stageFits(900 * (1 - US_PIN_TOP) + 1, 900)).toBe(false);
+	});
+
+	it('rechecks against the viewport it is given: copy that fits a tall window may not fit a short one', () => {
+		expect(stageFits(700, 900)).toBe(true);
+		expect(stageFits(700, 800)).toBe(false);
+	});
+});
+
 describe('magnetOffset', () => {
 	const box = { left: 100, top: 50, width: 200, height: 60 };
 
@@ -62,19 +79,5 @@ describe('magnetOffset', () => {
 		const far = magnetOffset(box, { x: 5000, y: 5000 });
 		expect(far.x).toBeLessThanOrEqual(box.width * 0.12);
 		expect(far.y).toBeLessThanOrEqual(box.height * 0.2);
-	});
-});
-
-describe('the isotype outline', () => {
-	const official = readFileSync(new URL('../assets/brand/isotype-white.svg', import.meta.url), 'utf8');
-
-	it('uses the official geometry: both parts appear unchanged in the brand isotype', () => {
-		expect(official).toContain(`d="${ISOTYPE_LEFT}"`);
-		expect(official).toContain(`d="${ISOTYPE_RIGHT}"`);
-	});
-
-	it('is framed by the same viewBox the opener mark uses', () => {
-		expect(ISOTYPE_VIEWBOX).toBe('278 165 186 209');
-		expect(official).toContain(`viewBox="${ISOTYPE_VIEWBOX}"`);
 	});
 });

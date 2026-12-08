@@ -202,17 +202,17 @@ describe('composeSiteContent: API path', () => {
 
 	it('hides nav links of sections with nothing to show', () => {
 		const bare = compose(api(payload({ faqs: [], board: [], socials: [] })));
-		expect(bare.navLinks.map((l) => l.href)).toEqual(['#actividades', '#nosotros']);
-		expect(compose(api()).navLinks).toHaveLength(5);
+		expect(bare.navLinks.map((l) => l.href)).toEqual(['#actividades', '/novedades', '#nosotros']);
+		expect(compose(api()).navLinks).toHaveLength(6);
 	});
 
 	it('hides the FAQ link when there are only free commands', () => {
 		const commands = [{ id: '1', command: 'horario', description: 'd', output: 'o' }];
 		const result = compose(api(payload({ faqs: [], board: [], socials: [], commands })));
-		expect(result.navLinks.map((l) => l.href)).toEqual(['#actividades', '#nosotros']);
+		expect(result.navLinks.map((l) => l.href)).toEqual(['#actividades', '/novedades', '#nosotros']);
 	});
 
-	it('lists news newest first, with the three latest for the home, and shows the nav link only when there are news', () => {
+	it('lists news newest first, with the three latest for the home, and always links the news page', () => {
 		const news = ['2026-01-01', '2026-04-01', '2026-02-01', '2026-03-01'].map((publishedAt) =>
 			newsItem({ slug: `n-${publishedAt}`, publishedAt }),
 		);
@@ -231,13 +231,14 @@ describe('composeSiteContent: API path', () => {
 		const without = compose(api());
 		expect(without.news).toEqual([]);
 		expect(without.latestNews).toEqual([]);
-		expect(without.navLinks.map((link) => link.href)).not.toContain('/novedades');
+		// The news page exists without news too (it says there is nothing yet), so the header keeps its link.
+		expect(without.navLinks.map((link) => link.href)).toContain('/novedades');
 	});
 
 	it('has no news on the fallback path: the demo placeholders never include any', () => {
 		const result = compose(fallback());
 		expect(result.news).toEqual([]);
-		expect(result.navLinks.map((link) => link.href)).not.toContain('/novedades');
+		expect(result.navLinks.map((link) => link.href)).toContain('/novedades');
 	});
 });
 
