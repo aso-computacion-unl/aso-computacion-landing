@@ -10,7 +10,7 @@
  * - navy:   primary. Backgrounds, titles, institutional elements, text.
  * - sky:    primary complement. Branch lines, nodes, links, icons.
  * - mist:   neutral. Metadata and secondary text.
- * - signal: accent. Dates and "what comes next" only.
+ * - signal: accent, now only the preview banner.
  *           Low contrast on navy (~2:1): use it as a fill with white text, never as text on navy.
  * - navy-deep / navy-lift: darker and lighter steps of the same navy, used as flat overlapping layers.
  *
@@ -163,7 +163,7 @@
 	}
 }
 
-/* Shared components: the container, the section title, stamps, demo tags, photos and the sections of the home. */
+/* Shared components: the container, the section title, demo tags, photos and the sections of the home. */
 @layer components {
 	/* Fluid container: wide on big screens, never capped near 1150px. */
 	.wrap {
@@ -185,30 +185,6 @@
 		line-height: 0.9;
 		letter-spacing: -0.045em;
 		overflow-wrap: break-word;
-	}
-
-	/* The stamp overhangs the card edge so the date sits on the same line as its node. */
-	.stamp {
-		display: inline-flex;
-		align-items: center;
-		height: 1.5rem;
-		margin-left: -1.75rem;
-		padding-inline: 0.625rem;
-		background: var(--color-signal);
-		color: #fff;
-		font-family: var(--font-mono);
-		font-size: var(--text-small);
-		font-weight: 600;
-		letter-spacing: 0.02em;
-		line-height: 1;
-		font-variant-numeric: tabular-nums;
-	}
-
-	/* Past dates: no red. Outline stamp on the card layer. */
-	.stamp-past {
-		background: transparent;
-		box-shadow: inset 0 0 0 1px var(--color-sky);
-		color: var(--color-mist);
 	}
 
 	/* Quiet marker for placeholder content, so demo items are never shipped by mistake. */
@@ -664,115 +640,6 @@
 
 		.hero-mini-date {
 			padding: 0.875rem 1rem;
-		}
-	}
-
-	/* Buttons: flat two-layer. The face presses down onto an offset, darker base layer. No blur. */
-	.btn {
-		--face: var(--color-action);
-		--ink: var(--color-on-action);
-		--base: color-mix(in srgb, var(--color-action) 55%, var(--color-navy));
-		--lift: 6px;
-		display: inline-block;
-		margin-top: var(--lift);
-		border-radius: 4px;
-		background: var(--base);
-		text-decoration: none;
-		-webkit-tap-highlight-color: transparent;
-	}
-
-	.btn-ghost {
-		--face: var(--color-navy-lift);
-		--ink: var(--color-ink);
-		--base: color-mix(in srgb, var(--color-action) 30%, var(--color-navy-deep));
-	}
-
-	/* Inverse: navy face with white text, for buttons placed on sky surfaces. */
-	.btn-inverse {
-		--face: var(--color-navy);
-		--ink: var(--color-ink);
-		--base: var(--color-navy-deep);
-	}
-
-	/* Paper: navy face with white text in both themes, for the sky stubs of the paper tickets. */
-	.btn-paper {
-		--face: var(--color-on-paper);
-		--ink: #fff;
-		--base: #021a36;
-	}
-
-	.btn-xl {
-		--lift: 8px;
-	}
-
-	.btn-face {
-		display: flex;
-		align-items: center;
-		gap: 0.75rem;
-		height: 3.5rem;
-		padding-inline: 1.5rem;
-		border-radius: 4px;
-		background: var(--face);
-		color: var(--ink);
-		font-family: var(--font-sans);
-		font-size: var(--text-secondary);
-		font-stretch: 118%;
-		font-weight: 720;
-		line-height: 1;
-		transform: translateY(calc(var(--lift) * -1));
-	}
-
-	.btn-ghost .btn-face {
-		box-shadow: inset 0 0 0 2px var(--color-action);
-	}
-
-	.btn-xl .btn-face {
-		height: 4rem;
-		padding-inline: 2rem;
-		font-size: var(--text-body);
-	}
-
-	.btn-glyph {
-		font-family: var(--font-mono);
-		font-weight: 500;
-	}
-
-	.btn:hover .btn-face,
-	.btn:focus-visible .btn-face {
-		transform: translateY(calc(var(--lift) * -0.5));
-	}
-
-	.btn:active .btn-face {
-		transform: translateY(0);
-	}
-
-	.btn:focus-visible {
-		outline-offset: 5px;
-	}
-
-	/* The editorial hover: a hard red offset shadow under the button. Where there is a fine pointer the button also leans
-	   toward it (editorial-motion.ts). */
-	.btn:hover,
-	.btn:focus-visible {
-		box-shadow: 7px 7px 0 var(--color-signal);
-	}
-
-	@media (prefers-reduced-motion: no-preference) {
-		.btn {
-			transition: box-shadow 0.3s var(--ease-expo);
-		}
-
-		.btn-face {
-			transition: transform 110ms cubic-bezier(0.16, 1, 0.3, 1);
-		}
-
-		.btn-glyph {
-			transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1);
-		}
-
-		.btn:hover .btn-glyph,
-		.btn:focus-visible .btn-glyph {
-			transform: translateX(4px);
 		}
 	}
 
