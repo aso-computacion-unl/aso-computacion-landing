@@ -1,8 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
 
 // The inner pages in the 05 style (S10) on the build served by `astro preview` (the committed fallback, which has no
-// news): the news page's empty state and the privacy policy with its numbered index. The news list and the posts need
-// news, so they build their own site in inner-pages-news.spec.ts.
+// news): the news page's empty state, the privacy policy with its numbered index, and the bilingual 404. The news list
+// and the posts need news, so they build their own site in inner-pages-news.spec.ts.
 test.use({ reducedMotion: 'reduce' });
 
 const overflow = (page: Page) =>
@@ -98,5 +98,39 @@ test.describe('privacy policy', () => {
 		const indexBox = (await index.boundingBox())!;
 		const firstSection = (await page.locator('main section[aria-labelledby]').first().boundingBox())!;
 		expect(indexBox.y + indexBox.height).toBeLessThanOrEqual(firstSection.y);
+	});
+});
+
+test.describe('404', () => {
+	test('shows the Spanish and the English block, each with its way home, under the site header', async ({ page }) => {
+		await page.setViewportSize({ width: 1440, height: 900 });
+		const response = await page.goto('/no-existe/');
+		expect(response?.status()).toBe(404);
+		await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+		const spanish = page.getByRole('heading', { level: 1, name: 'No encontramos esa página' });
+		await expect(spanish).toBeVisible();
+		const english = page.locator('main [lang="en"]').filter({ has: page.getByRole('heading') });
+		await expect(english.getByRole('heading', { level: 2, name: 'We could not find that page' })).toBeVisible();
+		await expect(page.locator('main').getByRole('link', { name: 'Volver al inicio' })).toHaveAttribute('href', '/');
+		await expect(english.getByRole('link', { name: 'Back to the English home' })).toHaveAttribute('href', '/en/');
+
+		// The English block is its own row below a dashed rule; the giant 404 sits beside the Spanish block.
+		const [spanishBox, englishBox] = [(await spanish.boundingBox())!, (await english.boundingBox())!];
+		expect(englishBox.y).toBeGreaterThan(spanishBox.y + spanishBox.height);
+		await expect(english).toHaveCSS('border-top-style', 'dashed');
+		const numeral = (await page.locator('[data-not-found-numeral]').boundingBox())!;
+		expect(numeral.x + numeral.width).toBeLessThanOrEqual(spanishBox.x);
+		expect(numeral.y + numeral.height).toBeGreaterThan(spanishBox.y);
+
+		// The site's pill header (its language switch goes to the English home) and the home's footer.
+		await expect(page.locator('[data-site-top]')).toHaveCount(1);
+		await expect(page.locator('[data-site-top] a[hreflang="en"]').first()).toHaveAttribute('href', '/en/');
+		await expect(page.getByRole('contentinfo')).toBeVisible();
+
+		// Reduced motion holds the cursor still.
+		const running = await page.evaluate(
+			() => document.getAnimations().filter((animation) => animation.playState === 'running').length,
+		);
+		expect(running).toBe(0);
 	});
 });

@@ -65,8 +65,8 @@ test.describe('404', () => {
 		const response = await page.goto('/no-such-page/');
 		expect(response?.status()).toBe(404);
 		await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-		await expect(page.getByRole('link', { name: /Volver|inicio/i }).first()).toHaveAttribute('href', '/');
-		await expect(page.locator('a[href="/en/"]').first()).toBeVisible();
+		await expect(page.getByRole('main').getByRole('link', { name: /Volver|inicio/i })).toHaveAttribute('href', '/');
+		await expect(page.locator('main a[href="/en/"]')).toBeVisible();
 		expect(await overflow(page)).toBe(0);
 		await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
 	});

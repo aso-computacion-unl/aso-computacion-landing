@@ -108,6 +108,7 @@ const es = {
 	'notFound.title': 'No encontramos esa página',
 	'notFound.lead': 'El enlace puede estar roto o la página ya no existe. Vuelve al inicio y sigue desde ahí.',
 	'notFound.home': 'Volver al inicio',
+	'notFound.language': 'Español',
 
 	'privacy.index': 'Índice',
 	'privacy.count': '{count} secciones',
@@ -258,6 +259,7 @@ const en: Record<keyof typeof es, string> = {
 	'notFound.title': 'We could not find that page',
 	'notFound.lead': 'The link may be broken or the page may no longer exist. Head back home and pick up from there.',
 	'notFound.home': 'Back to the English home',
+	'notFound.language': 'English',
 
 	'privacy.index': 'Contents',
 	'privacy.count': '{count} sections',

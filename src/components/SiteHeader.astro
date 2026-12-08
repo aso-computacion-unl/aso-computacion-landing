@@ -9,6 +9,11 @@ import type { Locale } from '../i18n/locales';
 import { navRouting } from '../i18n/nav';
 import { useTranslations } from '../i18n/ui';
 
+interface Props {
+	// Where the language button goes, for a page with no twin in the other language (the 404 sends it to that home).
+	langHref?: string;
+}
+
 const locale = toLocale(Astro.currentLocale);
 const t = useTranslations(locale);
 const { navLinks, site } = getContent(locale);
@@ -21,7 +26,7 @@ const links = navLinks.map((link) => ({
 	current: isCurrent(link.href),
 }));
 const [brandBold, ...brandRest] = site.name.split(' ');
-const langHref = alternatePath(Astro.url.pathname, other);
+const langHref = Astro.props.langHref ?? alternatePath(Astro.url.pathname, other);
 ---
 
 <header class="site-top" data-site-top data-spy={onHome ? '' : undefined}>

@@ -1,11 +1,10 @@
 ---
-// Cloudflare Pages serves this file for every unknown URL, whatever the language, so it speaks both: Spanish first,
-// then English. It stands apart from the language routes (no header switch, no hreflang) and is never indexed.
-import IsotypeColor from '../assets/brand/isotype-color.svg';
-import IsotypeWhite from '../assets/brand/isotype-white.svg';
-import Button from '../components/Button.astro';
-import SectionHead from '../components/SectionHead.astro';
+// Cloudflare Pages serves this file for every unknown URL, whatever the language, so it speaks both: the giant 404 with
+// the home's sky cursor beside the Spanish message, then the English one in its own row below a dashed rule. The site's
+// header (its language button goes to the English home) and footer frame it. It stands apart from the language routes
+// (no hreflang) and is never indexed.
 import SiteFooter from '../components/SiteFooter.astro';
+import SiteHeader from '../components/SiteHeader.astro';
 import { getContent } from '../data/content';
 import { useTranslations } from '../i18n/ui';
 import Layout from '../layouts/Layout.astro';
@@ -16,32 +15,189 @@ const { site } = getContent('es');
 ---
 
 <Layout title={`${es('notFound.title')} · ${site.name}`} description={es('notFound.lead')} noindex standalone>
-	<header class="border-b border-sky/30 bg-navy">
-		<nav class="wrap flex h-16 items-center" aria-label={es('nav.label')}>
-			<a href="/" class="flex items-center gap-3" aria-label={es('nav.home', { name: site.name })}>
-				<IsotypeWhite class="theme-dark-only h-6 w-auto sm:h-8" aria-hidden="true" />
-				<IsotypeColor class="theme-light-only h-6 w-auto sm:h-8" aria-hidden="true" />
-				<span class="font-brand text-secondary text-ink">{site.name}</span>
-			</a>
-		</nav>
-	</header>
-	<main id="contenido" class="bg-navy py-16 sm:py-24 lg:py-28">
-		<div class="wrap">
-			<SectionHead level={1} eyebrow={es('notFound.eyebrow')} title={es('notFound.title')} lead={es('notFound.lead')} />
-			<div class="mt-12 lg:mt-16">
-				<Button href="/">{es('notFound.home')}</Button>
+	<SiteHeader langHref="/en/" />
+	<main id="contenido" class="page">
+		<div class="wrap nf">
+			<div class="page-strip nf-strip">
+				<p>
+					<i></i>
+					{es('notFound.eyebrow')}
+				</p>
+				<p lang="en">{en('notFound.eyebrow')}</p>
 			</div>
 
-			<div lang="en" class="mt-16 border-t border-dashed border-sky/30 pt-8 font-mono text-[0.8125rem] text-mist">
-				<p class="text-ink">{en('notFound.title')}</p>
-				<p class="mt-2 max-w-prose">{en('notFound.lead')}</p>
-				<div class="mt-6">
-					<Button href="/en/" variant="ghost">
-						{en('notFound.home')}
-					</Button>
+			<div class="nf-num" aria-hidden="true" data-not-found-numeral>
+				<p>
+					404<span class="nf-cur"></span>
+				</p>
+			</div>
+
+			<div class="nf-msg">
+				<h1>{es('notFound.title')}</h1>
+				<p class="nf-lead">{es('notFound.lead')}</p>
+				<a class="ink-btn" href="/">
+					{es('notFound.home')} <span aria-hidden="true">→</span>
+				</a>
+			</div>
+
+			<div class="nf-en" lang="en">
+				<div>
+					<p class="nf-label">{en('notFound.language')}</p>
+					<h2>{en('notFound.title')}</h2>
+				</div>
+				<div class="nf-en-txt">
+					<p>{en('notFound.lead')}</p>
+					<a class="ink-btn ink-btn-line" href="/en/">
+						{en('notFound.home')} <span aria-hidden="true">→</span>
+					</a>
 				</div>
 			</div>
 		</div>
 	</main>
 	<SiteFooter />
 </Layout>
+
+<style>
+	.nf {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		column-gap: clamp(1.25rem, 4.4vw, 4rem);
+		align-items: end;
+		padding-top: clamp(1.75rem, 3vw, 3rem);
+	}
+
+	@media (min-width: 64.0625rem) {
+		.nf {
+			grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+		}
+	}
+
+	.nf-strip {
+		grid-column: 1 / -1;
+		margin-bottom: clamp(2.5rem, 5vw, 4.5rem);
+	}
+
+	/* The numeral fills its column (like the hero headline, it is sized to its container, not to the type scale). */
+	.nf-num {
+		container-type: inline-size;
+		margin-bottom: 1.75rem;
+	}
+
+	@media (min-width: 64.0625rem) {
+		.nf-num {
+			margin-bottom: 0;
+		}
+	}
+
+	.nf-num p {
+		font-family: var(--font-mono);
+		font-size: clamp(7.5rem, 30cqi, 15rem);
+		font-weight: 200;
+		line-height: 0.74;
+		letter-spacing: -0.08em;
+		white-space: nowrap;
+	}
+
+	@media (min-width: 64.0625rem) {
+		.nf-num p {
+			font-size: 50cqi;
+		}
+	}
+
+	/* The home's terminal cursor: a sky block that blinks, still under reduced motion. */
+	.nf-cur {
+		display: inline-block;
+		width: 0.16em;
+		height: 0.7em;
+		margin-left: 0.12em;
+		background: var(--color-stub);
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.nf-cur {
+			animation: hero-blink 1.06s steps(1) infinite;
+		}
+	}
+
+	.nf-msg {
+		container-type: inline-size;
+		min-width: 0;
+	}
+
+	.nf-msg h1 {
+		font-family: var(--font-display);
+		font-size: min(var(--text-section), 10.4cqi);
+		font-stretch: 125%;
+		font-weight: 860;
+		line-height: 0.94;
+		letter-spacing: -0.045em;
+		text-transform: uppercase;
+	}
+
+	.nf-lead {
+		max-width: 40ch;
+		margin-block: 1.5rem 1.75rem;
+		font-size: var(--text-lead);
+		line-height: 1.4;
+	}
+
+	.nf .ink-btn {
+		gap: 0.75rem;
+	}
+
+	.nf-en {
+		grid-column: 1 / -1;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 1.25rem clamp(1.25rem, 4.4vw, 4rem);
+		align-items: start;
+		margin-top: clamp(3rem, 5vw, 4.5rem);
+		padding-top: 1.75rem;
+		border-top: 1px dashed var(--hair);
+	}
+
+	@media (min-width: 64.0625rem) {
+		.nf-en {
+			grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+		}
+	}
+
+	.nf-label {
+		font-family: var(--font-mono);
+		font-size: var(--text-label);
+		font-weight: 500;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--color-mist);
+	}
+
+	.nf-en h2 {
+		margin-top: 0.75rem;
+		font-family: var(--font-display);
+		font-size: var(--text-title);
+		font-stretch: 112%;
+		font-weight: 700;
+		line-height: 1.08;
+		letter-spacing: -0.025em;
+	}
+
+	.nf-en-txt {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		align-items: center;
+		gap: 1.25rem 2rem;
+	}
+
+	.nf-en-txt p {
+		max-width: 44ch;
+		color: var(--color-mist);
+	}
+
+	@media (max-width: 47.4375rem) {
+		.nf .ink-btn {
+			width: 100%;
+			justify-content: space-between;
+		}
+	}
+</style>
