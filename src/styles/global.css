@@ -277,8 +277,10 @@
 		}
 	}
 
-	/* The mono labels of the hero: the meta cells, the mini ticket's date line and the photo caption. */
+	/* The mono labels of the hero: the meta cells, the mini ticket's date line and the photo caption; the inner pages'
+	   strip (components/PageHead.astro) is the same strip. */
 	.hero-meta,
+	.page-strip,
 	.hero-mini-when,
 	.hero-cap {
 		font-family: var(--font-mono);
@@ -290,16 +292,21 @@
 	}
 
 	/* Meta strip: cells split by hairlines, the founding year as an ink tab at the right. */
-	.hero-meta {
-		grid-area: meta;
+	.hero-meta,
+	.page-strip {
 		display: flex;
 		align-items: stretch;
-		margin-bottom: clamp(1.25rem, 2.4vw, 2rem);
 		border-top: 2px solid var(--color-ink);
 		border-bottom: 1px solid var(--hair);
 	}
 
-	.hero-meta p {
+	.hero-meta {
+		grid-area: meta;
+		margin-bottom: clamp(1.25rem, 2.4vw, 2rem);
+	}
+
+	.hero-meta p,
+	.page-strip > p {
 		display: flex;
 		align-items: center;
 		gap: 0.625rem;
@@ -309,12 +316,14 @@
 		white-space: nowrap;
 	}
 
-	.hero-meta p:first-child {
+	.hero-meta p:first-child,
+	.page-strip > p:first-child {
 		padding-left: 0;
 		border-left: 0;
 	}
 
 	.hero-meta i,
+	.page-strip i,
 	.hero-cap::before {
 		content: '';
 		width: 8px;
@@ -323,7 +332,8 @@
 		background: var(--color-stub);
 	}
 
-	.hero-meta .hero-since {
+	.hero-meta .hero-since,
+	.page-strip .page-tab {
 		margin-left: auto;
 		border-left: 0;
 		background: var(--color-action);
@@ -332,6 +342,41 @@
 
 	.hero-since b {
 		font-weight: 700;
+	}
+
+	/* The inner pages (the news list and posts, the privacy policy, the 404): ink on paper like the home, with the hairline
+	   of their strips and rows. */
+	.page {
+		--hair: color-mix(in srgb, var(--color-ink) 24%, transparent);
+		padding-bottom: var(--spacing-section);
+		color: var(--color-ink);
+	}
+
+	.page-strip .page-end {
+		margin-left: auto;
+		padding-right: 0;
+		border-left: 0;
+	}
+
+	/* A phone wraps the cells and gives the tab its own line. */
+	@media (max-width: 47.9375rem) {
+		.page-strip {
+			flex-wrap: wrap;
+			column-gap: 1rem;
+		}
+
+		.page-strip > p {
+			min-height: 2.5rem;
+			padding-inline: 0;
+			border-left: 0;
+			white-space: normal;
+		}
+
+		.page-strip .page-tab {
+			flex-basis: 100%;
+			margin-left: 0;
+			padding-inline: 0.875rem;
+		}
 	}
 
 	/* The headline fits its column: the widest Spanish line with the cursor measures about 8.9em in Mona Sans 860 at

@@ -1,258 +1,285 @@
 ---
-// One news item as a flat card. The whole card is one link (the title's); the date is a past-date outline chip, never
-// the red one, because red is reserved for what is still to come.
+// One news item, ink on paper (05). lead: the newest post as a row, its photo in 7/12 and the text in 5/12 (stacked up
+// to 1024px). half: a photo across its column over the text. text: no photo, for «Sigue leyendo». The whole card is one
+// link, the title's. The photo is the admin's cover or a landing demo photo (S3); the caller picks it with newsPhoto.
 import Photo from './Photo.astro';
 import { shortHash } from './shortHash';
-import type { NewsItem } from '../lib/admin-content/model';
+import { toLocale } from '../i18n/locales';
+import { useTranslations } from '../i18n/ui';
+import type { NewsItem, Photo as PhotoData } from '../lib/admin-content/model';
 
 interface Props {
 	item: NewsItem;
-	// feature: cover on top (or beside it, when wide). row: small thumbnail beside the text.
-	variant?: 'feature' | 'row';
-	wide?: boolean;
-	// Heading level of the title, so the page outline stays right (the home section is an h2, the list page an h1).
+	variant: 'lead' | 'half' | 'text';
+	photo?: { photo: PhotoData; demo: boolean };
+	// The newest post carries the NUEVO tag.
+	newest?: boolean;
+	// Heading level of the title, so the page outline stays right (h2 on the list, h3 under «Sigue leyendo»).
 	as?: 'h2' | 'h3';
 }
 
-const { item, variant = 'feature', wide = false, as: Heading = 'h3' } = Astro.props;
-const feature = variant === 'feature';
+const { item, variant, photo, newest = false, as: Heading = 'h2' } = Astro.props;
+const t = useTranslations(toLocale(Astro.currentLocale));
+const lead = variant === 'lead';
 ---
 
-<article
-	class:list={[
-		'news-card',
-		`news-card-${variant}`,
-		{ 'news-card-wide': wide && feature, 'has-cover': Boolean(item.cover) },
-	]}
->
-	{item.cover && (
-		<div class="news-cover">
+<article class:list={['nc', `nc-${variant}`]} data-news-lead={lead ? '' : undefined}>
+	{photo && variant !== 'text' && (
+		<figure class="nc-fig" data-photo={photo.demo ? 'demo' : 'admin'} aria-hidden={photo.demo ? 'true' : undefined}>
 			<Photo
-				photo={item.cover}
-				box={feature ? { width: 960, height: 640 } : { width: 320, height: 240 }}
-				widths={feature ? [480, 960] : [320, 640]}
-				sizes={
-					feature
-						? wide
-							? '(min-width: 1024px) 40rem, 92vw'
-							: '(min-width: 1024px) 36rem, 92vw'
-						: '(min-width: 640px) 10rem, 6.5rem'
-				}
+				photo={photo.photo}
+				alt={photo.demo ? '' : photo.photo.alt}
+				box={lead ? { width: 960, height: 640 } : { width: 960, height: 540 }}
+				widths={lead ? [640, 960, 1280] : [480, 720, 960]}
+				sizes={lead ? '(min-width: 64.0625rem) 54vw, 92vw' : '(min-width: 47.5rem) 44vw, 92vw'}
 				fit="cover"
-				alt=""
-				class="news-img"
+				loading={lead ? 'eager' : 'lazy'}
 			/>
-		</div>
+		</figure>
 	)}
-	<div class="news-text">
-		<p class="news-meta">
-			<time class="stamp stamp-past news-stamp" datetime={item.date}>
-				{item.stamp}
-			</time>
-			<span class="news-hash" aria-hidden="true">
+	<div class="nc-body">
+		<p class="nc-meta">
+			<time datetime={item.date}>{item.stamp}</time>
+			<span class="nc-hash" aria-hidden="true">
 				{shortHash(item.slug)}
 			</span>
+			{newest && <span class="news-new">{t('news.new')}</span>}
 		</p>
-		<Heading class="news-title">
+		<Heading class="nc-title">
 			<a href={item.href}>{item.title}</a>
 		</Heading>
-		<p class="news-summary">{item.summary}</p>
-		<p class="news-more" aria-hidden="true">
-			<span>git show</span> {item.slug}
+		<p class="nc-sum">{item.summary}</p>
+		<p class="nc-go" aria-hidden="true">
+			<span class="nc-git">
+				<b>git show</b> {item.slug}
+			</span>
+			{variant !== 'text' && (
+				<span class="nc-read">
+					{t('news.read')} <span>→</span>
+				</span>
+			)}
 		</p>
 	</div>
 </article>
 
 <style>
-	.news-card {
+	.nc {
 		position: relative;
 		display: flex;
 		flex-direction: column;
+		gap: 1.125rem;
 		height: 100%;
-		overflow: clip;
-		border-radius: 4px;
-		background: var(--color-navy-lift);
-		transition: background-color 0.2s ease-out;
+		min-width: 0;
+		overflow-wrap: anywhere;
 	}
 
-	.news-card:hover {
-		background: color-mix(in srgb, var(--color-navy-lift) 88%, var(--color-sky));
-	}
-
-	/* The stretched link is the card; keyboard focus shows on the card, not on the text only. */
-	.news-card:has(a:focus-visible) {
+	/* The stretched link is the card; keyboard focus shows on the card. */
+	.nc:has(a:focus-visible) {
 		outline: 2px solid var(--color-sky);
-		outline-offset: 3px;
+		outline-offset: 6px;
 	}
 
-	.news-title a:focus-visible {
+	.nc-title a {
+		text-decoration: none;
+	}
+
+	.nc-title a:focus-visible {
 		outline: none;
 	}
 
-	.news-title a::after {
+	.nc-title a::after {
 		content: '';
 		position: absolute;
 		inset: 0;
 	}
 
-	.news-cover {
-		position: relative;
-		overflow: clip;
-		background: var(--color-navy);
+	.nc:hover .nc-title a,
+	.nc:has(a:focus-visible) .nc-title a {
+		text-decoration: underline 3px var(--color-stub);
+		text-underline-offset: 8px;
 	}
 
-	/* The crop is done here, like for the board photos: the admin keeps the full picture. Absolute, so the image's own
-	   aspect ratio never stretches the box the card's layout decided. */
-	/* :global because the <img> belongs to the Photo component, which this component's scope does not reach. */
-	.news-cover :global(.news-img) {
+	/* The crop is done here: the admin keeps the full picture. */
+	.nc-fig {
+		position: relative;
+		overflow: hidden;
+		aspect-ratio: 3 / 2;
+		background: var(--color-navy-deep);
+	}
+
+	.nc-fig :global(img) {
 		position: absolute;
 		inset: 0;
-		display: block;
 		width: 100%;
 		height: 100%;
 		object-fit: cover;
+		filter: grayscale(1) contrast(1.06);
 	}
 
-	.news-text {
+	.nc:hover .nc-fig :global(img) {
+		transform: scale(1.04);
+	}
+
+	.nc-body {
 		display: flex;
 		flex: 1;
 		flex-direction: column;
+		gap: 1.125rem;
 		min-width: 0;
-		padding: 1.25rem 1.25rem 1.5rem;
 	}
 
-	.news-meta {
+	.nc-meta {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 0.5rem 0.75rem;
+		gap: 0.625rem 1.125rem;
+		font-family: var(--font-mono);
+		font-size: var(--text-label);
+		font-weight: 500;
 		line-height: 1;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: var(--color-mist);
 	}
 
-	.news-stamp {
+	.nc-hash {
+		padding-left: 1.125rem;
+		border-left: 1px solid var(--hair);
+		letter-spacing: 0.02em;
+		text-transform: none;
+	}
+
+	.nc-meta .news-new {
 		margin-left: 0;
 	}
 
-	.news-hash {
+	.nc-title {
+		font-family: var(--font-display);
+		font-size: var(--text-title);
+		font-stretch: 118%;
+		font-weight: 800;
+		line-height: 1.04;
+		letter-spacing: -0.035em;
+	}
+
+	.nc-sum {
+		max-width: 46ch;
+	}
+
+	.nc-go {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		align-items: center;
+		gap: 0.75rem 1rem;
+		margin-top: auto;
+		padding-top: 1.125rem;
+		border-top: 1px solid var(--hair);
+	}
+
+	.nc-git {
 		font-family: var(--font-mono);
 		font-size: var(--text-label);
+		font-weight: 500;
+		line-height: 1.4;
+		letter-spacing: 0.02em;
 		color: var(--color-mist);
 	}
 
-	.news-title {
-		margin-top: 0.875rem;
-		font-family: var(--font-display);
-		font-size: var(--text-lead);
-		line-height: 1.2;
+	.nc-git b {
+		font-weight: 600;
 		color: var(--color-ink);
 	}
 
-	.news-summary {
-		margin-top: 0.625rem;
-		max-width: 60ch;
-		color: var(--color-mist);
+	.nc-read {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.625rem;
+		font-weight: 600;
 	}
 
-	.news-more {
-		margin-top: auto;
-		padding-top: 1rem;
-		font-family: var(--font-mono);
-		font-size: var(--text-label);
-		line-height: 1.25rem;
-		color: var(--color-mist);
+	.nc-read span {
+		font-size: var(--text-lead);
 	}
 
-	.news-more span {
-		color: var(--color-sky);
-	}
-
-	.news-card:hover .news-title,
-	.news-card:has(a:focus-visible) .news-title {
-		text-decoration: underline;
-		text-decoration-color: var(--color-sky);
-		text-decoration-thickness: 2px;
-		text-underline-offset: 0.25em;
-	}
-
-	/* Feature: cover on top. */
-	.news-card-feature .news-cover {
-		aspect-ratio: 3 / 2;
-	}
-
-	@media (min-width: 40rem) {
-		.news-card-feature .news-title {
-			font-size: var(--text-title);
-		}
-
-		.news-text {
-			padding: 1.5rem 1.5rem 1.75rem;
-		}
-	}
-
-	@media (min-width: 64rem) {
-		/* The home can ask for a shorter cover when the card stands beside a stack of rows. */
-		.news-card-feature .news-cover {
-			aspect-ratio: var(--cover-ratio, 3 / 2);
-		}
-
-		.news-card-wide {
-			flex-direction: row;
-		}
-
-		.news-card-wide .news-cover {
-			flex: 0 0 55%;
-			aspect-ratio: auto;
-		}
-
-		.news-card-wide .news-title {
-			font-size: var(--text-title);
-		}
-
-		.news-card-wide .news-summary {
-			font-size: var(--text-body);
-		}
-	}
-
-	/* Row: thumbnail beside the text; summary kept to a few lines so a long list stays scannable. */
-	.news-card-row.has-cover {
-		display: grid;
-		grid-template-columns: 6.5rem minmax(0, 1fr);
-	}
-
-	.news-card-row .news-cover {
-		height: 100%;
-		min-height: 6.5rem;
-	}
-
-	.news-card-row .news-text {
-		padding: 1rem;
-	}
-
-	.news-card-row .news-summary {
-		display: -webkit-box;
-		-webkit-box-orient: vertical;
-		-webkit-line-clamp: 3;
-		line-clamp: 3;
-		overflow: hidden;
-	}
-
-	@media (min-width: 40rem) {
-		.news-card-row.has-cover {
-			grid-template-columns: 10rem minmax(0, 1fr);
-		}
-
-		.news-card-row .news-text {
-			padding: 1.25rem 1.25rem 1.5rem;
-		}
+	.nc:hover .nc-read span {
+		transform: translateX(8px);
 	}
 
 	@media (prefers-reduced-motion: no-preference) {
-		.news-cover :global(.news-img) {
-			transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+		.nc-fig :global(img) {
+			transition: transform 0.8s var(--ease-expo);
 		}
 
-		.news-card:hover .news-cover :global(.news-img) {
-			transform: scale(1.03);
+		.nc-read span {
+			transition: transform 0.35s var(--ease-expo);
 		}
+	}
+
+	/* Lead: the newest post as a row, closed by a hairline. */
+	.nc-lead {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: clamp(1.25rem, 4.4vw, 4rem);
+		padding-bottom: clamp(2.5rem, 4.4vw, 4rem);
+		border-bottom: 1px solid var(--hair);
+	}
+
+	@media (min-width: 64.0625rem) {
+		.nc-lead {
+			grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+		}
+	}
+
+	.nc-lead .nc-body {
+		gap: 1.375rem;
+		container-type: inline-size;
+	}
+
+	/* A title word stays whole: «ESTRENAMOS» measures about 8.5em, so 11cqi keeps a word that long inside the column. */
+	.nc-lead .nc-title {
+		font-size: min(var(--text-section), 11cqi);
+		font-stretch: 125%;
+		font-weight: 860;
+		line-height: 0.95;
+		letter-spacing: -0.045em;
+		text-transform: uppercase;
+	}
+
+	.nc-lead .nc-sum {
+		max-width: 34ch;
+		font-size: var(--text-lead);
+		line-height: 1.4;
+	}
+
+	/* Half: a wide photo across the column. */
+	@media (min-width: 47.5rem) {
+		.nc-half .nc-fig {
+			aspect-ratio: 16 / 9;
+		}
+	}
+
+	/* Text: «Sigue leyendo», one entry per row between hairlines. */
+	.nc-text .nc-body {
+		gap: 0.625rem;
+	}
+
+	.nc-text .nc-title {
+		font-size: var(--text-lead);
+		font-stretch: 115%;
+		font-weight: 780;
+		line-height: 1.08;
+		letter-spacing: -0.03em;
+	}
+
+	.nc-text .nc-sum {
+		font-size: var(--text-secondary);
+		color: var(--color-mist);
+	}
+
+	.nc-text .nc-go {
+		margin-top: 0;
+		padding-top: 0;
+		border-top: 0;
 	}
 </style>
