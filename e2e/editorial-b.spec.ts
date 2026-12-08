@@ -136,36 +136,42 @@ test.describe('tickets', () => {
 test.describe('news front page', () => {
 	test.use({ reducedMotion: 'reduce' });
 
-	test('shows the newest as a full-width banner with a badge, the rest as cards with a big day', async ({ page }) => {
+	test('is a front page: a masthead, the newest as the lead story on the left and the next two stacked at its right', async ({
+		page,
+	}) => {
 		await page.setViewportSize({ width: 1440, height: 900 });
 		await open(page);
-		const items = page.locator('#novedades .news-list > li');
+		const head = page.locator('#novedades header.section-head');
+		await expect(head.getByRole('heading', { level: 2, name: 'Lo último' })).toBeVisible();
+		await expect(head.locator('.news-mast-date time')).toHaveAttribute('datetime', '2026-10-28');
+		const items = page.locator('#novedades .news-grid > li');
 		await expect(items).toHaveCount(3);
 		await expect(page.locator('#novedades .news-new')).toHaveCount(1);
 		await expect(items.first().locator('.news-new')).toHaveText('Nuevo');
 		for (const item of await items.all()) {
-			await expect(item.locator('time b')).toHaveText(/^\d{1,2}$/);
+			await expect(item.locator('figure img')).toHaveCount(1);
 			await expect(item.locator('time')).toHaveAttribute('datetime', /^\d{4}-\d{2}-\d{2}$/);
+			await expect(item.getByText('Leer')).toBeVisible();
 		}
 		const [lead, a, b] = await items.evaluateAll((els) =>
 			els.map((el) => {
-				const { x, y, width } = el.getBoundingClientRect();
-				return { x, y, width };
+				const { x, y, width, height } = el.getBoundingClientRect();
+				return { x, y, width, height };
 			}),
 		);
-		const list = await page.locator('#novedades .news-list').boundingBox();
-		expect(list && Math.abs(lead.width - list.width)).toBeLessThan(2);
-		expect(Math.abs(a.y - b.y)).toBeLessThan(2);
-		expect(a.x).toBeLessThan(b.x);
+		expect(a.x).toBeGreaterThan(lead.x + lead.width);
+		expect(Math.abs(a.x - b.x)).toBeLessThan(2);
+		expect(b.y).toBeGreaterThan(a.y + a.height - 1);
+		expect(lead.width).toBeGreaterThan(a.width);
 	});
 
 	for (const theme of ['light', 'dark'] as const) {
 		test(`stays readable in the ${theme} theme`, async ({ page }) => {
 			await open(page);
 			await page.evaluate((value) => (document.documentElement.dataset.theme = value), theme);
-			const pairs = await page.locator('#novedades .news-link').evaluateAll((links) =>
+			const pairs = await page.locator('#novedades .news-story').evaluateAll((links) =>
 				links.map((link) => ({
-					background: getComputedStyle(link).backgroundColor,
+					background: getComputedStyle(link.closest('section')!).backgroundColor,
 					title: getComputedStyle(link.querySelector('.news-title')!).color,
 				})),
 			);

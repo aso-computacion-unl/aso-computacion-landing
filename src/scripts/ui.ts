@@ -47,6 +47,3 @@ members.forEach((member) => {
 		if (event.key === 'Escape') member.classList.remove('is-open');
 	});
 });
-
-// The moment from the degree (hacking) loads only on a page that has one.
-if (document.querySelector('[data-decrypt]')) void import('./moments');

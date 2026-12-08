@@ -2,8 +2,8 @@
 //   - Page: join reasons rise, the collage rows slide against each other, board cards stagger up; the ribbon's and the
 //     hero cursor's CSS loops pause off screen.
 //   - Editorial layer (editorial-motion.ts): the hero lines rise while its photo frame opens, headings rise, tickets are
-//     dealt in and tear at the perforation, the Actividades track and the Nosotros stage pin on a wide screen, news and
-//     the forum window enter, buttons lean toward a fine pointer, and the footer logo turns once as the page ends.
+//     dealt in and tear at the perforation, the Actividades track and the Nosotros stage pin on a wide screen, the news
+//     photos open and the forum window enters, buttons lean toward a fine pointer, and the footer logo turns once as the page ends.
 // Everything is visible without JS. The pre-motion state lives behind `html.motion` (set in Layout, removed
 // when motion is reduced or this script fails), so reduced motion gets no pinned track and no movement at all.
 // Loading: GSAP and ScrollTrigger are fetched after the first paint, once the browser is idle, and never under reduced

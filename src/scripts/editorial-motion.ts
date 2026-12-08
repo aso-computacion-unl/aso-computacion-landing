@@ -1,9 +1,9 @@
 // The editorial layer of the choreography, started by motion.ts once GSAP is loaded: the hero's lines rise out of their
 // masks while its photo frame opens, section headings rise (word by word, or line by line out of their masks), tickets
 // are dealt in and their stubs tear along the perforation while the day's digits roll, the Actividades track pins and
-// slides and the Nosotros stage pins and turns its pillars on a wide screen, news and the forum window enter, buttons lean
-// toward a fine pointer, and the footer logo makes one full turn that ends exactly at the bottom of the page. Transform,
-// opacity and clip paths only.
+// slides and the Nosotros stage pins and turns its pillars on a wide screen, the news photos open and the forum window
+// enters, buttons lean toward a fine pointer, and the footer logo makes one full turn that ends exactly at the bottom of
+// the page. Transform, opacity and clip paths only.
 // The pre-motion state of everything here lives behind `html.motion` in global.css, so a failure on the way (the
 // `motion` class is removed) leaves the page complete, and reduced motion never gets this far.
 
@@ -77,11 +77,11 @@ function lineHeadings({ gsap }: EditorialKit) {
 	);
 }
 
-// The other section headings rise word by word (not the lined ones, nor the Novedades title, which decrypts).
+// The other section headings rise word by word (not the lined ones).
 function headings({ gsap, SplitText }: EditorialKit) {
 	if (!SplitText) return;
 	qa('main .h2-xl')
-		.filter((heading) => !heading.classList.contains('sh-lines') && !q('[data-decrypt]', heading))
+		.filter((heading) => !heading.classList.contains('sh-lines'))
 		.forEach((heading) => {
 			const split = SplitText.create(heading, { type: 'words', mask: 'words', wordsClass: 'split-word' });
 			gsap.from(split.words, {
@@ -102,8 +102,13 @@ function entrances({ gsap, reveal }: EditorialKit) {
 			{ y: 0, rotate: 0, opacity: 1, duration: 1.1, stagger: 0.12, ease: 'expo.out' },
 		),
 	);
-	reveal('.news-list > li', 'top 92%', (batch) =>
-		gsap.fromTo(batch, { x: -60, opacity: 0 }, { x: 0, opacity: 1, duration: 0.9, stagger: 0.1, ease: 'expo.out' }),
+	// The news photos open from the bottom, the lead story first.
+	reveal('.news-fig', 'top 90%', (batch) =>
+		gsap.fromTo(
+			batch,
+			{ clipPath: 'inset(100% 0% 0% 0%)' },
+			{ clipPath: 'inset(0% 0% 0% 0%)', duration: 1.1, stagger: 0.12, ease: 'power3.inOut' },
+		),
 	);
 	reveal('.forum-app', 'top 85%', (batch) =>
 		gsap.fromTo(

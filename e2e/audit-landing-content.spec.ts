@@ -203,6 +203,24 @@ test.describe('hostile content', () => {
 		await expect(section.getByRole('heading', { level: 3, name: word(TITLE) })).toHaveCount(1);
 	});
 
+	test("a news story shows the admin's cover, and a landing demo photo when the post has none (S3)", async ({
+		page,
+	}) => {
+		await open(page, `${site.url}/`);
+		const story = (slug: string) => page.locator(`#novedades a.news-story[href$="/novedades/${slug}"] .news-fig`);
+		// The admin's cover wins, with the alt text the admin wrote.
+		const cover = story('noticia-sin-cortes');
+		await expect(cover).toHaveAttribute('data-photo', 'admin');
+		await expect(cover.locator('img')).toHaveAttribute('src', /res\.cloudinary\.com/);
+		await expect(cover.locator('img')).toHaveAttribute('alt', 'Portada rota');
+		// Without one the story shows a landing demo photo, bundled and decorative (it is not a photo of the story).
+		const demo = story('noticia-sin-portada');
+		await expect(demo).toHaveAttribute('data-photo', 'demo');
+		await expect(demo).toHaveAttribute('aria-hidden', 'true');
+		await expect(demo.locator('img')).toHaveAttribute('src', /^\/_astro\//);
+		await expect(demo.locator('img')).toHaveAttribute('alt', '');
+	});
+
 	test("a past activity shows the admin's photo, and a landing demo photo when the admin has none (S3)", async ({
 		page,
 	}) => {

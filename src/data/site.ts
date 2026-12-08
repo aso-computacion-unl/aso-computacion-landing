@@ -223,6 +223,15 @@ export const demoActivityPhotos: DemoPhotos = {
 	fallback: { src: feriaProyectos, alt: '' },
 };
 
+// DEMO (S3): the photo a story of the Novedades section shows while the admin's post has no cover
+// (src/lib/admin-content/news-photo.ts), one per position of the list. Stock photos (src/assets/demo/SOURCES.md) that do
+// not show the story, so they carry no alt text.
+export const demoNewsPhotos: Photo[] = [
+	{ src: tallerPython, alt: '' },
+	{ src: torneoProgramacion, alt: '' },
+	{ src: charlaCiberseguridad, alt: '' },
+];
+
 // DEMO: the "contribute" call to action (invented copy; the Instagram DM channel is real). The board has no open
 // seats, so this never invites people to join the ASO: it invites ideas, feedback and community. No statistics, no
 // certificates. Replace with the board's own words, then drop `demo`.

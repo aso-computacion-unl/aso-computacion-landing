@@ -78,7 +78,10 @@ const es = {
 	'ticket.calendarTitle': 'Descarga un archivo .ics que abre tu app de calendario',
 
 	'news.title': 'Novedades',
-	'news.eyebrow': 'Lo último',
+	'news.heading.1': 'Lo',
+	'news.heading.2': 'último',
+	'news.latest': 'Última publicación',
+	'news.read': 'Leer',
 	'news.lead': 'Avisos y resultados de la carrera.',
 	'news.seeAll': 'Ver todas las novedades',
 	'news.new': 'Nuevo',
@@ -231,7 +234,10 @@ const en: Record<keyof typeof es, string> = {
 	'ticket.calendarTitle': 'Downloads an .ics file that opens in your calendar app',
 
 	'news.title': 'News',
-	'news.eyebrow': 'The latest',
+	'news.heading.1': 'The',
+	'news.heading.2': 'latest',
+	'news.latest': 'Latest post',
+	'news.read': 'Read',
 	'news.lead': 'Notices and results from the program.',
 	'news.seeAll': 'See all news',
 	'news.new': 'New',

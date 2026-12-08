@@ -56,7 +56,7 @@
 	 * cleared so a stray text-xl cannot add a ninth size. Three fluid roles scale with the viewport and the rest are fixed:
 	 *   display   the hero headline and the oversized numerals (80px at 1440, 44px on phones)
 	 *   giant     every section title, h2 or the h1 of a news page, and the pillar words (108px at 1440, 41px on phones)
-	 *   section   the join title and its numerals (72px at 1440, 40px on phones)
+	 *   section   the join title and its numerals, the lead news story (72px at 1440, 40px on phones)
 	 *   title     card, ticket, pillar and news titles, 28px
 	 *   lead      lead paragraphs and sub-titles, 22px
 	 *   body      running text, 18px
@@ -936,18 +936,6 @@
 		.hero-mini-date {
 			padding: 0.875rem 1rem;
 		}
-	}
-
-	/* Moments from the degree, quiet: transform and opacity only, paused off screen, and a calm end state under reduced
-	   motion. Hacking (Novedades): the title's letters resolve out of symbols, each in the width it will have. */
-	.dc {
-		display: inline-block;
-		white-space: pre;
-	}
-
-	.dc:not(.ok) {
-		color: var(--color-sky);
-		font-weight: 500;
 	}
 
 	/* Buttons: flat two-layer. The face presses down onto an offset, darker base layer. No blur. */
@@ -1991,8 +1979,8 @@ html.motion [data-member] {
 }
 
 /* The editorial layer's pre-motion state (src/scripts/editorial-motion.ts): the hero lines wait inside their masks, the
-   photo frame waits closed, the meta, actions, mini ticket and caption wait to rise, and tickets, news and the forum
-   window wait for their entrance. */
+   photo frame waits closed, the meta, actions, mini ticket and caption wait to rise, the tickets and the forum window
+   wait for their entrance and the news photos wait closed. */
 html.motion .hero-line > span,
 html.motion .hero-frame {
 	visibility: hidden;
@@ -2010,9 +1998,8 @@ html.motion .tk-item {
 	transform: translateY(5.625rem);
 }
 
-html.motion .news-list > li {
-	opacity: 0;
-	transform: translateX(-3.75rem);
+html.motion .news-fig {
+	clip-path: inset(100% 0% 0% 0%);
 }
 
 html.motion .forum-app {
@@ -2032,7 +2019,7 @@ html.motion .forum-app {
    to the admin's event page; the Actividades track reads from the founding to what comes next. */
 @layer components {
 	/* The 05 sections' heads: a plain mono eyebrow (no numbered badge, no red), the title as masked lines. */
-	:is(.tk-section, .act, .us) .eyebrow {
+	:is(.tk-section, .act, .us, .news-sec) .eyebrow {
 		margin-bottom: 1.125rem;
 		padding-bottom: 0;
 		border-bottom: 0;
@@ -2041,7 +2028,7 @@ html.motion .forum-app {
 		color: var(--color-mist);
 	}
 
-	:is(.tk-section, .act, .us) .eyebrow::before {
+	:is(.tk-section, .act, .us, .news-sec) .eyebrow::before {
 		content: none;
 	}
 
@@ -2953,9 +2940,11 @@ html.motion .forum-app {
 	}
 }
 
-/* Nosotros, ink on paper (05 · Blanco y tinta): what we do, one pillar at a time. */
+/* Nosotros and Novedades, ink on paper (05 · Blanco y tinta): what we do, one pillar at a time, and the news as a front
+   page. */
 @layer components {
-	.us {
+	.us,
+	.news-sec {
 		--hair: color-mix(in srgb, var(--color-ink) 24%, transparent);
 		background: var(--color-navy);
 		color: var(--color-ink);
@@ -3139,6 +3128,208 @@ html.motion .forum-app {
 	.us.is-pin .us-item {
 		grid-area: 1 / 1;
 		border: 0;
+	}
+
+	/* Novedades. The head is a masthead between an ink rule and a hairline: the title on one line, the newest post's date
+	   and the way to every post at its right. */
+	.news-sec .section-head {
+		padding-block: 1.125rem 1.25rem;
+		border-top: 2px solid var(--color-ink);
+		border-bottom: 1px solid var(--hair);
+	}
+
+	@media (min-width: 64rem) {
+		.news-sec .section-head.has-aside {
+			grid-template-columns: minmax(0, 1fr) auto;
+		}
+	}
+
+	.news-sec .sh-line {
+		display: inline-block;
+	}
+
+	.news-sec .sh-line:not(:last-child) {
+		margin-right: 0.12em;
+	}
+
+	.news-mast-aside {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 1rem;
+	}
+
+	@media (min-width: 64rem) {
+		.news-mast-aside {
+			flex-direction: row;
+			align-items: center;
+			gap: 2rem;
+		}
+	}
+
+	.news-mast-date {
+		display: grid;
+		gap: 0.25rem;
+		font-family: var(--font-mono);
+		font-size: var(--text-label);
+		font-weight: 500;
+		line-height: 1.5;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--color-mist);
+	}
+
+	@media (min-width: 64rem) {
+		.news-mast-date {
+			text-align: right;
+		}
+	}
+
+	.news-all {
+		gap: 0.75rem;
+	}
+
+	/* The stories: one column on a phone; from 760px the lead story takes the row and the next two share one; from 1025px
+	   the lead story is the left column and the other two stack at its right. */
+	.news-grid {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: clamp(1.75rem, 3vw, 2.75rem) clamp(1.25rem, 4.4vw, 4rem);
+	}
+
+	.news-grid > li + li {
+		padding-top: clamp(1.25rem, 2vw, 1.75rem);
+		border-top: 1px solid var(--hair);
+	}
+
+	@media (min-width: 47.5rem) {
+		.news-grid {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+
+		.news-grid > li:first-child {
+			grid-column: 1 / -1;
+		}
+	}
+
+	@media (min-width: 64.0625rem) {
+		.news-grid {
+			grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+		}
+
+		.news-grid > li:first-child {
+			grid-column: auto;
+			grid-row: 1 / 3;
+		}
+
+		.news-grid > li:only-child {
+			grid-column: 1 / -1;
+		}
+
+		.news-grid > li:nth-child(2) {
+			padding-top: 0;
+			border-top: 0;
+		}
+	}
+
+	.news-story {
+		display: flex;
+		flex-direction: column;
+		gap: 0.875rem;
+		height: 100%;
+		text-decoration: none;
+	}
+
+	.news-story:focus-visible {
+		outline-offset: 6px;
+	}
+
+	.news-fig {
+		overflow: hidden;
+		aspect-ratio: 2 / 1;
+		background: var(--color-navy-deep);
+	}
+
+	.news-grid > li:first-child:not(:only-child) .news-fig {
+		aspect-ratio: 4 / 3;
+	}
+
+	.news-fig img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		filter: grayscale(1) contrast(1.06);
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.news-fig img {
+			transition: transform 0.8s var(--ease-expo);
+		}
+
+		.news-read > span {
+			transition: transform 0.35s var(--ease-expo);
+		}
+	}
+
+	.news-story:hover .news-fig img,
+	.news-story:focus-visible .news-fig img {
+		transform: scale(1.04);
+	}
+
+	.news-story time {
+		font-family: var(--font-mono);
+		font-size: var(--text-label);
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: var(--color-mist);
+	}
+
+	.news-sec .news-title {
+		font-family: var(--font-display);
+		font-size: var(--text-title);
+		font-stretch: 118%;
+		font-weight: 800;
+		line-height: 1.04;
+		letter-spacing: -0.035em;
+		overflow-wrap: break-word;
+	}
+
+	.news-grid > li:first-child .news-title {
+		font-size: var(--text-section);
+		line-height: 0.98;
+		letter-spacing: -0.045em;
+	}
+
+	.news-story:hover .news-title {
+		text-decoration: underline 3px var(--color-stub);
+		text-underline-offset: 8px;
+	}
+
+	.news-new {
+		display: inline-block;
+		margin-left: 0.875rem;
+		padding: 0.375rem 0.5rem;
+		vertical-align: middle;
+		background: var(--color-stub);
+		color: var(--color-on-paper);
+		font-family: var(--font-mono);
+		font-size: var(--text-small);
+		font-weight: 600;
+		line-height: 1;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+	}
+
+	.news-read {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.625rem;
+		margin-top: auto;
+		font-weight: 600;
+	}
+
+	.news-story:hover .news-read > span {
+		transform: translateX(8px);
 	}
 }
 

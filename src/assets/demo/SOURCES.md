@@ -19,6 +19,9 @@ Note: the Unsplash CDN does not expose the photographer, and Unsplash blocks aut
 page, so the credits could not be resolved from this environment. Search each photo id on unsplash.com to
 fill in the photographer before any of these images goes live (or, better, replace them with real photos).
 
+`taller-python.jpg`, `torneo-programacion.jpg` and `charla-ciberseguridad.jpg` also stand in, in that order, for the
+photo of a news story whose admin post has no cover (Novedades section, `demoNewsPhotos` in src/data/site.ts).
+
 ## Collage-only photos (Join section)
 
 | File | Unsplash photo id (CDN URL) | Photographer |
