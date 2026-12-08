@@ -134,3 +134,20 @@ test.describe('404', () => {
 		expect(running).toBe(0);
 	});
 });
+
+// 05's primary buttons lean toward a fine pointer (editorial-motion.ts `magnets`). The pages use the `.ink-btn` buttons.
+test.describe('buttons lean toward the pointer', () => {
+	test.use({ reducedMotion: 'no-preference' });
+
+	test('the 404 home button moves toward a pointer resting near its edge', async ({ page }) => {
+		await page.setViewportSize({ width: 1440, height: 900 });
+		await page.goto('/no-existe/', { waitUntil: 'networkidle' });
+		const button = page.locator('main a.ink-btn[href="/"]');
+		await expect(button).toBeVisible();
+		const box = (await button.boundingBox())!;
+		await page.mouse.move(box.x + box.width - 4, box.y + box.height - 4, { steps: 8 });
+		await expect
+			.poll(() => button.evaluate((element) => getComputedStyle(element).transform), { timeout: 4000 })
+			.not.toBe('none');
+	});
+});
