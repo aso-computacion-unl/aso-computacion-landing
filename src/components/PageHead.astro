@@ -13,6 +13,9 @@ interface Props {
 }
 
 const { cells, hiddenCells = [], title, lead, size = 'page' } = Astro.props;
+// A slot filled only on a condition is still "there": render it to know whether it has anything.
+const tab = Astro.slots.has('tab') ? (await Astro.slots.render('tab')).trim() : '';
+const end = Astro.slots.has('end') ? (await Astro.slots.render('end')).trim() : '';
 const lines = Array.isArray(title) ? title : undefined;
 ---
 
@@ -25,16 +28,8 @@ const lines = Array.isArray(title) ? title : undefined;
 				{cell}
 			</p>
 		))}
-		{Astro.slots.has('tab') && (
-			<p class="page-tab">
-				<slot name="tab" />
-			</p>
-		)}
-		{Astro.slots.has('end') && (
-			<p class="page-end">
-				<slot name="end" />
-			</p>
-		)}
+		{tab && <p class="page-tab" set:html={tab} />}
+		{end && <p class="page-end" set:html={end} />}
 	</div>
 	<div class="page-row">
 		<div class="page-title">

@@ -1,12 +1,18 @@
 import { expect, test, type Page } from '@playwright/test';
 
 // The inner pages in the 05 style (S10) on the build served by `astro preview` (the committed fallback, which has no
-// news): the news page's empty state. The news list and the posts need news, so they build their own site in
-// inner-pages-news.spec.ts.
+// news): the news page's empty state and the privacy policy with its numbered index. The news list and the posts need
+// news, so they build their own site in inner-pages-news.spec.ts.
 test.use({ reducedMotion: 'reduce' });
 
 const overflow = (page: Page) =>
 	page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+
+const inView = (page: Page, selector: string) =>
+	page.locator(selector).evaluate((element) => {
+		const rect = element.getBoundingClientRect();
+		return rect.top >= 0 && rect.bottom <= window.innerHeight && rect.height > 0;
+	});
 
 for (const width of [1440, 1024, 390, 320]) {
 	test(`the inner pages have no horizontal overflow at ${width}px`, async ({ page }) => {
@@ -36,10 +42,61 @@ test.describe('news page with nothing published', () => {
 			await expect(box).toHaveCSS('border-top-style', 'dashed');
 			// Small: a note, not a page-wide panel.
 			expect((await box.boundingBox())!.height).toBeLessThan(320);
+			// No newest date to show: the strip has no tab.
+			await expect(page.locator('main .page-strip > p')).toHaveCount(1);
 			await expect(page.locator('header nav a[aria-current="page"]').first()).toHaveAttribute(
 				'href',
 				path.replace(/\/$/, ''),
 			);
 		});
 	}
+});
+
+test.describe('privacy policy', () => {
+	test('a numbered index lists every section and each link jumps to its section', async ({ page }) => {
+		await page.setViewportSize({ width: 1440, height: 900 });
+		await page.goto('/privacidad/');
+		const index = page.getByRole('navigation', { name: 'Índice' });
+		const links = index.getByRole('link');
+		const ids = await page
+			.locator('main section[aria-labelledby]')
+			.evaluateAll((sections) => sections.map((section) => section.getAttribute('aria-labelledby')));
+		expect(ids.length).toBe(9);
+		await expect(links).toHaveCount(ids.length);
+		for (const [i, id] of ids.entries()) {
+			const link = links.nth(i);
+			await expect(link).toHaveAttribute('href', `#${id}`);
+			await expect(link).toContainText(String(i + 1).padStart(2, '0'));
+		}
+		for (const id of ['datos', 'derechos', 'contacto']) {
+			await index.locator(`a[href="#${id}"]`).click();
+			await expect(page).toHaveURL(new RegExp(`#${id}$`));
+			await expect(page.locator(`#${id}`)).toBeInViewport();
+		}
+	});
+
+	test('the index marks the section in view and stays beside the text on a wide screen', async ({ page }) => {
+		await page.setViewportSize({ width: 1440, height: 900 });
+		await page.goto('/privacidad/');
+		const index = page.getByRole('navigation', { name: 'Índice' });
+		for (const id of ['finalidad', 'cookies', 'derechos']) {
+			await page.locator(`#${id}`).evaluate((heading) => heading.scrollIntoView({ block: 'start' }));
+			await expect(index.locator(`a[href="#${id}"]`)).toHaveAttribute('aria-current', 'true');
+			await expect(index.locator('a[aria-current]')).toHaveCount(1);
+			expect(await inView(page, 'main nav[aria-labelledby]')).toBe(true);
+		}
+		// At the end of the page the last section is the one in view, even if it never reaches the top.
+		await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+		await expect(index.locator('a[href="#contacto"]')).toHaveAttribute('aria-current', 'true');
+	});
+
+	test('the English policy has the same index, and on a phone the index comes before the text', async ({ page }) => {
+		await page.setViewportSize({ width: 390, height: 800 });
+		await page.goto('/en/privacidad/');
+		const index = page.getByRole('navigation', { name: 'Contents' });
+		await expect(index.getByRole('link')).toHaveCount(9);
+		const indexBox = (await index.boundingBox())!;
+		const firstSection = (await page.locator('main section[aria-labelledby]').first().boundingBox())!;
+		expect(indexBox.y + indexBox.height).toBeLessThanOrEqual(firstSection.y);
+	});
 });

@@ -196,6 +196,8 @@ test.describe('news post', () => {
 	test('an older post has no NUEVO tag and shows a landing demo photo', async ({ page }) => {
 		await open(page, OLDER);
 		await expect(page.getByRole('main').getByText('Nuevo', { exact: true })).toHaveCount(0);
+		// The strip keeps its two cells, with no empty tag cell at its end.
+		await expect(page.locator('main .page-strip > p')).toHaveCount(2);
 		const figure = page.locator('main figure');
 		await expect(figure).toHaveAttribute('data-photo', 'demo');
 		await expect(figure.locator('img')).toHaveAttribute('src', /^\/_astro\//);
