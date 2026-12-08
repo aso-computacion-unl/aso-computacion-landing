@@ -1,10 +1,9 @@
 // Scroll choreography (GSAP + ScrollTrigger, Lenis for smooth scroll). Transform and opacity only.
-//   - Page: the Nosotros manifesto rises line by line while one word rotates, bento tiles and join reasons rise, the
-//     collage rows slide against each other, board cards stagger up; the ribbon's and the hero cursor's CSS loops pause
-//     off screen.
+//   - Page: join reasons rise, the collage rows slide against each other, board cards stagger up; the ribbon's and the
+//     hero cursor's CSS loops pause off screen.
 //   - Editorial layer (editorial-motion.ts): the hero lines rise while its photo frame opens, headings rise, tickets are
-//     dealt in and tear at the perforation, the Actividades track pins and slides on a wide screen, news and the forum
-//     window enter, buttons lean toward a fine pointer, and the footer logo turns once as the page ends.
+//     dealt in and tear at the perforation, the Actividades track and the Nosotros stage pin on a wide screen, news and
+//     the forum window enter, buttons lean toward a fine pointer, and the footer logo turns once as the page ends.
 // Everything is visible without JS. The pre-motion state lives behind `html.motion` (set in Layout, removed
 // when motion is reduced or this script fails), so reduced motion gets no pinned track and no movement at all.
 // Loading: GSAP and ScrollTrigger are fetched after the first paint, once the browser is idle, and never under reduced
@@ -16,7 +15,6 @@ import { planMotion, readMotionEnv, type MotionPlan } from './motion-policy';
 
 const root = document.documentElement;
 
-const q = <T extends Element>(selector: string, scope: ParentNode = document) => scope.querySelector<T>(selector);
 const qa = <T extends Element>(selector: string, scope: ParentNode = document) =>
 	Array.from(scope.querySelectorAll<T>(selector));
 
@@ -67,59 +65,6 @@ async function init(plan: MotionPlan) {
 		},
 		(ctx) => {
 			const { full } = ctx.conditions as { full: boolean };
-
-			/* ---------- Nosotros: manifesto rises line by line (scrubbed), the word rotates, tiles rise ---------- */
-			const manifesto = q('[data-manifesto]');
-			if (manifesto) {
-				const lines = qa('[data-m-in]', manifesto);
-				gsap.fromTo(
-					lines,
-					{ yPercent: 105, y: 0 },
-					{
-						yPercent: 0,
-						y: 0,
-						ease: 'none',
-						stagger: 0.35,
-						scrollTrigger: { trigger: manifesto, start: 'top 88%', end: 'center 55%', scrub: true },
-					},
-				);
-
-				const words = qa('.rotor-word', manifesto);
-				if (words.length > 1) {
-					gsap.set(words.slice(1), { yPercent: 110, y: 0 });
-					const cycle = gsap.timeline({ repeat: -1, paused: true });
-					words.forEach((word, i) => {
-						const next = words[(i + 1) % words.length];
-						cycle
-							.to(word, { yPercent: -110, duration: 0.75, ease: 'expo.inOut' }, '+=1.5')
-							.fromTo(next, { yPercent: 110 }, { yPercent: 0, duration: 0.75, ease: 'expo.inOut' }, '<');
-					});
-					ScrollTrigger.create({
-						trigger: manifesto,
-						start: 'top 95%',
-						end: 'bottom 5%',
-						onToggle: (self) => (self.isActive ? cycle.play() : cycle.pause()),
-					});
-				}
-			}
-
-			reveal('[data-tile]', 'top 92%', (batch) =>
-				gsap.to(batch, { opacity: 1, y: 0, duration: 0.9, ease: 'expo.out', stagger: 0.14 }),
-			);
-
-			// The tile words drift against the scroll; on a phone the travel is halved so they stay inside the column.
-			const drift = full ? 36 : 18;
-			qa<HTMLElement>('[data-word]').forEach((word) => {
-				gsap.fromTo(
-					word,
-					{ x: drift },
-					{
-						x: -drift,
-						ease: 'none',
-						scrollTrigger: { trigger: word, start: 'top bottom', end: 'bottom top', scrub: true },
-					},
-				);
-			});
 
 			/* ---------- Directiva: cards stagger up, large photos drift ---------- */
 			reveal('[data-member]', 'top 92%', (batch) =>

@@ -117,22 +117,33 @@ for (const width of [390, 768, 1440]) {
 }
 
 test.describe('polish', () => {
-	test('Nosotros reads manifesto then tiles, with no statement or facts', async ({ page }) => {
+	test('Nosotros reads its title, then the pillars beside the photo, with no statement or facts', async ({ page }) => {
 		await page.goto('/');
 		const about = page.locator('#nosotros');
-		await expect(about.locator('.eyebrow')).toHaveText('Nosotros');
+		await expect(about.locator('.eyebrow')).toContainText('Nosotros');
 		await expect(about.locator('.file-tab')).toHaveCount(0);
 		await expect(about.locator('[data-statement], .about-statement, .about-facts')).toHaveCount(0);
 		await expect(about).not.toContainText('Representamos a quienes estudian');
 		await expect(about).not.toContainText('Organización estudiantil');
-		const manifesto = await about.locator('.manifesto').boundingBox();
-		const tiles = await about.locator('.bento').boundingBox();
-		expect(manifesto && tiles && manifesto.y + manifesto.height <= tiles.y).toBe(true);
+		// The rotating word and the bento tiles are gone.
+		await expect(about.locator('[data-manifesto], .rotor, .bento')).toHaveCount(0);
+		const heading = about.getByRole('heading', { level: 2, name: 'Somos la ASO de Computación' });
+		await expect(heading).toBeVisible();
+		await expect(about.locator('.us-intro')).toHaveText('Estudiantes, comunidad y tu voz.');
+		const pillars = about.locator('[data-us-item]');
+		await expect(pillars).not.toHaveCount(0);
+		for (const pillar of await pillars.all()) {
+			await expect(pillar.getByRole('heading', { level: 3 })).not.toBeEmpty();
+			await expect(pillar.locator('.us-text')).not.toBeEmpty();
+		}
+		const title = (await heading.boundingBox())!;
+		const stage = (await about.locator('[data-us-stage]').boundingBox())!;
+		expect(title.y + title.height).toBeLessThanOrEqual(stage.y);
 	});
 
 	test('the English page drops the statement too', async ({ page }) => {
 		await page.goto('/en/');
-		await expect(page.locator('#nosotros .eyebrow')).toHaveText('About');
+		await expect(page.locator('#nosotros .eyebrow')).toContainText('About');
 		await expect(page.locator('#nosotros .about-statement, #nosotros .about-facts')).toHaveCount(0);
 	});
 
@@ -324,4 +335,80 @@ test.describe('hero mini ticket and ribbon', () => {
 		expect(await track.boundingBox()).toEqual(before);
 		await context.close();
 	});
+});
+
+// Nosotros: a framed photo beside the pillars. With motion on a wide screen the stage pins and the pillars take turns
+// (one on screen at a time, the photo crossfading); reduced motion and phones keep every pillar in the page, one under
+// the other.
+test.describe('the Nosotros stage', () => {
+	const pillars = (page: Page) => page.locator('#nosotros [data-us-item]');
+	// How far the pillar's word sits from the top of its mask: 0 once it has risen in.
+	const wordLift = (page: Page, index: number) =>
+		pillars(page)
+			.nth(index)
+			.locator('.us-word .us-ln > span')
+			.evaluate((node) => new DOMMatrix(getComputedStyle(node).transform).m42);
+
+	test.describe('on a wide screen with motion', () => {
+		test.use({ viewport: { width: 1440, height: 900 } });
+
+		test('pins and turns the pillars one at a time, every one of them coming into view', async ({ page }) => {
+			await page.goto('/');
+			await page.waitForFunction(() => document.documentElement.dataset.motionReady === 'true');
+			await expect(page.locator('#nosotros')).toHaveClass(/\bis-pin\b/);
+			const count = await pillars(page).count();
+			expect(count).toBeGreaterThan(1);
+			// The pillars share one place.
+			const tops = await pillars(page).evaluateAll((items) =>
+				items.map((item) => Math.round(item.getBoundingClientRect().top)),
+			);
+			expect(new Set(tops).size).toBe(1);
+			// Scroll through the pin, noting which pillar's word is risen in and what the counter says.
+			const spacer = page.locator('#nosotros .pin-spacer');
+			await expect(spacer).toHaveCount(1);
+			const { top, height } = await spacer.evaluate((node) => ({
+				top: node.getBoundingClientRect().top + scrollY,
+				height: node.getBoundingClientRect().height,
+			}));
+			const counters = new Set<string>();
+			const risen = new Set<number>();
+			for (let y = top - 200; y <= top + height; y += 150) {
+				await page.evaluate((at) => window.scrollTo({ top: at, behavior: 'instant' }), y);
+				await page.waitForTimeout(250);
+				counters.add((await page.locator('#nosotros [data-us-at]').textContent()) ?? '');
+				for (let index = 0; index < count; index += 1) if (Math.abs(await wordLift(page, index)) < 1) risen.add(index);
+			}
+			await page.waitForTimeout(800);
+			for (let index = 0; index < count; index += 1) if (Math.abs(await wordLift(page, index)) < 1) risen.add(index);
+			expect([...risen].sort()).toEqual([...Array(count).keys()]);
+			expect([...counters].filter(Boolean).sort()).toEqual(
+				[...Array(count).keys()].map((index) => String(index + 1).padStart(2, '0')),
+			);
+		});
+	});
+
+	for (const [label, options] of [
+		['with reduced motion', { reducedMotion: 'reduce' as const, viewport: { width: 1440, height: 900 } }],
+		['on a phone', { viewport: { width: 390, height: 844 } }],
+	] as const) {
+		test.describe(label, () => {
+			test.use(options);
+
+			test('is static: no pin, the pillars one under the other, all in the page', async ({ page }) => {
+				await page.goto('/');
+				await page.waitForTimeout(1500);
+				await expect(page.locator('#nosotros')).not.toHaveClass(/\bis-pin\b/);
+				await expect(page.locator('#nosotros .pin-spacer')).toHaveCount(0);
+				const boxes = await pillars(page).evaluateAll((items) =>
+					items.map((item) => {
+						const box = item.getBoundingClientRect();
+						return { top: box.top, bottom: box.bottom };
+					}),
+				);
+				for (let index = 1; index < boxes.length; index += 1)
+					expect(boxes[index].top).toBeGreaterThanOrEqual(boxes[index - 1].bottom - 1);
+				for (let index = 0; index < boxes.length; index += 1) expect(await wordLift(page, index)).toBe(0);
+			});
+		});
+	}
 });

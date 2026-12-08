@@ -1,8 +1,9 @@
 // The editorial layer of the choreography, started by motion.ts once GSAP is loaded: the hero's lines rise out of their
 // masks while its photo frame opens, section headings rise (word by word, or line by line out of their masks), tickets
 // are dealt in and their stubs tear along the perforation while the day's digits roll, the Actividades track pins and
-// slides on a wide screen, news and the forum window enter, buttons lean toward a fine pointer, and the footer logo makes
-// one full turn that ends exactly at the bottom of the page. Transform, opacity and clip paths only.
+// slides and the Nosotros stage pins and turns its pillars on a wide screen, news and the forum window enter, buttons lean
+// toward a fine pointer, and the footer logo makes one full turn that ends exactly at the bottom of the page. Transform,
+// opacity and clip paths only.
 // The pre-motion state of everything here lives behind `html.motion` in global.css, so a failure on the way (the
 // `motion` class is removed) leaves the page complete, and reduced motion never gets this far.
 
@@ -35,9 +36,9 @@ const RISE = 135;
 // How many digits roll past before a ticket's day digit lands on its own.
 const ROLL = 6;
 
-// Where the Actividades track pins and slides: a wide screen, tall enough for the pinned track and every link on it
-// (shorter, the list stays) and not so tall it would show the whole list anyway.
-const TRACK_QUERY = '(min-width: 64rem) and (min-height: 50rem) and (max-height: 87.5rem)';
+// Where the Actividades track and the Nosotros stage pin: a wide screen, tall enough for the pinned track and every link
+// on it (shorter, the list stays) and not so tall it would show the whole list anyway.
+const PIN_QUERY = '(min-width: 64rem) and (min-height: 50rem) and (max-height: 87.5rem)';
 
 // What rises in after the hero's headline and photo; its pre-motion state is in global.css.
 const HERO_RISE = '.hero .hero-meta > *, .hero .hero-cta, .hero .hero-mini, .hero .hero-cap';
@@ -176,7 +177,7 @@ function activitiesTrack({ gsap }: EditorialKit) {
 	if (!section || !viewport || !trail || !line) return;
 	const counter = q<HTMLElement>('[data-act-at]', section);
 	const items = qa<HTMLElement>('[data-trail-item]', trail);
-	gsap.matchMedia().add(TRACK_QUERY, () => {
+	gsap.matchMedia().add(PIN_QUERY, () => {
 		section.classList.add('is-h');
 		const distance = () => Math.max(0, trail.scrollWidth - viewport.clientWidth);
 		gsap.set(line, { scaleX: 0.15 });
@@ -265,6 +266,71 @@ function activitiesTrack({ gsap }: EditorialKit) {
 	});
 }
 
+// The Nosotros stage on a wide screen with a real viewport (the same as the Actividades track): it pins and the pillars
+// take turns, one at a time. The lines of the one leaving rise out of their masks while the next one's rise in, its label
+// and text fade, the framed photo crossfades and a bar with a counter follows. Nothing in the stage takes focus, so the
+// keyboard has nothing to reach; all the pillars stay in the page for assistive technology.
+function usStage({ gsap }: EditorialKit) {
+	const section = q<HTMLElement>('[data-us]');
+	const stage = q<HTMLElement>('[data-us-stage]', section ?? document);
+	const items = qa<HTMLElement>('[data-us-item]', stage ?? document);
+	if (!section || !stage || items.length < 2) return;
+	const pics = qa<HTMLElement>('.us-pic', stage);
+	const bar = q<HTMLElement>('[data-us-bar]', stage);
+	const counter = q<HTMLElement>('[data-us-at]', stage);
+	const lines = (item: HTMLElement) => qa('.us-ln > span', item);
+	const quiet = (item: HTMLElement) => qa('.us-no, .us-text', item);
+	gsap.matchMedia().add(PIN_QUERY, () => {
+		section.classList.add('is-pin');
+		items.forEach((item, index) => {
+			if (!index) return;
+			gsap.set(lines(item), { yPercent: 115 });
+			gsap.set(quiet(item), { opacity: 0 });
+		});
+		pics.forEach((pic, index) => gsap.set(pic, { opacity: index ? 0 : 1 }));
+		let shown = 0;
+		const story = gsap.timeline({
+			defaults: { ease: 'power2.inOut' },
+			scrollTrigger: {
+				trigger: stage,
+				start: 'top 15%',
+				end: `+=${(items.length - 1) * 110}%`,
+				pin: true,
+				scrub: 0.6,
+				// The pin adds room below it: it measures before the triggers further down the page.
+				refreshPriority: 1,
+				onUpdate: (self) => {
+					if (bar) gsap.set(bar, { scaleX: self.progress });
+					const at = Math.min(items.length - 1, Math.floor(self.progress * items.length));
+					if (counter && at !== shown) {
+						shown = at;
+						counter.textContent = String(at + 1).padStart(2, '0');
+					}
+				},
+			},
+		});
+		story.to({}, { duration: 0.6 });
+		items.slice(1).forEach((next, offset) => {
+			const leaving = items[offset];
+			const label = `s${offset + 1}`;
+			story
+				.addLabel(label)
+				// Up past the room the mask keeps above the line for the accents, so no edge of the old line shows.
+				.to(lines(leaving), { yPercent: -140, duration: 0.5, stagger: 0.05 }, label)
+				.to(quiet(leaving), { opacity: 0, duration: 0.3 }, label)
+				.to(pics[offset], { opacity: 0, duration: 0.6 }, label)
+				.fromTo(pics[offset + 1], { opacity: 0, scale: 1.12 }, { opacity: 1, scale: 1, duration: 0.7 }, label)
+				.to(lines(next), { yPercent: 0, duration: 0.6, stagger: 0.06 }, `${label}+=.25`)
+				.to(quiet(next), { opacity: 1, duration: 0.4 }, `${label}+=.45`)
+				.to({}, { duration: 0.6 });
+		});
+		return () => {
+			section.classList.remove('is-pin');
+			if (counter) counter.textContent = '01';
+		};
+	});
+}
+
 // The footer logo turns once as the footer scrolls in and finishes upright exactly when the page ends (the trigger ends at
 // the footer's bottom meeting the window's bottom); the wordmark slides in alongside.
 function footer({ gsap }: EditorialKit) {
@@ -321,6 +387,7 @@ export function initEditorial(kit: EditorialKit) {
 	entrances(kit);
 	tickets(kit);
 	activitiesTrack(kit);
+	usStage(kit);
 	footer(kit);
 	if (kit.plan.magnetic) magnets(kit);
 }

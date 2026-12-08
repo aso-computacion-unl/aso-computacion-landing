@@ -52,14 +52,13 @@ export const aboutStatement: AboutStatement = {
 	facts: 'Organización estudiantil · ASO Computación – UNL',
 };
 
-// Nosotros manifesto: two static lines plus one rotating word. Screen readers get `sr` instead of the animation.
+// Nosotros: the title as two lines (the second the light counter-voice) and the line that opens the pillars.
 export const manifesto = {
 	lines: ['Somos la ASO', 'de Computación'],
-	rotor: ['estudiantes', 'comunidad', 'tu voz'],
-	sr: 'Somos la ASO de Computación: estudiantes, comunidad y tu voz.',
+	intro: 'Estudiantes, comunidad y tu voz.',
 };
 
-// DEMO: the three pillars of the bento grid (invented copy and demo photos). Shown only while the fallback snapshot has
+// DEMO: the three pillars of the Nosotros stage (invented copy and demo photos). Shown only while the fallback snapshot has
 // no pillars. Replace with the board's own words in the admin.
 export const demoPillars: Pillar[] = [
 	{
@@ -412,8 +411,7 @@ const enCopy: LandingCopy = {
 	},
 	manifesto: {
 		lines: ['We are the ASO', 'of Computer Science'],
-		rotor: ['students', 'community', 'your voice'],
-		sr: 'We are the Computer Science ASO: students, community and your voice.',
+		intro: 'Students, community and your voice.',
 	},
 	navLinks: [
 		{ label: 'Sign-ups', href: '#inscripciones' },

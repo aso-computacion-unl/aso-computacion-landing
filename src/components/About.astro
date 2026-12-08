@@ -1,6 +1,12 @@
 ---
+// The Nosotros section: who we are ("Somos la ASO / de Computación" as masked lines) and what we do, one pillar at a time
+// (the admin's pillars: the word, what we do and a line about it). By default a framed photo beside the list of pillars;
+// with motion on a wide screen the stage pins and the pillars take turns while the photo crossfades
+// (src/scripts/editorial-motion.ts, `.is-pin`). A pillar without a photo shows the isotype in its frame.
 import Photo from './Photo.astro';
-import Isotype from '../assets/brand/isotype-white.svg';
+import SectionHead from './SectionHead.astro';
+import IsotypeColor from '../assets/brand/isotype-color.svg';
+import IsotypeWhite from '../assets/brand/isotype-white.svg';
 import { getContent } from '../data/content';
 import { copy } from '../data/site';
 import { toLocale } from '../i18n/locales';
@@ -10,67 +16,74 @@ const locale = toLocale(Astro.currentLocale);
 const t = useTranslations(locale);
 const { pillars } = getContent(locale);
 const { manifesto } = copy[locale];
+const two = (n: number) => String(n).padStart(2, '0');
 ---
 
-<section id="nosotros" class="bg-navy py-section">
+<section id="nosotros" class="us py-section" aria-labelledby="nosotros-title" data-us>
 	<div class="wrap">
-		<p class="eyebrow" aria-hidden="true">
-			<span>{t('about.eyebrow')}</span>
-		</p>
-
-		<h2 class="manifesto" data-manifesto>
-			<span class="sr-only">{manifesto.sr}</span>
-			<span aria-hidden="true">
-				{manifesto.lines.map((line) => (
-					<span class="m-line">
-						<span class="m-in" data-m-in>
-							{line}
-						</span>
-					</span>
-				))}
-				<span class="m-line">
-					<span class="m-in" data-m-in>
-						<span class="rotor" data-rotor>
-							{manifesto.rotor.map((word) => (
-								<span class="rotor-word">{word}</span>
-							))}
-						</span>
-					</span>
-				</span>
-			</span>
-		</h2>
-
-		{pillars.length > 0 && (
-			<ul class="bento mt-head">
-				{pillars.map((pillar, index) => (
-					<li class:list={['tile', `tile-${index}`]} data-tile>
-						{pillar.image && (
-							<div class="duo tile-photo">
-								<Photo
-									photo={pillar.image}
-									box={{ width: 720, height: 540 }}
-									widths={[480, 720]}
-									sizes="(min-width: 1024px) 40rem, 90vw"
-									loading="lazy"
-								/>
-							</div>
-						)}
-						{pillar.faces && <Isotype class="tile-iso" aria-hidden="true" />}
-						<div class="tile-body">
-							<span class="tile-word" aria-hidden="true" data-word>
-								{pillar.word}
+		<SectionHead
+			eyebrow={t('about.eyebrow')}
+			title={manifesto.lines}
+			id="nosotros-title"
+			demo={pillars.some((pillar) => pillar.demo)}
+		/>
+		<div class="us-stage mt-head" data-us-stage>
+			{pillars.length > 0 && (
+				<div class="us-media">
+					{pillars.map((pillar) =>
+						pillar.image ? (
+							<Photo
+								photo={pillar.image}
+								box={{ width: 960, height: 720 }}
+								widths={[480, 960]}
+								sizes="(min-width: 64rem) 40rem, 92vw"
+								fit="cover"
+								class="us-pic"
+							/>
+						) : (
+							<span class="us-pic us-iso" aria-hidden="true">
+								<IsotypeWhite class="theme-dark-only" />
+								<IsotypeColor class="theme-light-only" />
 							</span>
-							<h3 class="tile-title">{pillar.title}</h3>
-							<p class="tile-text">{pillar.text}</p>
-							{pillar.demo && (
-								<span class="demo-tag" style="margin-left:0" title={t('demo.title')}>
-									demo
-								</span>
-							)}
+						),
+					)}
+				</div>
+			)}
+			<div class="us-copy">
+				<p class="us-intro">{manifesto.intro}</p>
+				{pillars.length > 0 && (
+					<>
+						<div class="us-prog" aria-hidden="true">
+							<p>
+								<span data-us-at>01</span> / {two(pillars.length)}
+							</p>
+							<span class="us-bar">
+								<i data-us-bar />
+							</span>
 						</div>
-					</li>
-				))}
-			</ul>
-		)}
+						<ol class="us-list">
+							{pillars.map((pillar, index) => (
+								<li class="us-item" data-us-item>
+									<p class="us-no">
+										{two(index + 1)} · {pillar.word}
+									</p>
+									<p class="us-word" aria-hidden="true">
+										<span class="us-ln">
+											<span>{pillar.word}</span>
+										</span>
+									</p>
+									<h3 class="us-title">
+										<span class="us-ln">
+											<span>{pillar.title}</span>
+										</span>
+									</h3>
+									<p class="us-text">{pillar.text}</p>
+								</li>
+							))}
+						</ol>
+					</>
+				)}
+			</div>
+		</div>
 	</div>
 </section>
