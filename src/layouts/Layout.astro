@@ -1,5 +1,9 @@
 ---
 import '../styles/global.css';
+// The Latin files of the three faces every page sets above the fold (global.css imports their @font-face rules).
+import monaLatin from '@fontsource-variable/mona-sans/files/mona-sans-latin-wdth-normal.woff2?url';
+import interLatin from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
+import geistLatin from '@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2?url';
 import { getContent } from '../data/content';
 import { contactEmail } from '../data/site';
 import { alternatePath, defaultLocale, htmlLang, locales, toLocale } from '../i18n/locales';
@@ -96,6 +100,10 @@ const alternates = locales.map((code) => ({ code, href: alternateHref(alternateP
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<!-- Fetched with the stylesheet instead of after it: the fonts are what the first paint waits on. -->
+		<link rel="preload" href={monaLatin} as="font" type="font/woff2" crossorigin />
+		<link rel="preload" href={interLatin} as="font" type="font/woff2" crossorigin />
+		<link rel="preload" href={geistLatin} as="font" type="font/woff2" crossorigin />
 		<meta name="description" content={description} />
 		<meta name="theme-color" content="#053066" />
 		{preview ? <meta name="robots" content="noindex, nofollow" /> : noindex && <meta name="robots" content="noindex" />}

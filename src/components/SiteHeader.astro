@@ -326,9 +326,14 @@ const langHref = alternatePath(Astro.url.pathname, other);
 		z-index: 5;
 		display: flex;
 		min-width: 15rem;
+		/* On a short screen the list stops above the bottom edge and scrolls (the header is sticky, so the page cannot). */
+		max-height: calc(100vh - 5.75rem);
+		max-height: calc(100dvh - 5.75rem);
 		flex-direction: column;
 		margin: 0;
 		padding: 0.5rem;
+		overflow-y: auto;
+		overscroll-behavior: contain;
 		list-style: none;
 		border: 1px solid color-mix(in srgb, var(--color-ink) 24%, transparent);
 		border-radius: 1.375rem;
