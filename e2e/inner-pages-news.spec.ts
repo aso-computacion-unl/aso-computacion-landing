@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { newsItem, payload } from '../src/lib/admin-content/test-fixtures';
 import {
@@ -129,4 +130,101 @@ test.describe('news list', () => {
 		await expect(demo.locator('img')).toHaveAttribute('src', /^\/_astro\//);
 		await expect(demo.locator('img')).toHaveAttribute('alt', '');
 	});
+});
+
+test.describe('news post', () => {
+	test('at 1440 the date and share column stays in view while the prose scrolls past', async ({ page }) => {
+		await page.setViewportSize({ width: 1440, height: 900 });
+		await open(page, NEWEST);
+		await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+		await expect(page.locator('header nav a[aria-current="page"]').first()).toHaveAttribute('href', '/novedades');
+		const aside = page.getByRole('complementary', { name: 'Datos de la novedad' });
+		const share = aside.locator('[data-share]');
+		await expect(share).toHaveCount(1);
+		await expect(share.getByRole('link', { name: /WhatsApp/ })).toBeVisible();
+		await expect(share.getByRole('button', { name: 'Copiar enlace' })).toBeVisible();
+
+		const prose = page.locator('main .news-prose');
+		for (const at of [0.4, 0.8]) {
+			await prose.evaluate((element, fraction) => {
+				const rect = element.getBoundingClientRect();
+				window.scrollTo(0, window.scrollY + rect.top + rect.height * fraction - window.innerHeight / 2);
+			}, at);
+			await expect(prose).toBeInViewport();
+			const box = (await share.boundingBox())!;
+			expect(box.y, `share at ${at}`).toBeGreaterThanOrEqual(0);
+			expect(box.y + box.height, `share at ${at}`).toBeLessThanOrEqual(900);
+		}
+	});
+
+	test('at 1440 the prose has the photo over it and «Sigue leyendo» beside it, text only', async ({ page }) => {
+		await page.setViewportSize({ width: 1440, height: 900 });
+		await open(page, NEWEST);
+		const figure = page.locator('main figure');
+		await expect(figure).toHaveAttribute('data-photo', 'admin');
+		await expect(figure.locator('img')).toHaveAttribute('alt', COVER_ALT);
+		const prose = (await page.locator('main .news-prose').boundingBox())!;
+		const related = page.locator('section[aria-labelledby="related-title"]');
+		await expect(related.getByRole('heading', { level: 2, name: 'Sigue leyendo' })).toBeVisible();
+		await expect(related.locator('img')).toHaveCount(0);
+		await expect(related.getByRole('heading', { level: 3 })).toHaveCount(3);
+		const relatedBox = (await related.boundingBox())!;
+		const photo = (await figure.boundingBox())!;
+		expect(relatedBox.x).toBeGreaterThan(prose.x + prose.width);
+		// The photo spans the prose column and the related one.
+		expect(photo.x).toBeLessThanOrEqual(prose.x + 1);
+		expect(photo.x + photo.width).toBeGreaterThanOrEqual(relatedBox.x + relatedBox.width - 1);
+		expect(prose.y).toBeGreaterThan(photo.y + photo.height);
+		// A readable measure.
+		expect(prose.width).toBeLessThan(760);
+
+		// The way back is a visible outlined button at the top; the end keeps only «Ver todas las novedades».
+		const back = page.locator('[data-post-back]');
+		await expect(back).toHaveAttribute('href', '/novedades');
+		await expect(back).toContainText('Todas las novedades');
+		await expect(back).toHaveCSS('border-top-width', '2px');
+		expect((await back.boundingBox())!.height).toBeGreaterThanOrEqual(48);
+		expect((await back.boundingBox())!.y).toBeLessThan(
+			(await page.getByRole('heading', { level: 1 }).boundingBox())!.y,
+		);
+		const end = page.locator('[data-post-end]');
+		await expect(end.getByRole('link')).toHaveCount(1);
+		await expect(end.getByRole('link', { name: /Ver todas las novedades/ })).toHaveAttribute('href', '/novedades');
+		await expect(page.getByRole('main').getByText('Nuevo', { exact: true })).toBeVisible();
+	});
+
+	test('an older post has no NUEVO tag and shows a landing demo photo', async ({ page }) => {
+		await open(page, OLDER);
+		await expect(page.getByRole('main').getByText('Nuevo', { exact: true })).toHaveCount(0);
+		const figure = page.locator('main figure');
+		await expect(figure).toHaveAttribute('data-photo', 'demo');
+		await expect(figure.locator('img')).toHaveAttribute('src', /^\/_astro\//);
+	});
+
+	test('on a phone the share column comes right under the photo, before the prose', async ({ page }) => {
+		await page.setViewportSize({ width: 390, height: 800 });
+		await open(page, NEWEST);
+		const photo = (await page.locator('main figure').boundingBox())!;
+		const share = (await page.locator('main [data-share]').boundingBox())!;
+		const prose = (await page.locator('main .news-prose').boundingBox())!;
+		expect(share.y).toBeGreaterThan(photo.y + photo.height);
+		expect(prose.y).toBeGreaterThan(share.y + share.height);
+	});
+
+	for (const theme of ['dark', 'light'] as const) {
+		test(`a post and the list have no serious or critical axe violations (${theme} theme)`, async ({ page }) => {
+			await page.addInitScript((value) => localStorage.setItem('aso-theme', value), theme);
+			for (const path of ['/novedades/', NEWEST]) {
+				await open(page, path);
+				const { violations } = await new AxeBuilder({ page }).analyze();
+				expect(
+					violations
+						.filter((violation) => ['serious', 'critical'].includes(violation.impact ?? ''))
+						.map(
+							(violation) => `${path} ${violation.id}: ${violation.nodes.map((n) => n.target.join(' ')).join(' | ')}`,
+						),
+				).toEqual([]);
+			}
+		});
+	}
 });
