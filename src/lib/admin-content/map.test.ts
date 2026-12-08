@@ -231,20 +231,6 @@ describe('toBoard (S4)', () => {
 		const [member] = toBoard([{ name: 'Ana Pérez', role: 'Presidenta', photo: image({ alt: '' }) }], ctx);
 		expect(member.photo.alt).toBe('Foto de Ana Pérez');
 	});
-
-	it('attaches playful extras only for names it is given', () => {
-		const fun = { language: 'Go', motto: 'm', demo: true as const };
-		const [ana, luis] = toBoard(
-			[
-				{ name: 'Ana Pérez', role: 'A', photo: image() },
-				{ name: 'Luis Gómez', role: 'B', photo: image() },
-			],
-			ctx,
-			{ 'Ana Pérez': fun },
-		);
-		expect(ana.fun).toEqual(fun);
-		expect('fun' in luis).toBe(false);
-	});
 });
 
 describe('toSite', () => {

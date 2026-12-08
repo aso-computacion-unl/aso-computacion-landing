@@ -62,7 +62,6 @@ const baseline: Baseline = {
 		],
 		pillars: [{ id: 'demo-pillar', word: 'VOZ', title: 'Demo pillar', text: 't', demo: true }],
 		faqItems: [{ topic: 'costo', q: 'Demo?', a: 'Sí.' }],
-		boardFun: { 'Ana Pérez': { language: 'Go', motto: 'm', demo: true } },
 		collage: [photo('stock.jpg')],
 	},
 };
@@ -111,7 +110,6 @@ describe('composeSiteContent: API path', () => {
 		expect(result.timeline.some((e) => e.demo)).toBe(false);
 		expect(result.faqItems).toEqual([]);
 		expect(result.pillars).toEqual([]);
-		expect(result.team.every((m) => !('fun' in m))).toBe(true);
 		expect(result.collage).toEqual([]);
 	});
 
@@ -307,13 +305,6 @@ describe('composeSiteContent: fallback path', () => {
 		expect(compose(fallback()).faqIsDemo).toBe(true);
 		expect(compose(fallback(payload({ events: [] }))).faqIsDemo).toBe(false);
 		expect(compose(api(payload({ faqs: [] }))).faqIsDemo).toBe(false);
-	});
-
-	it('attaches the demo extras to board members by name only', () => {
-		const other = { ...payload().board[0], name: 'Luis Gómez' };
-		const result = compose(fallback(payload({ events: [], board: [payload().board[0], other] })));
-		expect(result.team[0].fun).toMatchObject({ language: 'Go' });
-		expect('fun' in result.team[1]).toBe(false);
 	});
 
 	it('appends the stock collage photos after the event photos', () => {

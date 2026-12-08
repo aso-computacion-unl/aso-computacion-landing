@@ -5,7 +5,7 @@
 import type { Locale } from '../i18n/locales';
 import type { DemoPhotos } from '../lib/admin-content/activity-photo';
 import { activityTypes } from '../lib/admin-content/model';
-import type { BoardFun, FaqItem, Photo, Pillar, SiteCopy, TimelineEntry } from '../lib/admin-content/model';
+import type { FaqItem, Photo, Pillar, SiteCopy, TimelineEntry } from '../lib/admin-content/model';
 
 import colectivoA from '../assets/demo/colectivo-a.jpg';
 import colectivoB from '../assets/demo/colectivo-b.jpg';
@@ -373,19 +373,6 @@ export const demoFaqItems: FaqItem[] = [
 		a: 'Por mensaje directo en nuestras redes, sobre todo Instagram. No tenemos correo público.',
 	},
 ];
-
-// DEMO: playful fields for the "git show" panel, keyed by member name. Invented placeholders, not real answers, and
-// never sent to or read from the admin: the board is name, role and photo only (S4). Never add age, phone, email,
-// ciclo or personal handles here.
-export const demoBoardFun: Record<string, BoardFun> = {
-	'Emilio Jaramillo': { language: 'TypeScript', motto: 'fix: dormir también es un feature', demo: true },
-	'Viviana Córdova': { language: 'Python', motto: 'feat: más café, menos bugs', demo: true },
-	'Miguel Armas': { language: 'Java', motto: 'docs: si no está en el acta, no pasó', demo: true },
-	'Kiara Condoy': { language: 'Rust', motto: 'chore: cuadrar las cuentas, otra vez', demo: true },
-	'Marco Chiliguano': { language: 'JavaScript', motto: 'feat: pulgar arriba para este PR', demo: true },
-	'Alejandro Padilla': { language: 'C++', motto: 'style: código limpio, camisa planchada', demo: true },
-	'Melissa Contento': { language: 'Go', motto: 'fix: el bug era un punto y coma', demo: true },
-};
 
 // English versions of the landing's own copy. Content from the admin (and the demo placeholders standing in for it)
 // stays in Spanish: only the landing's fixed words are translated.

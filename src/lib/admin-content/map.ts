@@ -3,7 +3,6 @@
 import type { ImageMetadata } from 'astro';
 import type { Locale } from '../../i18n/locales';
 import type {
-	BoardFun,
 	FaqCommand,
 	FaqItem,
 	ImpactStat,
@@ -120,13 +119,8 @@ export const toSocials = (socials: readonly PublicSocial[]): Social[] =>
 		...(social.blurb ? { blurb: social.blurb } : {}),
 	}));
 
-// S4: a member is built from name, role and photo and nothing else. `extras` are the landing's own demo placeholders,
-// keyed by name; they never come from the payload.
-export const toBoard = (
-	board: readonly PublicBoardMember[],
-	ctx: MapContext,
-	extras: Record<string, BoardFun> = {},
-): TeamMember[] =>
+// S4: a member is built from name, role and photo and nothing else.
+export const toBoard = (board: readonly PublicBoardMember[], ctx: MapContext): TeamMember[] =>
 	board.map((member) => {
 		const photo = toPhoto(member.photo, ctx);
 		return {
@@ -136,7 +130,6 @@ export const toBoard = (
 				...photo,
 				alt: photo.alt || (ctx.locale === 'en' ? `Photo of ${member.name}` : `Foto de ${member.name}`),
 			},
-			...(Object.hasOwn(extras, member.name) ? { fun: extras[member.name] } : {}),
 		};
 	});
 

@@ -13,7 +13,7 @@ import { shouldRetryLoad } from '../lib/admin-content/refresh';
 import { seatsUrl } from '../lib/registration/seats';
 import { chooseTickets } from '../lib/registration/tickets';
 import fallback from './fallback.json';
-import { demoBoardFun, demoCollage, demoEvents, demoFaqItems, demoPillars, copy } from './site';
+import { demoCollage, demoEvents, demoFaqItems, demoPillars, copy } from './site';
 
 // Flip to true once the board approves the join copy and its `demo` flag is gone: production then fails if it returns.
 const STRICT_JOIN = false;
@@ -62,7 +62,6 @@ function build(locale: Locale) {
 				events: demoEvents,
 				pillars: demoPillars,
 				faqItems: demoFaqItems,
-				boardFun: demoBoardFun,
 				collage: demoCollage,
 			},
 		},

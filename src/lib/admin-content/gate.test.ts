@@ -171,7 +171,7 @@ describe('forum copy marked demo', () => {
 });
 
 describe('detectDemoContent', () => {
-	const clean = { timeline: [{}], pillars: [{}], faq: { demo: false }, team: [{}] };
+	const clean = { timeline: [{}], pillars: [{}], faq: { demo: false } };
 
 	it('finds nothing in real content', () => {
 		expect(detectDemoContent([clean])).toEqual([]);
@@ -182,8 +182,7 @@ describe('detectDemoContent', () => {
 			timeline: [{ demo: true }],
 			pillars: [{ demo: true }],
 			faq: { demo: true },
-			team: [{ fun: { language: 'x', motto: 'y', demo: true } }],
 		};
-		expect(detectDemoContent([dirty, dirty])).toEqual(['events', 'pillars', 'faq', 'board']);
+		expect(detectDemoContent([dirty, dirty])).toEqual(['events', 'pillars', 'faq']);
 	});
 });
