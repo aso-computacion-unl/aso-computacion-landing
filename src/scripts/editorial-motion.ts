@@ -11,7 +11,7 @@
 import type { gsap } from 'gsap';
 import type { ScrollTrigger } from 'gsap/ScrollTrigger';
 import type { SplitText } from 'gsap/SplitText';
-import { dealTilt, magnetOffset, trackHead, trackScroll } from './editorial';
+import { dealTilt, magnetOffset, stageFits, trackHead, trackScroll, US_PIN_TOP } from './editorial';
 import { playIntro } from './intro';
 import type { MotionPlan } from './motion-policy';
 
@@ -39,7 +39,8 @@ const RISE = 135;
 const ROLL = 6;
 
 // Where the Actividades track and the Nosotros stage pin: a wide screen, tall enough for the pinned track and every link
-// on it (shorter, the list stays) and not so tall it would show the whole list anyway.
+// on it (shorter, the list stays) and not so tall it would show the whole list anyway. The Nosotros stage's two columns
+// start at the same 64rem (`.us-stage` in global.css): keep the two widths together.
 const PIN_QUERY = '(min-width: 64rem) and (min-height: 50rem) and (max-height: 87.5rem)';
 
 // What rises in after the hero's headline and photo; its pre-motion state is in global.css.
@@ -331,17 +332,21 @@ function activitiesTrack({ gsap }: EditorialKit) {
 // take turns, one at a time. The lines of the one leaving rise out of their masks while the next one's rise in, its label
 // and text fade, the framed photo crossfades and a bar with a counter follows. Nothing in the stage takes focus, so the
 // keyboard has nothing to reach; all the pillars stay in the page for assistive technology.
-function usStage({ gsap }: EditorialKit) {
+// It only pins when the copy fits below the pin line (`stageFits`): a long pillar from the admin keeps the static layout,
+// where the page scrolls through every line. The fit is measured again after every ScrollTrigger refresh (a resize, a
+// zoom, the fonts arriving), and the stage pins or unpins when the answer changes.
+function usStage({ gsap, ScrollTrigger }: EditorialKit) {
 	const section = q<HTMLElement>('[data-us]');
 	const stage = q<HTMLElement>('[data-us-stage]', section ?? document);
 	const items = qa<HTMLElement>('[data-us-item]', stage ?? document);
-	if (!section || !stage || items.length < 2) return;
+	const copy = q<HTMLElement>('.us-copy', stage ?? document);
+	if (!section || !stage || !copy || items.length < 2) return;
 	const pics = qa<HTMLElement>('.us-pic', stage);
 	const bar = q<HTMLElement>('[data-us-bar]', stage);
 	const counter = q<HTMLElement>('[data-us-at]', stage);
 	const lines = (item: HTMLElement) => qa('.us-ln > span', item);
 	const quiet = (item: HTMLElement) => qa('.us-no, .us-text', item);
-	gsap.matchMedia().add(PIN_QUERY, () => {
+	const pin = () => {
 		section.classList.add('is-pin');
 		items.forEach((item, index) => {
 			if (!index) return;
@@ -354,7 +359,7 @@ function usStage({ gsap }: EditorialKit) {
 			defaults: { ease: 'power2.inOut' },
 			scrollTrigger: {
 				trigger: stage,
-				start: 'top 15%',
+				start: `top ${US_PIN_TOP * 100}%`,
 				end: `+=${(items.length - 1) * 110}%`,
 				pin: true,
 				scrub: 0.6,
@@ -388,6 +393,37 @@ function usStage({ gsap }: EditorialKit) {
 		return () => {
 			section.classList.remove('is-pin');
 			if (counter) counter.textContent = '01';
+		};
+	};
+	gsap.matchMedia().add(PIN_QUERY, () => {
+		let pinned: gsap.Context | null = null;
+		// The copy's height in the pinned layout, pinned or not.
+		const fits = () => {
+			const was = section.classList.contains('is-pin');
+			section.classList.add('is-pin');
+			const fit = stageFits(copy.offsetHeight, window.innerHeight);
+			section.classList.toggle('is-pin', was);
+			return fit;
+		};
+		const unpin = () => {
+			if (pinned && !pinned.isReverted) pinned.revert();
+			pinned = null;
+		};
+		// True when the stage pinned or unpinned.
+		const sync = () => {
+			if (fits() === Boolean(pinned)) return false;
+			if (pinned) unpin();
+			else pinned = gsap.context(pin);
+			return true;
+		};
+		sync();
+		const recheck = () => {
+			if (sync()) ScrollTrigger.refresh();
+		};
+		ScrollTrigger.addEventListener('refresh', recheck);
+		return () => {
+			ScrollTrigger.removeEventListener('refresh', recheck);
+			unpin();
 		};
 	});
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEAL_TILTS, dealTilt, magnetOffset, trackHead, trackScroll } from './editorial';
+import { DEAL_TILTS, dealTilt, magnetOffset, stageFits, trackHead, trackScroll, US_PIN_TOP } from './editorial';
 
 describe('dealTilt', () => {
 	it('alternates the tilt of the cards dealt in, repeating after each set', () => {
@@ -34,6 +34,25 @@ describe('trackScroll', () => {
 		expect(trackScroll(9000, 2000, 1000, 500, 3300)).toBe(3300);
 		// A track that fits needs no slide: its stops show at the start of the pin.
 		expect(trackScroll(800, 0, 1000, 500, 900)).toBe(500);
+	});
+});
+
+describe('stageFits', () => {
+	it('pins a stage whose copy ends inside the viewport below the pin line', () => {
+		expect(stageFits(500, 900)).toBe(true);
+		// Exactly to the bottom edge still shows every line.
+		expect(stageFits(900 * (1 - US_PIN_TOP), 900)).toBe(true);
+	});
+
+	it('keeps the stage static when the copy runs past the bottom edge', () => {
+		// A 2000-character pillar in its narrow column: far taller than the room below the pin line.
+		expect(stageFits(1600, 900)).toBe(false);
+		expect(stageFits(900 * (1 - US_PIN_TOP) + 1, 900)).toBe(false);
+	});
+
+	it('rechecks against the viewport it is given: copy that fits a tall window may not fit a short one', () => {
+		expect(stageFits(700, 900)).toBe(true);
+		expect(stageFits(700, 800)).toBe(false);
 	});
 });
 

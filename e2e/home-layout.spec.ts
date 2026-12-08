@@ -475,6 +475,37 @@ test.describe('the Nosotros stage', () => {
 		});
 	});
 
+	// The narrowest and shortest screen that pins (PIN_QUERY in editorial-motion.ts): the stage pins in its two columns,
+	// the same 64rem where global.css lays them out, and the copy of every pillar shows inside the viewport.
+	test.describe('at the smallest screen that pins', () => {
+		test.use({ viewport: { width: 1024, height: 800 } });
+
+		test('pins in two columns with every pillar inside the viewport', async ({ page }) => {
+			await page.goto('/');
+			await page.waitForFunction(() => document.documentElement.dataset.motionReady === 'true');
+			await expect(page.locator('#nosotros')).toHaveClass(/\bis-pin\b/);
+			const media = (await page.locator('#nosotros .us-media').boundingBox())!;
+			const copy = (await page.locator('#nosotros .us-copy').boundingBox())!;
+			expect(copy.x).toBeGreaterThanOrEqual(media.x + media.width);
+			// Scroll to where the stage is held, then check each pillar's whole box against the viewport.
+			const start = await page
+				.locator('#nosotros .pin-spacer')
+				.evaluate((node) => node.getBoundingClientRect().top + scrollY - innerHeight * 0.15);
+			await page.evaluate((at) => window.scrollTo({ top: at + 10, behavior: 'instant' }), start);
+			await page.waitForTimeout(250);
+			const boxes = await pillars(page).evaluateAll((items) =>
+				items.map((item) => {
+					const box = item.getBoundingClientRect();
+					return { top: box.top, bottom: box.bottom };
+				}),
+			);
+			for (const box of boxes) {
+				expect(box.top).toBeGreaterThanOrEqual(0);
+				expect(box.bottom).toBeLessThanOrEqual(800);
+			}
+		});
+	});
+
 	for (const [label, options] of [
 		['with reduced motion', { reducedMotion: 'reduce' as const, viewport: { width: 1440, height: 900 } }],
 		['on a phone', { viewport: { width: 390, height: 844 } }],

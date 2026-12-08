@@ -31,6 +31,17 @@ export function trackHead(progress: number, distance: number, width: number) {
 	return { scale, x: progress * distance + width * scale };
 }
 
+// Where the pinned Nosotros stage holds its top, as a fraction of the viewport's height down from its top.
+export const US_PIN_TOP = 0.15;
+
+// Whether the pinned Nosotros stage shows all of its copy (the intro, the counter and the tallest pillar, as laid out
+// pinned): held `US_PIN_TOP` down the viewport, it must end inside it. When it does not, a pillar's lower lines would
+// never come into view, so the stage stays static and the page scrolls through it. (The photo frame is capped at 66vh in
+// global.css, so it always fits.)
+export function stageFits(copy: number, viewport: number) {
+	return viewport * US_PIN_TOP + copy <= viewport;
+}
+
 // The page scroll at which a stop of the pinned track (`left`, its offset along the track) shows a little in from the
 // left edge: the track slides `distance` while the page scrolls from `start` to `end`.
 export function trackScroll(left: number, distance: number, width: number, start: number, end: number) {
