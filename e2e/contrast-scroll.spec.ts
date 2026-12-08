@@ -4,8 +4,8 @@ import { expect, test } from '@playwright/test';
 // Production once showed a single `color-contrast` hit mid-scroll. Scan the page with motion on, at several scroll
 // positions, in both themes, once each entrance has settled (axe reads an element mid-entrance at its blended opacity,
 // which is a false alarm for text that is half transparent for a few hundred milliseconds). The one hit that does
-// reproduce is the footer wordmark, which fades in with the scroll (scrubbed) until the page ends: it is arriving by design,
-// so it alone is left out (the footer's links and text are still scanned).
+// reproduced was the footer wordmark, whose letters arrive with the scroll (scrubbed) until the page ends: arriving by
+// design, so it alone is left out (the footer's links and text are still scanned).
 test.setTimeout(90_000);
 
 for (const theme of ['dark', 'light'] as const) {

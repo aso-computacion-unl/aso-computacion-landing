@@ -16,7 +16,6 @@ import {
 	type MapContext,
 } from './map';
 import type {
-	BoardFun,
 	FaqCommand,
 	FaqItem,
 	ImpactStat,
@@ -43,8 +42,6 @@ export interface Baseline {
 		events: Omit<TimelineEntry, 'kind'>[];
 		pillars: Pillar[];
 		faqItems: FaqItem[];
-		// Playful "git show" extras keyed by member name. Invented, so never sent to or taken from the admin (S4).
-		boardFun: Record<string, BoardFun>;
 		// Stock photos that only fill out the Join collage.
 		collage: Photo[];
 	};
@@ -118,7 +115,7 @@ export function composeSiteContent(options: {
 	const upcoming = entries.filter((entry) => entry.kind === 'upcoming');
 	const history = entries.filter((entry) => entry.kind !== 'upcoming');
 
-	const team = toBoard(content.board, ctx, withDemo ? baseline.demo.boardFun : {});
+	const team = toBoard(content.board, ctx);
 	const timeline = [
 		baseline.anchors.next,
 		...upcoming,

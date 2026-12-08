@@ -1,4 +1,4 @@
-> Referencia técnica de la landing: cómo se arma el contenido, el fallback y el mapeo. Para empezar, lea el [README](../README.md).
+> Referencia técnica de la landing: cómo se arma el contenido, el fallback y el mapeo. Para empezar, lea el [README](../README.md); los diagramas están en [ARQUITECTURA.md](ARQUITECTURA.md).
 
 # ASO Computación — Landing Page
 
@@ -99,10 +99,10 @@ function run once per build from `src/data/content.ts`):
 | Production with `ALLOW_CONTENT_FALLBACK=1` | yes | continues, multi-line `[content-gate] WARNING` |
 | Anything else: local, GitHub CI, Pages preview branches | yes | continues, multi-line `[content-gate] WARNING` with the reason |
 
-"Demo content" is what the composed pages would render with a demo flag: events, pillars, FAQ or
-board extras. Only the admin host is ever printed, never the path, query or a token. Two blocks of
+"Demo content" is what the composed pages would render with a demo flag: events, pillars or FAQ
+(`detectDemoContent` in `gate.ts`). Only the admin host is ever printed, never the path, query or a token. Two blocks of
 landing-owned copy are still flagged `demo`: the join section (`join` in `src/data/site.ts`, pending board approval) and the
-forum teaser's example threads (`forum`, see "Forum teaser" below). Each is reported as a separate
+forum section's example threads (`forum`, see "Forum section" below). Each is reported as a separate
 `[content-gate] Note` and does not fail production until its switch, `STRICT_JOIN` or `STRICT_FORUM` in `src/data/content.ts`,
 is turned on (see [DEPLOY.md](DEPLOY.md#when-the-admin-is-down) for the runbook).
 
@@ -122,18 +122,23 @@ admin is expected to be down; `pnpm test` checks that it is valid and that its i
 Placeholder (demo) content lives in `src/data/site.ts`. The admin-backed placeholders are shown **only on the fallback
 path** (a production build refuses that path, see above): demo events are merged into the timeline by date, and demo FAQ items and pillars fill
 in while the snapshot has none. When the admin answers, its content is the whole truth: a
-section with nothing to show is left out. The two landing-owned demo blocks, the join section and the forum teaser's example
+section with nothing to show is left out. One exception, on every build: a past activity without an admin photo and a
+Novedades story on the home without a cover show a landing demo photo (no alt text, `aria-hidden`), until the admin adds one (see
+[ARQUITECTURA.md](ARQUITECTURA.md#photos-the-admin-wins)). The two landing-owned demo blocks, the join section and the forum section's example
 threads, render on every build with a "demo" tag until they are approved or replaced (see the gate above).
 
-### Forum teaser
+### Forum section
 
 The *Foro* section (`src/components/Forum.astro`, after Novedades) is a door to the forum, which lives on the admin, not a
-forum. It shows three example thread titles (category and title, no tabs, no feed and no script), each a link to the forum, a
-"Ver todos los hilos" button and the sign-in card with "Entrar con Google", the only way in. The threads are invented,
-`forum.demo: true` in `src/data/site.ts`, tagged "demo" (`STRICT_FORUM` in `src/data/content.ts` makes production refuse them once it is turned on). The button
-opens `<admin>/foro` in a new tab (`forumUrl` in `src/lib/admin-content/forum.ts`, built from the admin's origin in
-`src/data/content.ts`); with no known or safe admin origin the button is left out (fail closed, like the registration links).
-The landing sends nothing to the forum and holds no sign-in.
+forum. It is a navy band in two columns (navy in both themes): at the left the call «Pregunta, / propón, / arma equipo»
+over the **"Entrar con Google"** button and the note that the first sign-in creates the account with the `@unl.edu.ec`
+address; at the right, over a photo (`src/assets/forum/lab-atardecer.jpg`), a count line ("3 hilos · 3 categorías"),
+**three example threads** as cards (category and title, no tabs, no feed, no script) and two links, "+ Nuevo hilo" and
+"Ver todos los hilos". The sign-in, every thread and both links open `<admin>/foro` in a new tab (`forumUrl` in
+`src/lib/admin-content/forum.ts`, built from the admin's origin in `src/data/content.ts`); with no known or safe admin
+origin they are left out and the thread titles are plain text (fail closed, like the registration links). The threads are
+invented, `forum.demo: true` in `src/data/site.ts`, tagged "demo" (`STRICT_FORUM` in `src/data/content.ts` makes
+production refuse them once it is turned on). The landing sends nothing to the forum and holds no sign-in.
 
 ### How the admin content maps to the page
 
@@ -149,11 +154,11 @@ The landing sends nothing to the forum and holds no sign-in.
 - **News** (`news`, newest `publishedAt` first) become the Novedades section of the home, the
   `/novedades` list and one page per item. See "News" below.
 - **Socials** `platform` picks a Simple Icons glyph; an unknown platform gets a generic one.
-- **Pillars** without an image show the isotype tile.
+- **Pillars** without an image show the isotype in their frame (`src/components/About.astro`).
 - **Social proof** (`impact`, `testimonials`, `sponsors`, S9). All three are validated and mapped
-  (`validate.ts`, `compose.ts`), but **the Taquilla home renders only the sponsors**, as *Aliados* (the
-  last section, `src/components/Sponsors.astro`: logos on a white tile, wrapped in an external link only when
-  the sponsor has an https `url`). The *Impacto* (big numbers) and *Testimonios* (quote cards) sections of the
+  (`validate.ts`, `compose.ts`), but **the home renders only the sponsors**, as *Aliados* (the
+  last section, `src/components/Sponsors.astro`: a hairline grid, two cells a row on a phone and four from 1025 px, each
+  logo on a white plate so it reads in either theme, the cell a link only when the sponsor has an https `url`). The *Impacto* (big numbers) and *Testimonios* (quote cards) sections of the
   first version are gone from the page: `HomePage.astro` has no component for them, and
   `e2e/built-from-admin.spec.ts` asserts that `#impacto` and `#testimonios` never exist even when the admin sends
   both. The keys stay in the contract, so an admin that still sends them keeps working. The keys are additive to
@@ -162,9 +167,9 @@ The landing sends nothing to the forum and holds no sign-in.
   alt text and be Cloudinary images, a sponsor link must be https, and each list holds at most 50 entries; anything
   else makes the whole payload invalid. Only the documented keys are copied, so nothing else about a person can reach
   the page. There is **no demo set**: the fallback snapshot has none, so the fallback build (and CI's axe and
-  Lighthouse runs) never show Aliados; `e2e/built-from-admin.spec.ts` builds against a mock admin to cover it. The
-  section is static (no scroll animation), so reduced motion needs nothing; only the hover lift of a linked logo sits
-  behind `prefers-reduced-motion`. It has no header link.
+  Lighthouse runs) never show Aliados; `e2e/built-from-admin.spec.ts` builds against a mock admin to cover it. With
+  motion only its heading rises; the grid itself does not move, and a linked cell just tints on hover. It has no header
+  link.
 - **FAQ**: the home shows the FAQ as a plain accordion (`src/components/Faq.astro`, one `<details>` per question), so the
   section, and its nav link, are left out when there are no items. Each `faqs[]` item may still carry a `command` (without
   one the topic is the question as a slug, cut at 28 characters, `TOPIC_MAX` in `map.ts`) and the payload's `commands` (id,
@@ -175,9 +180,9 @@ The landing sends nothing to the forum and holds no sign-in.
   ticket's action, its live seats, the `.ics` link and the Event JSON-LD to upcoming events. See "Event registration" below.
   The keys are additive to `version` 1: an event from an admin that predates them reads as `null` in all three and shows
   none of it.
-- **Settings** `tagline`, `description` and `about` replace the landing copy when present. `about` is Nosotros' statement:
-  its key phrases (`aboutStatement.accents` in `src/data/site.ts`) are painted in sky, and a text over 120 characters drops
-  from display type to the lead size. Without it the statement is the short fallback sentence in `site.about`.
+- **Settings** `tagline`, `description` and `about` replace the landing copy when present (`toSite` in `map.ts`). The
+  tagline and description feed the page title and meta description. `about` is validated and mapped, but no section renders
+  it any more: Nosotros shows the manifesto and the pillars only.
 - **Photos**: admin images are plain `<img>` tags served by Cloudinary. The build inserts a
   delivery transformation after `/image/upload/` (`f_auto,q_auto,c_limit,w_<n>`, see
   `src/lib/admin-content/cloudinary.ts`) and writes a `srcset` with two or three widths, the
@@ -236,16 +241,19 @@ shows no registration, no calendar link and no structured data.
 
 | Admin says | The ticket (Inscripciones) shows |
 | --- | --- |
-| `registration: null` (mode none, or an older admin) | A **pase libre**: no seats, no action, only its calendar link. |
+| `registration: null` (mode none, or an older admin) | A free pass, **"Entrada libre"** in the stub: no seats, no action, only its calendar link. |
 | `mode: "unl"` | "Boleto 00N", "Con cuenta UNL" and the action "Inscribirme" to `<admin>/inscripciones/<slug>` (same tab). The student signs in with their UNL account there. |
 | `mode: "open"` | The same ticket, "Con formulario": the action goes to the same page, where the open form (name, email, career, semester, Turnstile) lives. |
 | `capacity`, `deadline` | The capacity before the seats arrive, and "Cierra en N días · <date> (hora de Ecuador)" (or "Sin fecha límite"). |
-| a `deadline` already passed at build time, or by the visitor's clock | "Inscripciones cerradas" and an action that goes nowhere (`aria-disabled`, no `href`). The page is built ahead of time, so `src/scripts/ticket-deadline.ts` checks again in the browser. |
-| `calendarUrl` | "Añadir al calendario · .ics", a link to the admin's file (it sends `Content-Disposition: attachment`). |
+| a `deadline` already passed at build time, or by the visitor's clock | "Inscripciones cerradas" and **no sign-up action**: the "Inscribirme" link and the deadline line are hidden. The page is built ahead of time, so `src/scripts/ticket-deadline.ts` checks again in the browser. |
+| the live seats say `full` or `closed` | "Sin cupos" or "Inscripciones cerradas", and the action goes the same way (`closeTicket` in `src/scripts/ticket.ts`). |
+| `calendarUrl` | "Guardar en mi calendario", a link to the admin's `.ics` file (it sends `Content-Disposition: attachment`), on every ticket that has one. |
 
-The cards of **Actividades** link to their ticket ("Ver el boleto de inscripción", `#inscripciones-<slug>`) and offer the
-calendar file; they hold no form either. Every link to a ticket action or a calendar file ends, for assistive technology, with
-the activity's title, so a list of links tells the tickets apart.
+The upcoming stops of **Actividades** link to their ticket ("Ver el boleto de inscripción", or "Ver el boleto" for a free
+one, `#inscripciones-<slug>`); they hold no form and no calendar link. So do the hero's mini ticket, the ribbon and the
+next-activity bar. Every ticket action, calendar link and Actividades link to a ticket ends, for assistive technology,
+with the activity's title (the mini ticket, the ribbon and the bar show the title as text), so a list of links tells the
+tickets apart.
 
 `src/lib/admin-content/timeline.ts` builds the page URL with `eventUrl()` (`src/lib/admin-content/forum.ts`) from the admin's
 origin and the event's slug; the payload's own `url` / `endpoint` are only where that origin is read from. A registration with no
@@ -306,9 +314,12 @@ invalid, so the build falls back:
 
 Where it shows up:
 
-- **Home**: a "Novedades" section after Actividades, a teaser (`src/components/News.astro`): the 3 most recent items as a
-  plain list (date, title and arrow, each row linking to its post; `HOME_NEWS_COUNT` in `news.ts`; the landing sorts by
-  `publishedAt`, newest first, ties keep the API order) and one button to `/novedades`, which has the rest. It is left out when there are no news, and so is the "Novedades" nav link.
+- **Home**: a "Novedades" section after Actividades, a front page (`src/components/News.astro`): a masthead («Lo /
+  último», the date of the newest post, a link to `/novedades`), then the 3 most recent items (`HOME_NEWS_COUNT` in
+  `news.ts`; sorted by `publishedAt`, newest first, ties keep the API order), the newest as the lead story and the next two
+  beside it. Each story is one link to its post with its photo: the admin's `cover`, or a landing demo photo by list
+  position while the post has none (`newsPhoto` in `src/lib/admin-content/news-photo.ts`). The section is left out when
+  there are no news; the "Novedades" nav link stays, since `/novedades` always exists.
 - **`/novedades`**: every item. **`/novedades/<slug>`**: one static page per item, built by
   `getStaticPaths` from the resolved content, with its own `<title>`, meta description (the
   summary) and share image (the cover). The post ends with "Sigue leyendo" / "Keep reading": up to 3
@@ -351,12 +362,32 @@ Coverage thresholds (statements 59, branches 66, functions 62, lines 59) live in
   violation fails, and the failure prints the rule and the offending elements.
 - `motion-loading.spec.ts`: which motion chunks a desktop, a touch screen and a reduced-motion visitor download; also that
   the ribbon and every looping animation stop off screen.
-- `home-layout.spec.ts`, `activities-opener.spec.ts` and `home-terminals.spec.ts`: the story-first section order and that the
-  nav links follow it, the type scale (one size for every section title, no split words, no sideways scroll at 320 px, 44 px
-  targets), the polish rules (plain kicker and statement in Nosotros, no role chips, no Redes sticker, titles-only Ideas steps,
-  upcoming cards without hora/lugar/para, no empty filter), the short hero (headline, shortcuts and ribbon, no pin), the opener
-  of Actividades with its split trunk, the old activities folded behind a disclosure, and the news and forum teasers. The news
-  cases skip on a fallback build (it has no news).
+- `home-layout.spec.ts`: the story-first section order and that the nav links follow it, the type scale (one size for every
+  section title but the three smaller ones of Ideas, Foro and FAQ, no split words, no sideways scroll at 320 px, 44 px
+  targets, at most nine text sizes), the polish rules (Nosotros reads its title then the pillars beside the photo, the
+  board lists each role once, no Redes sticker, titles-only Ideas steps, upcoming stops without hora/lugar/para, no empty
+  filter), the Actividades track (every activity listed, none folded away; the filters dim other types; without JS every
+  stop stays and the chips go), the footer wordmark, the hero shortcuts, the mini ticket and the ribbon (only its first set
+  is reachable, it pauses under the pointer and stands still with reduced motion), and the Nosotros stage.
+- `activities-opener.spec.ts`: the hero (headline, photo, shortcuts, the phone order) and the Actividades track: founding to
+  HEAD to what comes next, the next activity pointing to its ticket, the pin and slide on a wide screen with motion (the
+  keyboard reaches every link, each one on screen), the static list under reduced motion and on a phone.
+- `home-terminals.spec.ts`: the news teaser (at most three posts and the link to the news page; skips on a fallback build,
+  which has no news) and the forum section (at most three example threads beside the call, every link to the admin's
+  forum, the phone layout, the same markup without JS).
+- `intro.spec.ts`: the intro plays once per session, ends before the reveal fallback and hands over to the hero, counts up
+  to this year, any key lifts it, a click goes through it, a `#hash` visit and reduced motion never get it.
+- `next-bar.spec.ts`: the next-activity bar shows after the hero, hides by its ticket and the footer, never covers the
+  focused element, fits a phone and never shows without JS (it skips when the build has nothing upcoming).
+- `privacy.spec.ts`: the footer links to the privacy policy.
+- `site-header.spec.ts`: the header menu closes with a link, Escape or a click outside, and the scroll-spy marks the track and
+  the menu alike.
+- `hero-layout.spec.ts`, `hero-a11y.spec.ts` and `hero-reveal.spec.ts`: the photo frame reaches from the headline row to
+  the mini ticket on a wide screen, axe after the hero entrance in both themes, and the 3 s reveal when the motion chunks
+  arrive late.
+- `entrances.spec.ts` and `contrast-scroll.spec.ts`: the tickets and the forum's sign-in and threads wait behind
+  `html.motion`, the news, board and ideas photos wait closed, and all of them arrive; no contrast violation while
+  scrolling with motion, in both themes.
 - `audit-landing.spec.ts`: the 2026-10-29 platform audit on the built site: four widths (320, 390, 768, 1440) on the four
   home and news pages, keyboard and focus, reduced motion, the 404, a clean console, links that leave the page, the FAQ accordion,
   the language switch and the forum links (only the admin's `/foro`). With `AUDIT_LIVE_URL` set it also visits a running dev
@@ -377,8 +408,11 @@ These build the site again against a mock admin (`e2e/support/admin-site.ts`, in
   singular, full, closed, no capacity, an answer that is not the contract, offline, slow, no change of height), the `.ics`
   links, the `Event` JSON-LD and its offers, an admin without the S8 keys, links on another origin (left out, build warning)
   and axe in both themes with live, full and closed seats. Events are dated relative to the day of the run.
-- `moments.spec.ts`: the two small moments (networks in the hero, the decrypting Novedades title), which need an admin with
-  tickets and news; each is still under reduced motion and none shifts the page.
+- `editorial-b.spec.ts`: the tickets (one list of strips, ink on paper, the calendar link's name, no sideways scroll on a
+  phone), the news front page and the forum band (layout, every link to the admin's forum in a new tab, the focus ring,
+  the static markup without JS, the entrance with motion).
+- `moments.spec.ts`: the hero's mini ticket and the ribbon's next activity, and the Novedades title rising out of its masks
+  (simply there under reduced motion), which need an admin with tickets and news.
 - `audit-landing-content.spec.ts`: content a real admin could send: the longest values the validator accepts, text with no
   break point, images that never load, empty lists and failing seats.
 - `audit-landing-dev.spec.ts`: `astro dev` started while the admin is down serves the fallback, then the admin's content on
@@ -400,8 +434,8 @@ First time: `pnpm exec playwright install chromium`. To see what the home page d
 ## Editing content
 
 Real content is edited in the admin. What stays in code (`src/data/site.ts`): the hero and
-manifesto copy, the nav, the ribbon, the contribute section, the forum teaser, the three structural timeline
-entries and the demo placeholders. Sections are rendered in `src/views/HomePage.astro`; the news pages
+manifesto copy, the nav, the ribbon, the contribute section, the forum section's call and threads, the three structural
+timeline entries and the demo placeholders (events, pillars, FAQ, the Ideas photo row, the activity and news photos). Sections are rendered in `src/views/HomePage.astro`; the news pages
 are `src/views/NewsIndexPage.astro` and `src/views/NewsPostPage.astro`.
 
 ## The home page
@@ -409,45 +443,57 @@ are `src/views/NewsIndexPage.astro` and `src/views/NewsPostPage.astro`.
 The home is story first: who we are comes right after the hero, then the agenda (sign up, activities, news), then the forum
 and the board, and the questions and ways to take part last. The order is fixed in `src/views/HomePage.astro` and checked by
 `e2e/home-layout.spec.ts`; a section marked \* is left out when it has nothing to show, and the header links follow the same
-order (`navLinks` in `src/data/site.ts`). Section kickers are plain words ("Nosotros", "Próximas fechas", ...); the
-terminal voice stays in three places: the hero's `ping`, the Actividades opener and its `git log --grep=` filters, and the
-`git show` panels of the board.
+order (`navLinks` in `src/data/site.ts`). Before the header comes the intro curtain and after `<main>` the next-activity
+bar (`src/components/Intro.astro`, `src/components/NextBar.astro`). Section kickers are plain words ("Nosotros",
+"Inscripciones", ...); the terminal voice is down to two labels on the home: `git log --grep=` before the Actividades
+filters and `$ whoami` in the footer credit. The same map, as a diagram with the header, its scroll-spy and the bar, is in
+[ARQUITECTURA.md](ARQUITECTURA.md#the-home-page-map).
 
 | # | Section (id) | Source |
 |---|--------------|--------|
-| 1 | Hero (`top`): headline, lede, three ticket-shaped shortcuts and the network moment | `site.ts` (the shortcuts point at sections that render) |
+| 1 | Hero (`top`): meta strip, headline in three lines, two actions ("Ver inscripciones", "Pregunta en el foro"), a mini ticket of the nearest activity and the framed photo | `site.ts` headline, `ui.ts`, admin events (the actions and the mini ticket point at sections that render) |
 | 2 | Ribbon: next activities, the forum and Instagram, built from the tickets | `site.ts`, admin events |
-| 3 | Nosotros (`nosotros`): manifesto, a statement with a facts line, and the pillars | admin `settings.about` (fallback `site.about`), `site.ts` (`aboutStatement`), admin pillars |
-| 4 | Inscripciones (`inscripciones`)\*: one ticket per upcoming activity, live seats | admin events |
-| 5 | Actividades (`actividades`): opener, then the planned lane and the history; filters only for types that have entries | admin events + `site.ts` anchors |
-| 6 | Novedades (`novedades`)\*: the three latest posts and a button to `/novedades` | admin news |
-| 7 | Foro (`foro`): the forum teaser | `site.ts`, link to the admin |
-| 8 | Directiva (`directiva`)\*: the board | admin board |
-| 9 | FAQ (`faq`)\*: a plain accordion | admin FAQ |
-| 10 | Ideas (`ideas`): the contribute section, the four steps by title | `site.ts` (demo until approved) |
-| 11 | Redes (`redes`)\*: socials | admin socials |
-| 12 | Aliados (`aliados`)\*: sponsors | admin sponsors |
+| 3 | Nosotros (`nosotros`): the manifesto as the title, then the pillars beside a framed photo (pinned on a wide screen) | `site.ts` (`manifesto`), admin pillars |
+| 4 | Inscripciones (`inscripciones`)\*: one ticket per upcoming activity, live seats, the call to the admin's list of events | admin events |
+| 5 | Actividades (`actividades`): the track from the founding to what comes next; filters only for types that have entries | admin events + `site.ts` anchors |
+| 6 | Novedades (`novedades`)\*: a front page of the three latest posts and a link to `/novedades` | admin news |
+| 7 | Foro (`foro`): navy band, the call, the Google sign-in and three example threads | `site.ts`, links to the admin |
+| 8 | Directiva (`directiva`)\*: grayscale portraits with name and role, and how many they are | admin board |
+| 9 | FAQ (`faq`)\*: the title at the left, a plain accordion at the right, a link to ask in the forum | admin FAQ |
+| 10 | Ideas (`ideas`): the sky band, the four ways to take part by title, a row of photos | `site.ts` (demo until approved), admin event photos |
+| 11 | Redes (`redes`)\*: one row per social profile | admin socials |
+| 12 | Aliados (`aliados`)\*: a hairline grid of sponsor logos | admin sponsors |
 
-**Type scale.** There are eight font sizes and nothing else: Tailwind's defaults are cleared (`--text-*: initial`) and
-`src/styles/global.css` defines `display`, `section`, `title`, `lead`, `body`, `secondary`, `label` and `small` as the only
-`text-*` utilities. Every section title uses `section`. Titles are Mona Sans expanded (`font-display`, 125% width); the
-Audiowide face (`font-brand`) is kept for the wordmark only (header and 404). Body text is Mona Sans at normal width, and dates,
-branch names and hashes use Geist Mono.
+**Type scale.** There are nine font sizes and nothing else: Tailwind's defaults are cleared (`--text-*: initial`) and
+`src/styles/global.css` defines `display`, `giant`, `section`, `title`, `lead`, `body`, `secondary`, `label` and `small` as the
+only `text-*` utilities (the comment above them says what each is for). Every section title uses `giant`, except the
+titles of Ideas, Foro and FAQ, which use `section` (`e2e/home-layout.spec.ts`). Two sizes are fitted to their box instead:
+the hero headline and the footer wordmark. Titles are Mona Sans expanded (`font-display`, 125% width), and so is the footer
+wordmark; the Audiowide face (`font-brand`) only sets the site name on the 404. Body text is Inter (`font-sans`), and dates, labels and hashes
+use Geist Mono (`font-mono`). The colour roles and fonts are summed up in
+[ARQUITECTURA.md](ARQUITECTURA.md#visual-system).
 
-**Hero and the Actividades opener.** The hero is about one screen and has no scroll pin. The isotype animation that used to open
-the page now opens Actividades: over a tall run (`html.motion .op`) a CSS-`position: sticky` stage (`.op-stage`) plays the
-isotype growing, its brackets sliding off and its cursor thinning into a stem that lands on the trunk, which then splits into
-the planned lane (dotted) and the history (solid; stacked on phones). There is no JS pin, so touch scrolling stays native and
-the browser bars cannot make it jump. Without motion (reduced motion, or the script failing) it is its static end state.
-The older entries of the history fold into a plain `<details>` that opens without JS.
+**Hero.** The hero is about one screen and has no scroll pin: a meta strip, the headline in three masked lines with a blinking
+cursor, the two actions, the mini ticket of the nearest activity and the framed community photo (below the actions on a
+phone). With motion, once the intro's curtain opens, the lines rise and the frame opens
+(`src/scripts/editorial-motion.ts`); without it, it is static. The intro (once per session, never for a `#hash` visit or
+under reduced motion) is described in [ARQUITECTURA.md](ARQUITECTURA.md#the-intro-then-the-hero).
 
-**Two small moments** (`src/scripts/moments.ts`, imported by `ui.ts` only on a page that has one): a network graph behind the
-hero shortcuts (screens of 1180 px and wider) and a decrypting Novedades title. Each is its calm end state under reduced motion.
+**Actividades.** One track, read oldest first (`src/components/ActivityGraph.astro`): the founding year, every past activity
+with its photo (the admin's, or a demo one, see [ARQUITECTURA.md](ARQUITECTURA.md#photos-the-admin-wins)), HEAD (the
+current board), the upcoming activities with their date on sky, the nearest marked «siguiente», and a dashed last stop
+for what comes next. Each stop is `src/components/Commit.astro`, listed by `src/components/HistoryEntries.astro`; nothing
+is folded away. A past `merge` lists its highlights; an upcoming stop links to its ticket and leaves hora, lugar and para
+to it. The chips (`git log --grep=`) dim the stops of other types and say how many match (`src/scripts/ui.ts`); they need
+JS and stay hidden without it (`.js-only`). By default the track is a vertical list. With motion on a screen that matches
+`PIN_QUERY` (`src/scripts/editorial-motion.ts`: at least 1024 px wide, 800 to 1400 px tall) the section pins (`.is-h`)
+and the track slides sideways while a line draws across it and a counter follows; focus on a link of the track scrolls
+to where its stop shows. A note under the track goes to Redes, or to the Instagram profile when Redes is left out.
 
 ## Themes and languages
 
-**Theme.** Dark is the brand look; a light palette repaints the same colour roles (`navy`, `ink`, `sky`, ...)
-in `src/styles/global.css` under `:root[data-theme="light"]`. The first visit follows
+**Theme.** Dark is the brand look; a light palette ("blanco y tinta": white page, navy ink) repaints the same colour roles
+(`navy`, `ink`, `sky`, ...) in `src/styles/global.css` under `:root[data-theme="light"]`. The first visit follows
 `prefers-color-scheme`; the header button stores the choice in `localStorage` (`aso-theme`). An inline script
 in `Layout.astro` sets the theme before the first paint, so there is no flash. Use the role utilities
 (`text-ink`, `bg-navy`, `text-on-sky`), not `text-white`, and `.theme-dark-only` / `.theme-light-only` for
@@ -466,7 +512,7 @@ Where the strings live:
 | What | Where |
 |------|-------|
 | Short UI words (buttons, labels, aria texts, countdown, filters) | `src/i18n/ui.ts` (`es` and `en`; the type forces `en` to have every key) |
-| Section copy (hero, manifesto, Nosotros statement, ribbon, nav, contribute, FAQ intro) | `copy` in `src/data/site.ts` |
+| Section copy (hero headline, manifesto, ribbon, nav, contribute, FAQ intro) | `copy` in `src/data/site.ts` |
 | Routes, `localizedPath`, `alternatePath` | `src/i18n/locales.ts` |
 | Content in a language | `getContent(locale)` in `src/data/content.ts` |
 
@@ -528,9 +574,15 @@ visitor downloads is decided by `planMotion` in `src/scripts/motion-policy.ts` (
 The libraries are separate chunks fetched with a dynamic `import()` after the first paint, once the browser is
 idle (a second at most, `requestIdleCallback` with `timeout: 1000` in `motion.ts`), so they never compete with the HTML, CSS
 and fonts. Everything is visible without them; the pre-motion state lives behind `html.motion`, which the layout adds only
-when motion is allowed and removes if the script fails or never starts. Looping CSS animations (blinking cursors, live dots)
-are paused while their block is off screen (`src/scripts/idle-motion.ts`). The Actividades opener is described under
-[The home page](#the-home-page).
+when motion is allowed and removes if the script fails or has not started after three seconds. A start after that (`late` in
+`src/scripts/editorial-motion.ts`) skips the intro curtain and the hero entrance, so the revealed headline is not hidden
+again, and runs the rest. `motion.ts` sets the off-screen pause and hands over to `editorial-motion.ts`: the intro
+(`src/scripts/intro.ts`), then the hero entrance; section headings; tickets dealt in, their stubs tearing while the day's
+digits roll; the news, board and ideas photos opening; the Actividades and Nosotros pins (`PIN_QUERY`); the forum band;
+magnetic buttons; the letters of the footer wordmark rising as the page ends. Looping CSS animations pause while their
+block is off screen: the ribbon and the hero cursor through `.is-off` (`motion.ts`), the ticket list through `data-idle`
+(`src/scripts/idle-motion.ts`). The whole sequence, the intro rules and the two pins are drawn in
+[ARQUITECTURA.md](ARQUITECTURA.md#motion).
 
 ## Quality gates
 
@@ -557,18 +609,18 @@ src/
 │   ├── fallback.json     # committed snapshot of the real content, API shape (news: [])
 │   └── site.ts           # landing-owned copy and demo placeholders
 ├── lib/admin-content/    # validate, load (fetch + fallback), gate, refresh (dev), preview (build mode), map, timeline, forum
-│                         # (admin URLs), news, markdown, cloudinary, compose (+ tests)
-├── lib/registration/     # event registration: tickets, deadline rules, live seats (+ tests)
+│                         # (admin URLs), news, markdown, cloudinary, compose, activity-photo, news-photo (+ tests)
+├── lib/registration/     # event registration: tickets, deadline rules, live seats, ribbon items (+ tests)
 ├── lib/seo/              # canonical URL, social meta, JSON-LD (Organization, NewsArticle, Event), robots.txt, RSS items (+ tests)
 ├── lib/share.ts          # share links and which controls to show (+ test); lib/analytics.ts: Cloudflare beacon
 ├── i18n/                 # locales, localized paths, nav routing, UI dictionary (es/en)
-├── components/           # one Astro component per section (Hero, Registrations, News, ActivityGraph, Forum, ...), Photo, Ticket, ShareBar
-├── scripts/              # client scripts: motion (+ policy), ui, theme, seats, ticket-deadline, share, moments (network, decrypt)
+├── components/           # one Astro component per section (Hero, Registrations, News, ActivityGraph, Forum, ...), Intro, NextBar, Commit, Photo, Ticket, ShareBar
+├── scripts/              # client scripts: motion (+ policy, editorial-motion, editorial, intro, idle-motion), ui, theme, seats, ticket, ticket-deadline, next-bar, share
 ├── layouts/Layout.astro  # HTML shell, theme script, hreflang, canonical, social meta and JSON-LD
 ├── middleware.ts         # dev only: asks the admin again when the server started with the fallback
 ├── views/                # the pages' bodies, shared by both languages (HomePage, NewsIndexPage, NewsPostPage, newsFeed)
 ├── pages/                # thin routes: / and /novedades (es), /en/... (en); 404, robots.txt, RSS
-└── styles/global.css     # Tailwind entry point, theme tokens, type scale, every component style
+└── styles/               # global.css: Tailwind entry point, theme tokens, type scale, component and section styles
 e2e/                      # Playwright suites (see Tests); e2e/support/admin-site.ts builds the site against a mock admin
 scripts/                  # generate-brand-assets, verify-dist, measure-js
 ```

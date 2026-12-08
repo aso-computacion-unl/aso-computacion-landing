@@ -76,8 +76,14 @@ test.describe('social proof from the admin', () => {
 		await expect(page.locator('#testimonios')).toHaveCount(0);
 
 		const allies = page.locator('#aliados');
-		await expect(allies.getByRole('heading', { name: 'Aliados' })).toBeVisible();
+		await expect(allies.getByRole('heading', { level: 2, name: 'Nos apoyan' })).toBeVisible();
 		await expect(allies.locator('.ally')).toHaveCount(2);
+		// 05 · Blanco y tinta: a hairline grid, the two cells side by side on one row.
+		const [first, second] = await allies
+			.locator('.ally')
+			.evaluateAll((cells) => cells.map((cell) => cell.getBoundingClientRect().toJSON()));
+		expect(Math.round(first.top)).toBe(Math.round(second.top));
+		expect(first.right).toBeLessThanOrEqual(second.left + 1);
 		const link = allies.locator('a.ally-tile');
 		await expect(link).toHaveCount(1);
 		await expect(link).toHaveAttribute('href', 'https://ejemplo.test/');
@@ -88,7 +94,7 @@ test.describe('social proof from the admin', () => {
 
 	test('speaks English on the English home', async ({ page }) => {
 		await open(page, `${site.url}/en/`);
-		await expect(page.locator('#aliados').getByRole('heading', { name: 'Allies' })).toBeVisible();
+		await expect(page.locator('#aliados').getByRole('heading', { level: 2, name: 'Backed by them' })).toBeVisible();
 	});
 
 	test('hides every section when the admin has nothing for it (an API without the keys)', async ({ page }) => {

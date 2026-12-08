@@ -107,7 +107,6 @@ export function detectDemoContent(
 		timeline: { demo?: boolean }[];
 		pillars: { demo?: boolean }[];
 		faq: { demo: boolean };
-		team: { fun?: unknown }[];
 	}[],
 ): string[] {
 	const found: string[] = [];
@@ -122,10 +121,6 @@ export function detectDemoContent(
 			content.pillars.some((pillar) => pillar.demo),
 		);
 		flag('faq', content.faq.demo);
-		flag(
-			'board',
-			content.team.some((member) => member.fun),
-		);
 	}
 	return found;
 }

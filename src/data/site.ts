@@ -5,7 +5,7 @@
 import type { Locale } from '../i18n/locales';
 import type { DemoPhotos } from '../lib/admin-content/activity-photo';
 import { activityTypes } from '../lib/admin-content/model';
-import type { BoardFun, FaqItem, Photo, Pillar, SiteCopy, TimelineEntry } from '../lib/admin-content/model';
+import type { FaqItem, Photo, Pillar, SiteCopy, TimelineEntry } from '../lib/admin-content/model';
 
 import colectivoA from '../assets/demo/colectivo-a.jpg';
 import colectivoB from '../assets/demo/colectivo-b.jpg';
@@ -240,7 +240,8 @@ export const join = {
 	eyebrow: 'Participa',
 	headline: ['Tus ideas', 'también hacen', 'commit'],
 	lead: 'Cuéntanos qué cambiarías y ayúdanos a mejorar la carrera.',
-	stickers: ['¡propón!', 'ideas de todos los ciclos'],
+	// The caption over the photos of the band.
+	caption: '¡propón! ideas de todos los ciclos',
 	reasons: [
 		{
 			title: 'Propón un taller o una charla',
@@ -256,7 +257,7 @@ export const join = {
 		},
 	],
 	cta: 'Envíanos tu idea',
-	// Second collage row: activity-type tags (no photos of people here; board photos live only in Directiva).
+	// The activity tags under the photos (no photos of people here; board photos live only in Directiva).
 	tags: [
 		'#talleres',
 		'#charlas',
@@ -374,19 +375,6 @@ export const demoFaqItems: FaqItem[] = [
 	},
 ];
 
-// DEMO: playful fields for the "git show" panel, keyed by member name. Invented placeholders, not real answers, and
-// never sent to or read from the admin: the board is name, role and photo only (S4). Never add age, phone, email,
-// ciclo or personal handles here.
-export const demoBoardFun: Record<string, BoardFun> = {
-	'Emilio Jaramillo': { language: 'TypeScript', motto: 'fix: dormir también es un feature', demo: true },
-	'Viviana Córdova': { language: 'Python', motto: 'feat: más café, menos bugs', demo: true },
-	'Miguel Armas': { language: 'Java', motto: 'docs: si no está en el acta, no pasó', demo: true },
-	'Kiara Condoy': { language: 'Rust', motto: 'chore: cuadrar las cuentas, otra vez', demo: true },
-	'Marco Chiliguano': { language: 'JavaScript', motto: 'feat: pulgar arriba para este PR', demo: true },
-	'Alejandro Padilla': { language: 'C++', motto: 'style: código limpio, camisa planchada', demo: true },
-	'Melissa Contento': { language: 'Go', motto: 'fix: el bug era un punto y coma', demo: true },
-};
-
 // English versions of the landing's own copy. Content from the admin (and the demo placeholders standing in for it)
 // stays in Spanish: only the landing's fixed words are translated.
 type Anchors = typeof timelineAnchors;
@@ -454,7 +442,7 @@ const enCopy: LandingCopy = {
 		headline: ['Your ideas', 'make a', 'commit too'],
 		eyebrow: 'Get involved',
 		lead: 'Tell us what you would change and help us improve the program.',
-		stickers: ['pitch it!', 'ideas from every semester'],
+		caption: 'pitch it! ideas from every semester',
 		reasons: [
 			{
 				title: 'Pitch a workshop or a talk',

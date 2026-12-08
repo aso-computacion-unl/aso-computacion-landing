@@ -165,6 +165,51 @@ test.describe('polish', () => {
 		for (const reason of await reasons.all()) await expect(reason.locator('p:not(.reason-num)')).toHaveCount(0);
 	});
 
+	for (const theme of ['light', 'dark']) {
+		test(`Ideas is the sky band with navy ink in the ${theme} theme, its way in and at most six decorative photos`, async ({
+			page,
+		}) => {
+			await page.addInitScript((value) => localStorage.setItem('aso-theme', value), theme);
+			await page.goto('/');
+			const ideas = page.locator('#ideas');
+			await expect(ideas).toHaveCSS('background-color', 'rgb(43, 178, 228)');
+			await expect(ideas).toHaveCSS('color', 'rgb(3, 34, 74)');
+			await expect(ideas.getByRole('heading', { level: 2 })).toHaveText(/Tus ideas\s+también hacen\s+commit/);
+			const way = ideas.getByRole('link', { name: /Envíanos tu idea/ });
+			if ((await way.count()) > 0) {
+				await expect(way).toHaveAttribute('href', /instagram\.com/);
+				await expect(way).toHaveAttribute('target', '_blank');
+			}
+			// The caption, the photos and the tags are decoration.
+			await expect(ideas.locator('.ideas-more')).toHaveAttribute('aria-hidden', 'true');
+			expect(await ideas.locator('.ideas-fig').count()).toBeLessThanOrEqual(6);
+		});
+	}
+
+	for (const [width, oneLine] of [
+		[1440, true],
+		[390, false],
+	] as const) {
+		test(`Redes lists every network as a row between hairlines, ${oneLine ? 'on one line' : 'the handle under the name'} at ${width}px`, async ({
+			page,
+		}) => {
+			await page.setViewportSize({ width, height: 900 });
+			await page.goto('/');
+			const rows = page.locator('#redes [data-social]');
+			test.skip((await rows.count()) === 0, 'the build has no socials');
+			await expect(page.locator('#redes').getByRole('heading', { level: 2 })).toHaveText('Síguenos');
+			for (const row of await rows.all()) {
+				const link = row.getByRole('link');
+				await expect(link).toHaveAttribute('target', '_blank');
+				await expect(link).toHaveAttribute('rel', 'me noopener');
+				const name = (await row.locator('.social-name').boundingBox())!;
+				const about = (await row.locator('.social-about').boundingBox())!;
+				if (oneLine) expect(name.x + name.width).toBeLessThanOrEqual(about.x);
+				else expect(name.y + name.height).toBeLessThanOrEqual(about.y + 1);
+			}
+		});
+	}
+
 	test('an upcoming stop leaves hora / lugar / para to its ticket and shows its whole description', async ({
 		page,
 	}) => {
@@ -241,6 +286,44 @@ test.describe('activities track', () => {
 			await expect(stops.first()).toBeVisible();
 		});
 	});
+});
+
+// The footer (05 · Blanco y tinta): the legal line and the credit over «ASO COMPUTACIÓN» as wide as the page.
+test.describe('footer', () => {
+	test.use({ reducedMotion: 'reduce' });
+
+	for (const width of [320, 390, 1440]) {
+		test(`the wordmark spans the page without widening it at ${width}px`, async ({ page }) => {
+			await page.setViewportSize({ width, height: 900 });
+			await page.goto('/');
+			await page.evaluate(() => document.fonts.ready);
+			const footer = page.getByRole('contentinfo');
+			await expect(footer.getByRole('link', { name: 'Privacidad' })).toBeVisible();
+			await expect(footer.getByRole('list', { name: 'Contacto del autor' }).getByRole('link')).toHaveCount(4);
+			await expect(footer).toContainText('$ whoami');
+			const mark = footer.locator('[data-foot-word]');
+			await expect(mark).toHaveAttribute('aria-hidden', 'true');
+			const { box, inner } = await mark.evaluate((node) => {
+				const words = [...node.children].map((child) => child.getBoundingClientRect());
+				return { box: node.getBoundingClientRect().width, inner: words.at(-1)!.right - words[0].left };
+			});
+			expect(inner).toBeLessThanOrEqual(box);
+			expect(inner).toBeGreaterThan(box * 0.9);
+			expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+		});
+	}
+});
+
+test('with motion the letters of the wordmark wait below their line and are in place when the page ends', async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 1440, height: 900 });
+	await page.goto('/');
+	await expect(page.locator('html')).toHaveAttribute('data-motion-ready', 'true');
+	const last = page.locator('[data-foot-word] .foot-ch').last();
+	await expect(last).toHaveCSS('transform', /matrix\(1, 0, 0, 1, 0, [1-9]/);
+	await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
+	await expect(last).toHaveCSS('transform', /none|matrix\(1, 0, 0, 1, 0, 0\)/);
 });
 
 // WCAG 1.4.10 asks for no sideways scrolling at 320 px, and the touch bar of the page is 44 px.

@@ -731,129 +731,6 @@
 		}
 	}
 
-	/* Join: full-bleed sky section. Navy text on sky; stickers and the photo collage carry the energy. */
-	.on-sky :focus-visible {
-		outline-color: var(--color-on-sky);
-	}
-
-	.on-sky .demo-tag {
-		border-color: color-mix(in srgb, var(--color-on-sky) 60%, transparent);
-		color: var(--color-on-sky);
-	}
-
-	.join-title {
-		font-family: var(--font-display);
-		font-stretch: 125%;
-		font-weight: 800;
-		font-size: var(--text-section);
-		line-height: 1;
-		letter-spacing: -0.02em;
-		color: var(--color-on-sky);
-	}
-
-	.collage {
-		position: relative;
-		display: grid;
-		gap: 1rem;
-		overflow-x: clip;
-		padding-block: 2rem;
-	}
-
-	.c-row {
-		display: flex;
-		align-items: center;
-		gap: 1rem;
-		width: max-content;
-	}
-
-	.c-row-b {
-		margin-left: -3rem;
-		gap: 0.75rem;
-	}
-
-	.c-tag {
-		flex: none;
-		padding: 0.75rem 1.25rem;
-		border-radius: 4px;
-		background: var(--color-navy);
-		color: var(--color-ink);
-		font-family: var(--font-mono);
-		font-size: var(--text-lead);
-		font-weight: 700;
-		line-height: 1;
-		transform: rotate(var(--tr, 0deg));
-	}
-
-	.c-tag:nth-child(3n) {
-		background: transparent;
-		box-shadow: inset 0 0 0 3px var(--color-on-sky);
-		color: var(--color-on-sky);
-	}
-
-	.c-tag:nth-child(odd) {
-		--tr: -1.5deg;
-	}
-
-	.c-tag:nth-child(even) {
-		--tr: 1.5deg;
-	}
-
-	.c-tile {
-		flex: none;
-		border-radius: 4px;
-		background: var(--color-navy);
-		transform: translateY(var(--y, 0)) rotate(var(--r, 0deg));
-	}
-
-	.c-tile:nth-child(odd) {
-		--r: -2deg;
-		--y: 0.5rem;
-	}
-
-	.c-tile:nth-child(even) {
-		--r: 2.5deg;
-		--y: -0.5rem;
-	}
-
-	.c-wide {
-		width: 12rem;
-		height: 8.5rem;
-	}
-
-	@media (min-width: 48rem) {
-		.c-wide {
-			width: 17rem;
-			height: 12rem;
-		}
-	}
-
-	/* Stickers: flat, rotated, used sparingly. The wrapper rotates; the face is what pops in. */
-	.stk {
-		position: absolute;
-		z-index: 4;
-		transform: rotate(var(--r, 0deg));
-	}
-
-	.stk-face {
-		display: block;
-		padding: 0.5rem 1rem;
-		border-radius: 4px;
-		font-family: var(--font-mono);
-		font-size: var(--text-body);
-		font-weight: 700;
-		line-height: 1;
-	}
-
-	.stk-white {
-		background: #fff;
-		color: var(--color-brand);
-	}
-
-	.stk-navy {
-		background: var(--color-navy);
-		color: var(--color-ink);
-	}
-
 	/* Header hierarchy: eyebrow (mono) -> heading -> lead, with an optional aside on the same grid. */
 	.eyebrow {
 		display: flex;
@@ -872,40 +749,6 @@
 		margin-left: 0;
 	}
 
-	/* Numbered section markers: a red badge with 01, 02... counted in reading order, then a full-width rule. */
-	main {
-		counter-reset: section;
-	}
-
-	main > section .eyebrow {
-		counter-increment: section;
-		width: 100%;
-		gap: 0.5rem 0.875rem;
-		margin-bottom: 1.75rem;
-		padding-bottom: 1rem;
-		border-bottom: 1px solid color-mix(in srgb, var(--color-ink) 18%, transparent);
-		letter-spacing: 0.14em;
-		text-transform: uppercase;
-	}
-
-	main > section .eyebrow::before {
-		content: counter(section, decimal-leading-zero);
-		display: inline-grid;
-		place-items: center;
-		min-width: 2.5rem;
-		height: 1.75rem;
-		padding-inline: 0.5rem;
-		background: var(--color-signal);
-		color: var(--color-paper);
-		font-weight: 600;
-		letter-spacing: 0.04em;
-	}
-
-	.on-sky .eyebrow,
-	.on-sky .eyebrow span:first-child {
-		color: var(--color-on-sky);
-	}
-
 	.lead {
 		margin-top: 1rem;
 		max-width: 56ch;
@@ -915,11 +758,6 @@
 		line-height: 1.45;
 		letter-spacing: -0.015em;
 		color: var(--color-mist);
-	}
-
-	.on-sky .lead {
-		color: var(--color-on-sky);
-		font-weight: 520;
 	}
 
 	/* One shrinkable column: an aside with an unbreakable line (the code window of Inscripciones) must not widen it past a
@@ -940,51 +778,6 @@
 			align-items: end;
 			gap: 4rem;
 		}
-	}
-
-	/* Join: the four reasons as a big numbered list. */
-	.reasons {
-		display: grid;
-	}
-
-	.reason {
-		display: grid;
-		grid-template-columns: auto minmax(0, 1fr);
-		align-items: center;
-		gap: 1.25rem;
-		border-top: 2px solid var(--color-on-sky);
-		padding-block: 1.25rem 1.5rem;
-	}
-
-	.reason:last-child {
-		border-bottom: 2px solid var(--color-on-sky);
-	}
-
-	.reason-num {
-		min-width: 3.25rem;
-		font-family: var(--font-display);
-		font-stretch: 125%;
-		font-weight: 800;
-		font-size: var(--text-section);
-		line-height: 0.95;
-		color: transparent;
-		-webkit-text-stroke: 2px var(--color-on-sky);
-	}
-
-	.reason-title {
-		font-family: var(--font-display);
-		font-stretch: 125%;
-		font-weight: 800;
-		font-size: var(--text-title);
-		line-height: 1.1;
-		color: var(--color-on-sky);
-	}
-
-	/* An address segment moves to the next line whole; it only breaks when it is wider than the box. */
-	.url-seg {
-		display: inline-block;
-		max-width: 100%;
-		overflow-wrap: break-word;
 	}
 
 	/* src/scripts/idle-motion.ts marks a block that is off screen: its loops wait there. */
@@ -1020,245 +813,6 @@
 
 	.has-preview-banner {
 		padding-bottom: 4.5rem;
-	}
-
-	/* Allies: logos sit on a white tile so any logo reads on either theme. A linked tile is a link, nothing more. */
-	.allies {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
-		gap: 0.75rem;
-	}
-
-	@media (min-width: 64rem) {
-		.allies {
-			grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
-			gap: 1.25rem;
-		}
-	}
-
-	.ally {
-		display: flex;
-	}
-
-	.ally-tile {
-		display: flex;
-		flex: 1;
-		align-items: center;
-		justify-content: center;
-		min-height: 7rem;
-		padding: 1.25rem;
-		border-radius: 4px;
-		background: #fff;
-	}
-
-	.ally-logo {
-		width: auto;
-		max-width: 100%;
-		height: 4rem;
-		object-fit: contain;
-	}
-
-	a.ally-tile:focus-visible {
-		outline: 3px solid var(--color-sky);
-		outline-offset: 3px;
-	}
-
-	@media (prefers-reduced-motion: no-preference) {
-		a.ally-tile {
-			transition: transform 0.2s ease;
-		}
-
-		a.ally-tile:hover {
-			transform: translateY(-3px);
-		}
-	}
-
-	/* Socials: big brand tiles. Instagram is the larger sky tile (it is where everything is announced first). */
-	.socials {
-		display: grid;
-		gap: 0.75rem;
-	}
-
-	@media (min-width: 48rem) {
-		.socials {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-			gap: 1rem;
-		}
-
-		.social-instagram {
-			grid-column: 1 / -1;
-		}
-	}
-
-	@media (min-width: 64rem) {
-		.socials {
-			grid-template-columns: repeat(4, minmax(0, 1fr));
-			grid-template-rows: repeat(2, minmax(15rem, 1fr));
-			align-items: stretch;
-			gap: 1.25rem;
-		}
-
-		.social-instagram {
-			grid-column: 1 / 3;
-			grid-row: 1 / 3;
-		}
-
-		.social-twitch {
-			grid-column: 3 / 5;
-			grid-row: 2;
-		}
-	}
-
-	.social {
-		position: relative;
-		display: flex;
-	}
-
-	.social-link {
-		position: relative;
-		overflow: clip;
-		display: flex;
-		flex: 1;
-		flex-direction: column;
-		justify-content: space-between;
-		gap: 2.5rem;
-		min-height: 14rem;
-		padding: 1.5rem;
-		border-radius: 4px;
-		background: var(--color-navy-lift);
-		color: var(--color-ink);
-		text-decoration: none;
-	}
-
-	.social-instagram .social-link {
-		min-height: 22rem;
-		padding: 2rem;
-		background: var(--color-sky);
-		color: var(--color-on-sky);
-	}
-
-	.social-logo {
-		display: block;
-		width: 4rem;
-		height: 4rem;
-		color: var(--color-sky);
-		transform-origin: 50% 60%;
-	}
-
-	/* Instagram: the logo is a huge flat layer cropped by the tile edge; the blurb carries the message. */
-	.social-instagram .social-logo {
-		position: absolute;
-		z-index: 0;
-		right: -14%;
-		top: -12%;
-		width: 78%;
-		height: auto;
-		color: var(--color-on-sky);
-		opacity: 0.16;
-		transform-origin: 50% 50%;
-	}
-
-	.social-blurb {
-		position: relative;
-		z-index: 1;
-		max-width: 14ch;
-		font-family: var(--font-display);
-		font-stretch: 125%;
-		font-weight: 800;
-		font-size: var(--text-title);
-		line-height: 1.05;
-		letter-spacing: -0.01em;
-		color: var(--color-on-sky);
-	}
-
-	.social-instagram .social-body {
-		position: relative;
-		z-index: 1;
-	}
-
-	.social-body {
-		display: grid;
-		gap: 0.25rem;
-	}
-
-	.social-name {
-		font-family: var(--font-display);
-		font-stretch: 125%;
-		font-weight: 800;
-		font-size: var(--text-title);
-		line-height: 1.1;
-	}
-
-	.social-handle {
-		font-size: var(--text-body);
-		font-stretch: 118%;
-		font-weight: 700;
-	}
-
-	.social-url {
-		font-family: var(--font-mono);
-		font-size: var(--text-small);
-		overflow-wrap: break-word;
-		color: var(--color-mist);
-	}
-
-	.social-instagram .social-url {
-		color: var(--color-on-sky);
-	}
-
-	.social-go {
-		position: absolute;
-		top: 1.25rem;
-		right: 1.5rem;
-		font-family: var(--font-mono);
-		font-size: var(--text-lead);
-		line-height: 1;
-		color: var(--color-sky);
-	}
-
-	.social-instagram .social-go {
-		color: var(--color-on-sky);
-	}
-
-	.social-link:focus-visible {
-		outline-offset: 4px;
-	}
-
-	@media (prefers-reduced-motion: no-preference) {
-		.social-link {
-			transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
-		}
-
-		.social-logo {
-			transition: transform 260ms cubic-bezier(0.16, 1, 0.3, 1);
-		}
-
-		.social-go {
-			transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
-		}
-
-		.social-link:hover,
-		.social-link:focus-visible {
-			transform: translateY(-6px);
-		}
-
-		.social-link:hover .social-logo,
-		.social-link:focus-visible .social-logo {
-			transform: rotate(-8deg) scale(1.12);
-		}
-
-		.social-link:hover .social-go,
-		.social-link:focus-visible .social-go {
-			transform: translate(4px, -4px);
-		}
-	}
-
-	.social-link:hover {
-		background: color-mix(in srgb, var(--color-sky) 18%, var(--color-navy-lift));
-	}
-
-	.social-instagram .social-link:hover {
-		background: var(--color-ink);
 	}
 
 	/* Notice ribbon: a straight strip under the hero, an ink rule above and a hairline below. The track holds the set and
@@ -1346,23 +900,9 @@
 	}
 }
 
-/* Pre-motion state: only applied when JS runs and the visitor accepts motion. */
-html.motion [data-reason] {
-	opacity: 0;
-	transform: translateY(3rem);
-}
-
-html.motion [data-pop] {
-	transform: scale(0);
-}
-
-html.motion [data-j-in] {
-	transform: translateY(105%);
-}
-
 /* The editorial layer's pre-motion state (src/scripts/editorial-motion.ts): the hero lines wait inside their masks, the
    photo frame waits closed, the meta, actions, mini ticket and caption wait to rise, the tickets wait for their
-   entrance, the news and board photos wait closed and the forum's sign-in, count, threads and links wait to rise. */
+   entrance, the news, board and ideas photos wait closed and the forum's sign-in, count, threads and links wait to rise. */
 html.motion .hero-line > span,
 html.motion .hero-frame {
 	visibility: hidden;
@@ -1381,7 +921,8 @@ html.motion .tk-item {
 }
 
 html.motion .news-fig,
-html.motion .board-fig {
+html.motion .board-fig,
+html.motion .ideas-fig {
 	clip-path: inset(100% 0% 0% 0%);
 }
 
@@ -1400,18 +941,12 @@ html.motion :is(.forum-in, .forum-count, .forum-list > li, .forum-more) {
 /* Inscripciones and Actividades, ink on paper (05 · Blanco y tinta): the tickets carry the seats, the deadline and the link
    to the admin's event page; the Actividades track reads from the founding to what comes next. */
 @layer components {
-	/* The 05 sections' heads: a plain mono eyebrow (no numbered badge, no red), the title as masked lines. */
-	:is(.tk-section, .act, .us, .news-sec, .board-sec, .faq-sec) .eyebrow {
+	/* The home sections' heads: a plain mono eyebrow, the title as masked lines. */
+	:is(.tk-section, .act, .us, .news-sec, .board-sec, .faq-sec, .socials-sec, .allies-sec) .eyebrow {
 		margin-bottom: 1.125rem;
-		padding-bottom: 0;
-		border-bottom: 0;
 		letter-spacing: 0.1em;
 		text-transform: uppercase;
 		color: var(--color-mist);
-	}
-
-	:is(.tk-section, .act, .us, .news-sec, .board-sec, .faq-sec) .eyebrow::before {
-		content: none;
 	}
 
 	/* A heading set as lines: each line is the mask it rises out of (editorial-motion.ts), with room above for the
@@ -2720,7 +2255,9 @@ html.motion :is(.forum-in, .forum-count, .forum-list > li, .forum-more) {
    board as a grid of grayscale portraits and the questions as an accordion between hairlines. */
 @layer components {
 	.board-sec,
-	.faq-sec {
+	.faq-sec,
+	.allies-sec,
+	.socials-sec {
 		--hair: color-mix(in srgb, var(--color-ink) 24%, transparent);
 		background: var(--color-navy);
 		color: var(--color-ink);
@@ -3274,6 +2811,634 @@ html.motion :is(.forum-in, .forum-count, .forum-list > li, .forum-more) {
 
 	.faq-after a:hover .faq-after-text {
 		text-decoration-color: var(--color-stub);
+	}
+}
+
+/* Ideas, Aliados and Redes (05 · Blanco y tinta): the sky band that asks for ideas, the allies as a hairline grid of
+   logos and the socials as a list between hairlines. */
+@layer components {
+	/* Ideas. The brand sky as a fill (`stub`) with the navy ink of paper, the same in both themes, and a navy focus ring.
+	   One column below 1025px; from there the call (7/12) beside the list (5/12), their bottoms lined up. */
+	.ideas-sec {
+		background: var(--color-stub);
+		color: var(--color-on-paper);
+	}
+
+	.ideas-sec :focus-visible {
+		outline-color: var(--color-on-paper);
+	}
+
+	.ideas-grid {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: clamp(2.5rem, 4.4vw, 4rem);
+	}
+
+	@media (min-width: 64.0625rem) {
+		.ideas-grid {
+			grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+			align-items: end;
+		}
+	}
+
+	.ideas-main {
+		min-width: 0;
+	}
+
+	.ideas-label {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.5rem 0.75rem;
+		font-family: var(--font-mono);
+		font-size: var(--text-label);
+		font-weight: 500;
+		line-height: 1.5;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+	}
+
+	.ideas-label .demo-tag {
+		margin-left: 0;
+		border-color: var(--color-on-paper);
+		color: var(--color-on-paper);
+	}
+
+	/* The call takes the smaller section role, like the forum's call and the FAQ title. */
+	.join-title {
+		margin-block: 1.125rem 1.75rem;
+		font-size: var(--text-section);
+	}
+
+	.ideas-lead {
+		max-width: 44ch;
+		margin-bottom: 2rem;
+		font-size: var(--text-lead);
+		line-height: 1.4;
+	}
+
+	/* The way in: a navy fill with white text (the band is sky in both themes). */
+	.ideas-cta {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.75rem;
+		min-height: 4.25rem;
+		padding-inline: 1.75rem;
+		border: 2px solid var(--color-on-paper);
+		background: var(--color-on-paper);
+		color: var(--color-paper);
+		font-size: var(--text-lead);
+		font-weight: 600;
+		line-height: 1;
+		text-decoration: none;
+	}
+
+	.ideas-cta:hover {
+		border-color: var(--color-brand);
+		background: var(--color-brand);
+	}
+
+	.ideas-cta:focus-visible {
+		outline-offset: 4px;
+	}
+
+	.ideas-list {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		border-top: 2px solid var(--color-on-paper);
+	}
+
+	.ideas-list li {
+		display: grid;
+		grid-template-columns: 3.5rem minmax(0, 1fr);
+		align-items: baseline;
+		padding-block: 1.375rem;
+		border-bottom: 1px solid color-mix(in srgb, var(--color-on-paper) 35%, transparent);
+	}
+
+	.ideas-list h3 {
+		font-family: var(--font-display);
+		font-stretch: 112%;
+		font-weight: 760;
+		font-size: var(--text-lead);
+		line-height: 1.1;
+		letter-spacing: -0.025em;
+		overflow-wrap: break-word;
+	}
+
+	@media (min-width: 64.0625rem) {
+		.ideas-list h3 {
+			font-size: var(--text-title);
+		}
+	}
+
+	.ideas-more {
+		margin-top: clamp(3.5rem, 6vw, 6rem);
+	}
+
+	/* Six grayscale photos in a row (three a row on a phone), every second one set lower. */
+	.ideas-pics {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 0.75rem;
+		margin: 1.125rem 0 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	@media (min-width: 47.5rem) {
+		.ideas-pics {
+			grid-template-columns: repeat(6, minmax(0, 1fr));
+		}
+	}
+
+	.ideas-pics li:nth-child(even) {
+		margin-top: 2.25rem;
+	}
+
+	.ideas-fig {
+		margin: 0;
+		overflow: hidden;
+		aspect-ratio: 4 / 5;
+		background: color-mix(in srgb, var(--color-on-paper) 15%, transparent);
+	}
+
+	.ideas-fig img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		filter: grayscale(1) contrast(1.06);
+	}
+
+	.ideas-tags {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		margin: 2rem 0 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.ideas-tags li {
+		padding: 0.625rem 0.75rem;
+		border: 1px solid var(--color-on-paper);
+		font-family: var(--font-mono);
+		font-size: var(--text-label);
+		font-weight: 500;
+		line-height: 1;
+		letter-spacing: 0.06em;
+	}
+
+	/* Aliados. A hairline grid under an ink rule: two cells a row on a phone, four from 1025px. */
+	.allies {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		border-top: 2px solid var(--color-ink);
+		border-left: 1px solid var(--hair);
+	}
+
+	@media (min-width: 64.0625rem) {
+		.allies {
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+		}
+	}
+
+	.ally {
+		display: flex;
+		aspect-ratio: 3 / 2;
+		border-right: 1px solid var(--hair);
+		border-bottom: 1px solid var(--hair);
+	}
+
+	.ally-tile {
+		display: flex;
+		flex: 1;
+		align-items: center;
+		justify-content: center;
+		padding: clamp(0.75rem, 2vw, 1.5rem);
+	}
+
+	a.ally-tile:hover {
+		background: color-mix(in srgb, var(--color-ink) 6%, transparent);
+	}
+
+	a.ally-tile:focus-visible {
+		outline-offset: -4px;
+	}
+
+	/* The white plate: any logo reads on it in either theme. */
+	.ally-logo {
+		width: auto;
+		max-width: 100%;
+		height: 4rem;
+		padding: 0.5rem 0.75rem;
+		background: var(--color-paper);
+		object-fit: contain;
+	}
+
+	/* Redes. A row per network between hairlines under an ink rule: the name (with its logo), the handle and what it is
+	   for, the arrow; from 760px on one line, on a phone the handle under the name. */
+	.socials {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		border-top: 2px solid var(--color-ink);
+	}
+
+	.social-link {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		gap: 0.25rem 1rem;
+		align-items: center;
+		padding-block: 1.5rem;
+		border-bottom: 1px solid var(--hair);
+		text-decoration: none;
+	}
+
+	@media (min-width: 47.5rem) {
+		.social-link {
+			grid-template-columns: minmax(0, 3fr) minmax(0, 7fr) auto;
+			gap: 1.5rem;
+		}
+	}
+
+	.social-name {
+		grid-column: 1;
+		grid-row: 1;
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5em;
+		min-width: 0;
+		font-family: var(--font-display);
+		font-stretch: 115%;
+		font-weight: 780;
+		font-size: var(--text-title);
+		line-height: 1.1;
+		letter-spacing: -0.03em;
+		overflow-wrap: anywhere;
+	}
+
+	.social-logo {
+		flex: none;
+		width: 1.1em;
+		height: 1.1em;
+	}
+
+	.social-about {
+		grid-column: 1;
+		grid-row: 2;
+		min-width: 0;
+		color: var(--color-mist);
+		overflow-wrap: break-word;
+	}
+
+	.social-handle {
+		font-family: var(--font-mono);
+		font-size: var(--text-secondary);
+	}
+
+	.social-go {
+		grid-column: 2;
+		grid-row: 1 / 3;
+		font-size: var(--text-lead);
+	}
+
+	@media (min-width: 47.5rem) {
+		.social-about {
+			grid-column: 2;
+			grid-row: 1;
+		}
+
+		.social-go {
+			grid-column: 3;
+			grid-row: 1;
+		}
+	}
+
+	.social-link:hover .social-name {
+		text-decoration: underline 2px var(--color-stub);
+		text-underline-offset: 8px;
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.ideas-cta {
+			transition:
+				background-color 0.25s,
+				border-color 0.25s;
+		}
+
+		.social-logo {
+			transition: transform 0.45s var(--ease-expo);
+		}
+
+		.social-link:hover .social-logo {
+			transform: rotate(-8deg) scale(1.12);
+		}
+	}
+}
+
+/* The footer (05 · Blanco y tinta): a navy band in both themes with white text and a white focus ring, the legal line and
+   the credit over the wordmark, which spans the width of the page and is cut at the band's bottom edge. */
+@layer components {
+	.site-foot {
+		overflow: hidden;
+		padding-top: clamp(3rem, 5vw, 4.5rem);
+		background: var(--color-band);
+		color: var(--color-band-soft);
+		font-size: var(--text-secondary);
+		line-height: 1.5;
+	}
+
+	.site-foot :focus-visible {
+		outline-color: var(--color-on-band);
+	}
+
+	.foot-legal {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: 1rem 2rem;
+	}
+
+	.foot-credit ul {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 1.25rem;
+		margin: 0.25rem 0 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.foot-credit code {
+		margin-right: 0.5rem;
+		font-family: var(--font-mono);
+		font-weight: 600;
+		color: var(--color-on-band);
+	}
+
+	.foot-credit b {
+		font-weight: 600;
+		color: var(--color-on-band);
+	}
+
+	.foot-link {
+		display: inline-flex;
+		align-items: center;
+		min-height: 2.75rem;
+		color: var(--color-on-band);
+		text-decoration: underline;
+		text-decoration-thickness: 1px;
+		text-underline-offset: 0.25em;
+	}
+
+	/* The privacy link is part of the legal sentence. */
+	.foot-legal > p > .foot-link {
+		display: inline;
+	}
+
+	.foot-link:hover {
+		text-decoration-color: var(--color-stub);
+		text-decoration-thickness: 2px;
+	}
+
+	/* The wordmark fills the width: its size is a share of the box's width (the two words measure about 6.6em in Mona
+	   Sans at these cuts), not a role of the type scale. Each letter rises out of the clipped line. */
+	.foot-markbox {
+		margin-top: clamp(3rem, 6vw, 6rem);
+		container-type: inline-size;
+	}
+
+	.foot-mark {
+		overflow: hidden;
+		padding: 0.14em 0 0.04em;
+		white-space: nowrap;
+		font-family: var(--font-display);
+		font-size: 15cqi;
+		font-stretch: 125%;
+		font-weight: 860;
+		line-height: 0.82;
+		letter-spacing: -0.045em;
+		text-transform: uppercase;
+		color: var(--color-on-band);
+	}
+
+	.foot-word,
+	.foot-ch {
+		display: inline-block;
+	}
+
+	.foot-lite {
+		margin-left: 0.18em;
+		font-weight: 240;
+		font-stretch: 75%;
+		letter-spacing: -0.025em;
+	}
+}
+
+/* The next-event bar (05 · Blanco y tinta): a navy pill fixed at the bottom of the window, centred, with the date, the
+   title (cut with an ellipsis when long) and the white action. Out of sight below the window until next-bar.ts turns it
+   on; it slides up with motion and simply appears without. On a phone it spans the window and the date is left to
+   assistive technology. */
+@layer components {
+	.next-bar {
+		position: fixed;
+		left: 50%;
+		bottom: 1.25rem;
+		z-index: 40;
+		display: flex;
+		align-items: center;
+		gap: 1.125rem;
+		max-width: calc(100vw - 2.5rem);
+		padding: 0.5rem 0.5rem 0.5rem 1.5rem;
+		border: 1px solid var(--color-band-line);
+		border-radius: 999px;
+		background: var(--color-band);
+		color: var(--color-on-band);
+		text-decoration: none;
+		transform: translate(-50%, 160%);
+		visibility: hidden;
+	}
+
+	.next-bar.is-on {
+		transform: translate(-50%, 0);
+		visibility: visible;
+	}
+
+	.next-bar:focus-visible {
+		outline-color: var(--color-ink);
+	}
+
+	.next-bar-when {
+		font-family: var(--font-mono);
+		font-size: var(--text-label);
+		font-weight: 500;
+		line-height: 1;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		white-space: nowrap;
+		color: var(--color-band-soft);
+	}
+
+	.next-bar-title {
+		min-width: 0;
+		overflow: hidden;
+		font-family: var(--font-display);
+		font-stretch: 110%;
+		font-weight: 760;
+		font-size: var(--text-body);
+		line-height: 1.2;
+		letter-spacing: -0.02em;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+	}
+
+	.next-bar-go {
+		flex: none;
+		display: inline-flex;
+		align-items: center;
+		gap: 0.375rem;
+		min-height: 2.875rem;
+		padding-inline: 1.125rem;
+		border-radius: 999px;
+		background: var(--color-paper);
+		color: var(--color-on-paper);
+		font-size: var(--text-secondary);
+		font-weight: 600;
+		line-height: 1;
+		white-space: nowrap;
+	}
+
+	.next-bar:hover .next-bar-go {
+		background: color-mix(in srgb, var(--color-on-paper) 10%, var(--color-paper));
+	}
+
+	@media (max-width: 47.49rem) {
+		.next-bar {
+			left: 1.25rem;
+			right: 1.25rem;
+			bottom: 0.75rem;
+			max-width: none;
+			transform: translateY(160%);
+		}
+
+		.next-bar.is-on {
+			transform: none;
+		}
+
+		.next-bar-when {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
+		}
+
+		.next-bar-go {
+			margin-left: auto;
+		}
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.next-bar {
+			transition:
+				transform 0.55s var(--ease-expo),
+				visibility 0s linear 0.55s;
+		}
+
+		.next-bar.is-on {
+			transition:
+				transform 0.55s var(--ease-expo),
+				visibility 0s;
+		}
+
+		.next-bar-go {
+			transition: background-color 0.25s;
+		}
+	}
+}
+
+/* The intro (05 · Blanco y tinta): shown only while `html.motion.is-intro` (Intro.astro opts in, intro.ts takes it back);
+   a navy curtain over the window that lets every pointer through. Its pieces wait at their start pose: the line
+   undrawn, the count unseen, the wordmark below its clipped line. */
+@layer components {
+	.intro {
+		display: none;
+	}
+
+	html.motion.is-intro .intro {
+		position: fixed;
+		inset: 0;
+		z-index: 100;
+		display: block;
+		color: var(--color-on-band);
+		pointer-events: none;
+	}
+
+	.intro-bg {
+		position: absolute;
+		inset: 0;
+		background: var(--color-band);
+	}
+
+	.intro-line {
+		position: absolute;
+		inset-inline: max(1.25rem, 4vw);
+		top: 50%;
+		height: 1px;
+		background: var(--color-band-line);
+	}
+
+	.intro-line i {
+		position: absolute;
+		inset: 0;
+		background: var(--color-on-band);
+		transform: scaleX(0);
+		transform-origin: left center;
+	}
+
+	.intro-count {
+		position: absolute;
+		right: max(1.25rem, 4vw);
+		top: clamp(1.5rem, 5vh, 3.5rem);
+		font-family: var(--font-mono);
+		font-size: var(--text-giant);
+		font-weight: 300;
+		line-height: 0.8;
+		letter-spacing: -0.06em;
+		font-variant-numeric: tabular-nums;
+		opacity: 0;
+	}
+
+	.intro-mark {
+		position: absolute;
+		left: max(1.25rem, 4vw);
+		bottom: clamp(1.5rem, 5vh, 3.5rem);
+		display: flex;
+		gap: 0.25em;
+		overflow: hidden;
+		padding: 0.12em 0 0.06em;
+		font-family: var(--font-display);
+		font-size: var(--text-display);
+		font-stretch: 125%;
+		font-weight: 860;
+		line-height: 1;
+		letter-spacing: -0.045em;
+		text-transform: uppercase;
+	}
+
+	.intro-mark span {
+		display: inline-block;
+		transform: translateY(115%);
+	}
+
+	.intro-lite {
+		font-weight: 240;
+		font-stretch: 75%;
+		letter-spacing: -0.025em;
 	}
 }
 

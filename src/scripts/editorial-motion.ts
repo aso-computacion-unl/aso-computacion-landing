@@ -1,16 +1,18 @@
-// The editorial layer of the choreography, started by motion.ts once GSAP is loaded: the hero's lines rise out of their
-// masks while its photo frame opens, section headings rise (word by word, or line by line out of their masks), tickets
-// are dealt in and their stubs tear along the perforation while the day's digits roll, the Actividades track pins and
-// slides and the Nosotros stage pins and turns its pillars on a wide screen, the news and board photos open, the forum's
-// call slides in over its settling photo while its sign-in and threads rise, buttons lean toward a fine pointer, and the
-// footer logo makes one full turn that ends exactly at the bottom of the page. Transform, opacity and clip paths only.
-// The pre-motion state of everything here lives behind `html.motion` in global.css, so a failure on the way (the
-// `motion` class is removed) leaves the page complete, and reduced motion never gets this far.
+// The editorial layer of the choreography, started by motion.ts once GSAP is loaded: once the intro's curtain opens
+// (intro.ts), the hero's lines rise out of their masks while its photo frame opens, section headings rise (word by word,
+// or line by line out of their masks), tickets are dealt in and their stubs tear along the perforation while the day's
+// digits roll, the Actividades track pins and slides and the Nosotros stage pins and turns its pillars on a wide screen,
+// the news, board and ideas photos open, the forum's call slides in over its settling photo while its sign-in and
+// threads rise, buttons lean toward a fine pointer, and the letters of the footer's wordmark rise into place exactly as
+// the page ends. Transform, opacity and clip paths only. The pre-motion state of everything here lives behind
+// `html.motion` in global.css, so a failure on the way (the `motion` class is removed) leaves the page complete, and
+// reduced motion never gets this far.
 
 import type { gsap } from 'gsap';
 import type { ScrollTrigger } from 'gsap/ScrollTrigger';
 import type { SplitText } from 'gsap/SplitText';
 import { dealTilt, magnetOffset, stageFits, trackHead, trackScroll, US_PIN_TOP } from './editorial';
+import { playIntro } from './intro';
 import type { MotionPlan } from './motion-policy';
 
 export interface EditorialKit {
@@ -44,9 +46,13 @@ const PIN_QUERY = '(min-width: 64rem) and (min-height: 50rem) and (max-height: 8
 // What rises in after the hero's headline and photo; its pre-motion state is in global.css.
 const HERO_RISE = '.hero .hero-meta > *, .hero .hero-cta, .hero .hero-mini, .hero .hero-cap';
 
-async function heroIntro({ gsap }: EditorialKit) {
-	// The headline waits for its font (a second at most), so the lines rise at their final size.
-	await Promise.race([document.fonts?.ready, new Promise((resolve) => setTimeout(resolve, 900))]);
+async function heroIntro({ gsap }: EditorialKit, introEnds: Promise<void>) {
+	// The headline waits for its font (a second at most), so the lines rise at their final size, and for the intro's
+	// curtain to open (src/scripts/intro.ts).
+	await Promise.all([
+		Promise.race([document.fonts?.ready, new Promise((resolve) => setTimeout(resolve, 900))]),
+		introEnds,
+	]);
 	// The lines rise out of their masks, the photo frame opens from the bottom while the image settles from a close-up,
 	// then the meta, the actions, the mini ticket and the caption rise in.
 	const lines = qa('.hero .hero-line > span');
@@ -124,6 +130,14 @@ function entrances({ gsap, reveal }: EditorialKit) {
 			{ scale: 1, duration: 1.6, stagger: 0.09, ease: 'power3.out' },
 		);
 	});
+	// The ideas photos open from the bottom one after another.
+	reveal('.ideas-fig', 'top 85%', (batch) =>
+		gsap.fromTo(
+			batch,
+			{ clipPath: 'inset(100% 0% 0% 0%)' },
+			{ clipPath: 'inset(0% 0% 0% 0%)', duration: 1.1, stagger: 0.08, ease: 'power3.inOut' },
+		),
+	);
 	// The forum's sign-in rises, then its count, threads and links stack in one after another.
 	reveal('.forum-in', 'top 92%', (batch) =>
 		gsap.fromTo(batch, { y: 32, opacity: 0 }, { y: 0, opacity: 1, duration: 0.9, ease: 'power3.out' }),
@@ -414,18 +428,20 @@ function usStage({ gsap, ScrollTrigger }: EditorialKit) {
 	});
 }
 
-// The footer logo turns once as the footer scrolls in and finishes upright exactly when the page ends (the trigger ends at
-// the footer's bottom meeting the window's bottom); the wordmark slides in alongside.
+// The footer's wordmark: its letters rise out of the clipped line one after another as it scrolls in, all in place
+// exactly when the page ends (the trigger ends at the wordmark's bottom meeting the window's bottom).
 function footer({ gsap }: EditorialKit) {
-	const brand = q('[data-foot-brand]');
-	const trigger = brand?.closest('footer');
-	if (!brand || !trigger) return;
-	const scrollTrigger = { trigger, start: 'top bottom', end: 'bottom bottom', scrub: true };
-	gsap.fromTo('[data-foot-logo]', { rotate: -360, scale: 0.4 }, { rotate: 0, scale: 1, ease: 'none', scrollTrigger });
+	const mark = q('[data-foot-word]');
+	if (!mark) return;
 	gsap.fromTo(
-		'[data-foot-word]',
-		{ xPercent: 20, opacity: 0 },
-		{ xPercent: 0, opacity: 1, ease: 'none', scrollTrigger },
+		qa('.foot-ch', mark),
+		{ yPercent: 100 },
+		{
+			yPercent: 0,
+			ease: 'none',
+			stagger: 0.04,
+			scrollTrigger: { trigger: mark, start: 'top bottom', end: 'bottom bottom', scrub: true },
+		},
 	);
 }
 
@@ -463,8 +479,10 @@ function magnets({ gsap }: EditorialKit) {
 }
 
 export function initEditorial(kit: EditorialKit) {
-	// If the intro fails halfway, the page falls back to its complete static state, as when motion itself fails.
-	if (!kit.late) void heroIntro(kit).catch(() => document.documentElement.classList.remove('motion'));
+	// The intro's curtain, then the hero's entrance. If either fails halfway, the page falls back to its complete static
+	// state, as when motion itself fails.
+	const introEnds = playIntro(kit.gsap, kit.late);
+	if (!kit.late) void heroIntro(kit, introEnds).catch(() => document.documentElement.classList.remove('motion'));
 	lineHeadings(kit);
 	headings(kit);
 	entrances(kit);

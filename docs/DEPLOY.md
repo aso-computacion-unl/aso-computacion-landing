@@ -81,15 +81,15 @@ continue, but print a multi-line warning:
 ```text
 [content-gate] WARNING: this build does not use real admin content.
   - content fell back to src/data/fallback.json (<reason>)
-  - demo content (events, pillars, faq, board) would be rendered
+  - demo content (events, pillars, faq) would be rendered
   - ...
   - Not a production build, so it continues. Production would fail here.
 ```
 
 Two blocks of landing-owned copy are still marked `demo` in `src/data/site.ts`: the join section (pending the board's
-approval) and the forum teaser's example threads. Each renders a "demo" tag on every build and is reported as a separate
+approval) and the forum section's example threads. Each renders a "demo" tag on every build and is reported as a separate
 `[content-gate] Note` in the build log; neither fails production yet. Once the join copy is approved, drop its `demo` flag and
-set `STRICT_JOIN` to `true` in `src/data/content.ts`; for the forum teaser, drop `forum.demo` and set `STRICT_FORUM`. Once the
+set `STRICT_JOIN` to `true` in `src/data/content.ts`; for the forum threads, drop `forum.demo` and set `STRICT_FORUM`. Once the
 admin is back, the next build (hook or daily) restores the live content. Details: the "Content from the admin" section of the
 [reference](REFERENCIA.md#content-from-the-admin).
 
@@ -182,8 +182,10 @@ Each event chooses in the admin how people sign up (none, with a UNL Google acco
 happens on the admin's event page, `<admin>/inscripciones/<slug>`**, for both modes: the landing has no form, no
 Turnstile widget and sends nothing a person types. It does two things:
 
-- **Links there.** The "Inscribirme" action of every ticket (and the "Ver el boleto" link of an Actividades card) goes to that
-  page. An event without registration is a free pass: it keeps its calendar link and no action. The forum links go to
+- **Links there.** The "Inscribirme" action of every ticket goes to that page; the hero's mini ticket, the ribbon, the
+  next-activity bar and the upcoming stops of Actividades link to the ticket itself (`#inscripciones-<slug>`). An event
+  without registration is a free pass ("Entrada libre"): it keeps its calendar link and no action, and a closed or full
+  ticket hides its action. The forum links (the Google sign-in, the threads, "+ Nuevo hilo", "Ver todos los hilos") go to
   `<admin>/foro`.
 - **Reads the live seats.** When the page loads, the browser makes one `GET <admin>/api/public/events/seats` (no
   credentials, 4 s timeout) and the tickets show seats left, "Sin cupos" or "Inscripciones cerradas". The endpoint is
@@ -201,15 +203,15 @@ What the admin needs (see its own `docs/DEPLOY.md`, section 4c):
 
 Rules on this side:
 
-- **Same-origin rule.** Every link the landing puts on a ticket, a forum button or a calendar entry points to the admin's
+- **Same-origin rule.** Every link the landing puts on a ticket, in the forum section or on a calendar entry points to the admin's
   origin, the one of `ADMIN_CONTENT_URL` (of `ADMIN_PREVIEW_URL` in a preview build), and to nowhere else. A registration,
   calendar or structured-data link the payload sends on another origin is left out and the build prints
   `[registration] … is not on the admin origin … and was left out.` With no known origin all of them are left out (and
   the tickets never ask for seats). If registration vanishes after a deploy, check that warning and the admin's `AUTH_URL`.
 - The event page is a different origin from the landing, so a student leaves the site to sign up. The tickets open it in
-  the same tab; the forum button opens a new one.
-- A registration that closed after the build (the deadline passed) is closed by the ticket itself in the browser, and
-  the admin refuses a late one anyway (`closed`).
+  the same tab; the forum links open a new one.
+- A registration that closed after the build (the deadline passed) is closed by the ticket itself in the browser (its
+  sign-up action is hidden), and the admin refuses a late one anyway (`closed`).
 - Registrations are personal data kept by the admin (deleted 90 days after the event, see its docs). The landing
   stores nothing and sets no cookie.
 - `public/_headers` sets no `script-src`/`frame-src`, so nothing here needs a CSP change: the seats request is a plain

@@ -18,37 +18,38 @@ Students of the Computer Science (Computación) program: current students, incom
 
 ## Product Purpose
 
-Public site of ASO Computación, the student association of the Computer Science program. It is task first: a student comes to sign up for an activity, read the news, see what is on and what already happened, or ask in the forum, and only then to learn who we are. It also presents the association and its board and invites ideas and feedback.
+Public site of ASO Computación, the student association of the Computer Science program. It is story first: right after the hero it says who we are, then the agenda (sign up for an activity, see what we did and what is coming, read the news), then the forum and the board, and the questions and ways to take part last. The first screen still serves the tasks: its two actions go to the sign-ups and the forum, a mini ticket shows the nearest activity, and a floating bar keeps that activity one click away while scrolling. It also invites ideas and feedback.
 
 ## Capabilities and Constraints
 
-- One home page plus a news section (`/novedades`, one page per post, RSS) and a 404; Spanish at `/`, English under `/en/`. Section order: Inscripciones, Novedades, Actividades, Foro, Nosotros, Directiva, Ideas, FAQ, Redes, Aliados (sections without content are left out).
+- One home page plus a news section (`/novedades`, one page per post, RSS) and a 404; Spanish at `/`, English under `/en/`. Section order (`src/views/HomePage.astro`): Hero, Ribbon, Nosotros, Inscripciones, Actividades, Novedades, Foro, Directiva, FAQ, Ideas, Redes, Aliados; Inscripciones, Novedades, Directiva, FAQ, Redes and Aliados are left out without content. A once-per-session intro plays before the hero where motion runs.
 - Content comes from the admin at build time. A production build that would fall back to the committed snapshot or to demo content fails on purpose and the previous deployment stays live; local, CI and preview builds use the snapshot and mark demo content with a "demo" tag.
 - The landing stores nothing and sets no cookie. Signing up for an event (UNL account or open form) and the forum happen on the admin's origin; the landing shows tickets (live seats read from the admin), links there, and carries no form. Links to the admin are only ever to the admin's own origin.
-- Fixed copy (hero, manifesto, nav, contribute section, forum teaser, structural timeline entries) lives in `src/data/site.ts`. Only that fixed copy is translated; admin content stays in Spanish.
+- Fixed copy (hero, manifesto, nav, contribute section, forum section, structural timeline entries) lives in `src/data/site.ts`. Only that fixed copy is translated; admin content stays in Spanish.
 - Page copy is in Spanish (audience language) with an English version; code, comments, and docs are in English, except the Spanish-language project guides (README, CONTRIBUTING, SECURITY).
 - University: Universidad Nacional de Loja (UNL), Loja, Ecuador. Dates are in Ecuador time (UTC-5).
 - Socials: Instagram @aso_computacion, TikTok @aso_computacion_unl, Twitch ASO_Computacion, LinkedIn company page `aso-computacion-unl` (from the admin; the snapshot carries the same four). No Facebook. Contact is by social DMs and the association's email, `contactEmail` in `src/data/site.ts` (footer and structured data).
-- Dark is the brand look and light is a repaint of the same colour roles; the first visit follows `prefers-color-scheme`.
+- Two themes repaint the same colour roles: light ("blanco y tinta", ink on white) and dark (navy page, white ink). The first visit follows `prefers-color-scheme` (dark when the system does not ask for light); the header button stores the choice.
 - Open: custom domain.
 
 ## Brand Commitments
 
 - Name: "ASO Computación".
 - Official logo in `src/assets/brand/` (cropped to content; originals were 720x720 UTF-16 Illustrator exports): `logo-color` (light backgrounds), `logo-white` and `logo-white-sky` (navy backgrounds), `isotype-color`, `isotype-white`. `public/favicon.svg` is `isotype-color`; the PNG icons and the share image come from `pnpm assets:brand`. Original logo navy is `#062e5f`, a hair off the palette's `#053066`; do not recolor brand assets.
-- Official palette (tokens in `src/styles/global.css`):
-  - Navy `#053066` (`navy`): primary. Backgrounds, titles, institutional elements, text. Its darker and lighter steps (`navy-deep`, `navy-lift`) are flat overlapping layers.
-  - Tech Sky `#2bb2e4` (`sky`): primary complement. Details, tech elements, icons, accents, the branch line.
-  - Light Gray `#d9d9d9` (`mist`): neutral. Secondary backgrounds, dividers, visual rest.
-  - Red `#b7353e` (`signal`): accent. Alerts, key dates, one-off calls to attention. Fails contrast as text on navy; use on light surfaces or as a fill.
-  - White paper (`paper`) with navy ink is the ticket and shortcut surface in both themes; actions are white on navy.
-- Typography: one type scale of eight sizes (`display`, `section`, `title`, `lead`, `body`, `secondary`, `label`, `small`) and nothing else; every section title uses the same one. Titles use Mona Sans, GitHub's variable typeface, expanded (`font-display`, width 125%); body and UI text use Mona Sans at normal width (`font-sans`; leads 112%, buttons and FAQ questions 118%); dates, branch names and hashes use Geist Mono (`font-mono`). The brand display face, "Audiowave" in the brand brief and implemented as Audiowide (pending confirmation), is kept for the wordmark only (`font-brand`: header and 404). The brand guide recommends Inter or Montserrat; the user chose Mona Sans over both after comparing specimens.
-- Visual language: the association's life as a repository history. Activities are commits on a branch, sections wear terminal and `git` vocabulary, tickets are paper stubs. Flat layers, no glow or soft shadow. Avoid an institutional/university look, a gamer/neon/glitch look, and a generic startup template.
+- Visual system: the "05 · Blanco y tinta" design. Components pick a colour role, never a raw colour; the tokens are in the `@theme` block of `src/styles/global.css` and the light theme repaints them under `:root[data-theme='light']`.
+  - Ink on white: in the light theme the page (`navy` role) is white and the ink (`ink`) is navy-deep `#03224a`; in the dark theme the page is navy `#053066` and the ink is white. Actions (`action` / `on-action`) are solid ink: navy-deep with white text in light, white with navy-deep text in dark.
+  - Tech Sky `#2bb2e4` (`sky`) is only an accent or a fill: the focus ring, text selection, small marks, the upcoming dates of Actividades, and the Ideas band (`stub`, the one sky fill of the page). On white it never sets text in its brand value: the light theme uses a deeper `#0a6f9e` so it reads at 4.5:1.
+  - Navy bands (`band`, `on-band`): the forum section and the footer stay navy with white text in both themes.
+  - Paper (`paper` / `on-paper`): the tickets are white paper with navy ink in both themes.
+  - Hairlines (the ink at low opacity) and ink rules separate rows and cells; photos are grayscale; no glow and no soft shadow.
+  - No red on the home. The red `signal` token (`#b7353e`) is still defined and only paints the preview banner, the date stamp of the news cards and posts, and the hover shadow of the button used on the news pages and the 404.
+- Typography: one type scale of nine roles (`display`, `giant`, `section`, `title`, `lead`, `body`, `secondary`, `label`, `small`) and nothing else; every section title uses `giant`, except Ideas, Foro and FAQ, which use `section`. Only the hero headline and the footer wordmark are fitted to their box instead. Display: Mona Sans, GitHub's variable typeface (`font-display`, expanded to 125% and heavy for titles; a narrow light cut at 75% sets the second voice of split titles). Body and UI text: Inter (`font-sans`). Labels, dates, chips and short hashes: Geist Mono (`font-mono`). The brand display face, "Audiowave" in the brand brief and implemented as Audiowide (pending confirmation), only sets the site name on the 404 (`font-brand`).
+- Visual language: an editorial page, ink on white, with titles set as masked lines that rise into place. The association's history is a track from the founding to HEAD (the current board) to what comes next; a little `git` vocabulary stays (`git log --grep=` over the activity filters, HEAD, `$ whoami` in the footer credit). Tickets are paper stubs with a perforation. Avoid an institutional/university look, a gamer/neon/glitch look, and a generic startup template.
 - Board photos live in `src/assets/team/` with metadata stripped. Board order and roles come from the board's roster. Publish only display name and role; the roster's phones, ages, emails, and personal Instagram handles stay out of the repository.
 
 ## Evidence on Hand
 
-The repository holds the real logo, the seven board members (name, role, photo), the four social links and a snapshot of the real events. Real event photos, news and sponsors arrive through the admin. What is still placeholder is marked `demo` and shown with a tag: the join section copy (pending the board's approval), the forum teaser's example threads, and the stock photos in `src/assets/demo/` (Unsplash, see `SOURCES.md`). Never fabricate members, events, dates, or statistics, and never ship demo content to production.
+The repository holds the real logo, the seven board members (name, role, photo), the four social links and a snapshot of the real events. Real event photos, news and sponsors arrive through the admin. What is still placeholder is marked `demo` and shown with a tag: the join section copy (pending the board's approval), the forum section's example threads, and the stock photos in `src/assets/demo/` (Unsplash, see `SOURCES.md`), which the home shows for a past activity or a news story the admin gave no photo, and in the Ideas photo row on the fallback path. Never fabricate members, events, dates, or statistics, and never ship demo content to production.
 
 ## Product Principles
 

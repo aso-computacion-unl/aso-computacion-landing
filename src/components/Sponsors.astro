@@ -1,4 +1,7 @@
 ---
+// Aliados (05 · Blanco y tinta): «Aliados», «Nos / apoyan» as masked lines, then every sponsor from the admin as a cell of
+// a hairline grid under an ink rule (two a row on a phone, four from 1025px). A logo sits on a white plate so any logo
+// reads in either theme; a sponsor with a link is a link, nothing more. Hidden while the admin lists no sponsor.
 import type { Sponsor } from '../lib/admin-content/model';
 import { toLocale } from '../i18n/locales';
 import { useTranslations } from '../i18n/ui';
@@ -14,9 +17,13 @@ const t = useTranslations(toLocale(Astro.currentLocale));
 ---
 
 {sponsors.length > 0 && (
-	<section id="aliados" class="deep bg-navy-deep py-section">
+	<section id="aliados" class="allies-sec py-section" aria-labelledby="aliados-title">
 		<div class="wrap">
-			<SectionHead eyebrow={t('sponsors.eyebrow')} title={t('sponsors.title')} lead={t('sponsors.lead')} />
+			<SectionHead
+				eyebrow={t('sponsors.eyebrow')}
+				title={[t('sponsors.heading.1'), t('sponsors.heading.2')]}
+				id="aliados-title"
+			/>
 
 			<ul class="allies mt-head" aria-label={t('sponsors.list')}>
 				{sponsors.map((sponsor) => {

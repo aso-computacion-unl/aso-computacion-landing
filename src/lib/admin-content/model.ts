@@ -110,19 +110,11 @@ export interface FaqCommand {
 	output: string;
 }
 
-// DEMO: playful placeholders for the "git show" panel. Never part of the admin payload (S4).
-export interface BoardFun {
-	language: string;
-	motto: string;
-	demo: true;
-}
-
 export interface TeamMember {
 	// Public display name. Never add phone, age, email or personal handles here (S4).
 	name: string;
 	role: string;
 	photo: Photo;
-	fun?: BoardFun;
 }
 
 export interface Social {
