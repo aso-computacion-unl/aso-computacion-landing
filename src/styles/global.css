@@ -3238,6 +3238,128 @@ html.motion :is(.forum-in, .forum-count, .forum-list > li, .forum-more) {
 	}
 }
 
+/* The next-event bar (05 · Blanco y tinta): a navy pill fixed at the bottom of the window, centred, with the date, the
+   title (cut with an ellipsis when long) and the white action. Out of sight below the window until next-bar.ts turns it
+   on; it slides up with motion and simply appears without. On a phone it spans the window and the date is left to
+   assistive technology. */
+@layer components {
+	.next-bar {
+		position: fixed;
+		left: 50%;
+		bottom: 1.25rem;
+		z-index: 40;
+		display: flex;
+		align-items: center;
+		gap: 1.125rem;
+		max-width: calc(100vw - 2.5rem);
+		padding: 0.5rem 0.5rem 0.5rem 1.5rem;
+		border: 1px solid var(--color-band-line);
+		border-radius: 999px;
+		background: var(--color-band);
+		color: var(--color-on-band);
+		text-decoration: none;
+		transform: translate(-50%, 160%);
+		visibility: hidden;
+	}
+
+	.next-bar.is-on {
+		transform: translate(-50%, 0);
+		visibility: visible;
+	}
+
+	.next-bar:focus-visible {
+		outline-color: var(--color-ink);
+	}
+
+	.next-bar-when {
+		font-family: var(--font-mono);
+		font-size: var(--text-label);
+		font-weight: 500;
+		line-height: 1;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		white-space: nowrap;
+		color: var(--color-band-soft);
+	}
+
+	.next-bar-title {
+		min-width: 0;
+		overflow: hidden;
+		font-family: var(--font-display);
+		font-stretch: 110%;
+		font-weight: 760;
+		font-size: var(--text-body);
+		line-height: 1.2;
+		letter-spacing: -0.02em;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+	}
+
+	.next-bar-go {
+		flex: none;
+		display: inline-flex;
+		align-items: center;
+		gap: 0.375rem;
+		min-height: 2.875rem;
+		padding-inline: 1.125rem;
+		border-radius: 999px;
+		background: var(--color-paper);
+		color: var(--color-on-paper);
+		font-size: var(--text-secondary);
+		font-weight: 600;
+		line-height: 1;
+		white-space: nowrap;
+	}
+
+	.next-bar:hover .next-bar-go {
+		background: color-mix(in srgb, var(--color-on-paper) 10%, var(--color-paper));
+	}
+
+	@media (max-width: 47.49rem) {
+		.next-bar {
+			left: 1.25rem;
+			right: 1.25rem;
+			bottom: 0.75rem;
+			max-width: none;
+			transform: translateY(160%);
+		}
+
+		.next-bar.is-on {
+			transform: none;
+		}
+
+		.next-bar-when {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
+		}
+
+		.next-bar-go {
+			margin-left: auto;
+		}
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.next-bar {
+			transition:
+				transform 0.55s var(--ease-expo),
+				visibility 0s linear 0.55s;
+		}
+
+		.next-bar.is-on {
+			transition:
+				transform 0.55s var(--ease-expo),
+				visibility 0s;
+		}
+
+		.next-bar-go {
+			transition: background-color 0.25s;
+		}
+	}
+}
+
 /* The `font-display` utility only sets the family; titles also take the expanded heavy cut. */
 @utility font-display {
 	font-family: var(--font-display);

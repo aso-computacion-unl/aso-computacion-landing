@@ -1,0 +1,41 @@
+---
+// The floating bar with the next activity (05 · Blanco y tinta): a navy pill at the bottom of the window with the date,
+// the title and «Ver el boleto», linking to that activity's ticket in Inscripciones, the same one the hero's mini ticket
+// points to. It slides in once the hero has scrolled away and out while the ticket or the footer is on screen, or where
+// it would cover the focused element (src/scripts/next-bar.ts). Nothing upcoming, no bar; without JS it never shows.
+import { getContent } from '../data/content';
+import { toLocale } from '../i18n/locales';
+import { useTranslations } from '../i18n/ui';
+import { chooseTickets, ticketAnchor, ticketDate } from '../lib/registration/tickets';
+
+const locale = toLocale(Astro.currentLocale);
+const t = useTranslations(locale);
+const { timeline } = getContent(locale);
+const [next] = chooseTickets(timeline);
+const when = next && ticketDate(next.entry, locale);
+---
+
+{next && (
+	<a class="next-bar" href={`#${ticketAnchor(next.entry.id)}`} data-next-bar>
+		<span class="next-bar-when">
+			{t('hero.next')}
+			{when && (
+				<>
+					{' · '}
+					<time datetime={next.entry.date}>{[when.day, when.month].join(' ')}</time>
+				</>
+			)}
+		</span>
+		<b class="next-bar-title">{next.entry.title}</b>
+		<span class="next-bar-go">
+			{t('ticket.linkFree')} <span aria-hidden="true">→</span>
+		</span>
+	</a>
+)}
+
+<script>
+	import { initNextBar } from '../scripts/next-bar';
+
+	const bar = document.querySelector<HTMLAnchorElement>('[data-next-bar]');
+	if (bar) initNextBar(bar);
+</script>
