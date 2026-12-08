@@ -186,6 +186,30 @@ test.describe('polish', () => {
 		});
 	}
 
+	for (const [width, oneLine] of [
+		[1440, true],
+		[390, false],
+	] as const) {
+		test(`Redes lists every network as a row between hairlines, ${oneLine ? 'on one line' : 'the handle under the name'} at ${width}px`, async ({
+			page,
+		}) => {
+			await page.setViewportSize({ width, height: 900 });
+			await page.goto('/');
+			const rows = page.locator('#redes [data-social]');
+			test.skip((await rows.count()) === 0, 'the build has no socials');
+			await expect(page.locator('#redes').getByRole('heading', { level: 2 })).toHaveText('Síguenos');
+			for (const row of await rows.all()) {
+				const link = row.getByRole('link');
+				await expect(link).toHaveAttribute('target', '_blank');
+				await expect(link).toHaveAttribute('rel', 'me noopener');
+				const name = (await row.locator('.social-name').boundingBox())!;
+				const about = (await row.locator('.social-about').boundingBox())!;
+				if (oneLine) expect(name.x + name.width).toBeLessThanOrEqual(about.x);
+				else expect(name.y + name.height).toBeLessThanOrEqual(about.y + 1);
+			}
+		});
+	}
+
 	test('an upcoming stop leaves hora / lugar / para to its ticket and shows its whole description', async ({
 		page,
 	}) => {

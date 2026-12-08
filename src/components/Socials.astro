@@ -1,4 +1,8 @@
 ---
+// Redes (05 · Blanco y tinta): «Dónde encontrarnos», «Síguenos» and the way to write to us, then every social profile
+// from the admin as a row between hairlines under an ink rule: the network's logo and name, its handle (and what it is
+// for, when the admin says), and an arrow. On a phone the handle goes under the name. Hidden by the page when the admin
+// lists none.
 import { getContent } from '../data/content';
 import { toLocale } from '../i18n/locales';
 import { useTranslations } from '../i18n/ui';
@@ -7,34 +11,30 @@ import SectionHead from './SectionHead.astro';
 const locale = toLocale(Astro.currentLocale);
 const t = useTranslations(locale);
 const { socials } = getContent(locale);
-const display = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
-// The address only wraps after a slash, never in the middle of a segment.
-const segments = (url: string) => display(url).split(/(?<=\/)/);
 ---
 
-<section id="redes" class="bg-navy py-section">
+<section id="redes" class="socials-sec py-section" aria-labelledby="redes-title">
 	<div class="wrap">
-		<SectionHead eyebrow={t('socials.eyebrow')} title={t('socials.title')} lead={t('socials.lead')} />
+		<SectionHead
+			eyebrow={t('socials.eyebrow')}
+			title={[t('socials.title')]}
+			lead={t('socials.lead')}
+			id="redes-title"
+		/>
 
 		<ul class="socials mt-head">
 			{socials.map((social) => (
-				<li class:list={['social', `social-${social.remote}`]} data-social>
+				<li data-social>
 					<a href={social.href} target="_blank" rel="me noopener" class="social-link">
-						<svg class="social-logo" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-							<path d={social.icon} fill="currentColor" />
-						</svg>
-						{social.blurb && <span class="social-blurb">{social.blurb}</span>}
-						<span class="social-body">
-							<span class="social-name">{social.label}</span>
+						<strong class="social-name">
+							<svg class="social-logo" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+								<path d={social.icon} fill="currentColor" />
+							</svg>
+							{social.label}
+						</strong>
+						<span class="social-about">
 							<span class="social-handle">{social.handle}</span>
-							<span class="social-url" aria-hidden="true">
-								{segments(social.href).map((segment) => (
-									<>
-										<span class="url-seg">{segment}</span>
-										<wbr />
-									</>
-								))}
-							</span>
+							{social.blurb && ` · ${social.blurb}`}
 						</span>
 						<span class="social-go" aria-hidden="true">
 							→
