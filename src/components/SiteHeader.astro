@@ -109,16 +109,27 @@ const langHref = alternatePath(Astro.url.pathname, other);
 </header>
 
 <script>
-	// On the home page the track marks the section in the middle of the screen; the menu closes once a link is chosen.
+	// On the home page the track and the menu mark the section in the middle of the screen; the menu closes like a popup:
+	// once a link is chosen, with Escape (focus back on its button) or with a click outside it.
 	const top = document.querySelector<HTMLElement>('[data-site-top]');
 	const menu = top?.querySelector<HTMLDetailsElement>('[data-site-menu]');
-	menu?.addEventListener('click', (event) => {
-		if ((event.target as Element).closest('a')) menu.open = false;
-	});
+	if (menu) {
+		menu.addEventListener('click', (event) => {
+			if ((event.target as Element).closest('a')) menu.open = false;
+		});
+		document.addEventListener('keydown', (event) => {
+			if (event.key !== 'Escape' || !menu.open) return;
+			menu.open = false;
+			menu.querySelector('summary')?.focus();
+		});
+		document.addEventListener('click', (event) => {
+			if (menu.open && !menu.contains(event.target as Node)) menu.open = false;
+		});
+	}
 	if (top?.hasAttribute('data-spy') && 'IntersectionObserver' in window) {
-		const links = [...top.querySelectorAll<HTMLAnchorElement>('.site-track a[href^="#"]')];
-		const sections = links
-			.map((link) => document.getElementById(link.hash.slice(1)))
+		const links = [...top.querySelectorAll<HTMLAnchorElement>('.site-track a[href^="#"], .site-menu a[href^="#"]')];
+		const sections = [...new Set(links.map((link) => link.hash))]
+			.map((hash) => document.getElementById(hash.slice(1)))
 			.filter((section): section is HTMLElement => section !== null);
 		const seen = new Set<Element>();
 		const observer = new IntersectionObserver(
