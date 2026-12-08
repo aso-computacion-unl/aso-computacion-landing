@@ -73,7 +73,7 @@ test.afterAll(async () => {
 	await admin?.close();
 });
 
-for (const width of [1440, 1024, 390, 320]) {
+for (const width of [1440, 1024, 768, 390, 320]) {
 	test(`the news list and a post have no horizontal overflow at ${width}px`, async ({ page }) => {
 		await page.setViewportSize({ width, height: 800 });
 		for (const path of ['/novedades/', '/en/novedades/', NEWEST, `/en${NEWEST}`, OLDER]) {

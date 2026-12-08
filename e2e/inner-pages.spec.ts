@@ -14,7 +14,7 @@ const inView = (page: Page, selector: string) =>
 		return rect.top >= 0 && rect.bottom <= window.innerHeight && rect.height > 0;
 	});
 
-for (const width of [1440, 1024, 390, 320]) {
+for (const width of [1440, 1024, 768, 390, 320]) {
 	test(`the inner pages have no horizontal overflow at ${width}px`, async ({ page }) => {
 		await page.setViewportSize({ width, height: 800 });
 		for (const path of ['/novedades/', '/en/novedades/', '/privacidad/', '/en/privacidad/', '/no-existe/']) {
