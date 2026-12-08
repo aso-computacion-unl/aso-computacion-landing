@@ -822,57 +822,6 @@
 		padding-bottom: 4.5rem;
 	}
 
-	/* Allies: logos sit on a white tile so any logo reads on either theme. A linked tile is a link, nothing more. */
-	.allies {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
-		gap: 0.75rem;
-	}
-
-	@media (min-width: 64rem) {
-		.allies {
-			grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
-			gap: 1.25rem;
-		}
-	}
-
-	.ally {
-		display: flex;
-	}
-
-	.ally-tile {
-		display: flex;
-		flex: 1;
-		align-items: center;
-		justify-content: center;
-		min-height: 7rem;
-		padding: 1.25rem;
-		border-radius: 4px;
-		background: #fff;
-	}
-
-	.ally-logo {
-		width: auto;
-		max-width: 100%;
-		height: 4rem;
-		object-fit: contain;
-	}
-
-	a.ally-tile:focus-visible {
-		outline: 3px solid var(--color-sky);
-		outline-offset: 3px;
-	}
-
-	@media (prefers-reduced-motion: no-preference) {
-		a.ally-tile {
-			transition: transform 0.2s ease;
-		}
-
-		a.ally-tile:hover {
-			transform: translateY(-3px);
-		}
-	}
-
 	/* Socials: big brand tiles. Instagram is the larger sky tile (it is where everything is announced first). */
 	.socials {
 		display: grid;
@@ -2500,7 +2449,9 @@ html.motion :is(.forum-in, .forum-count, .forum-list > li, .forum-more) {
    board as a grid of grayscale portraits and the questions as an accordion between hairlines. */
 @layer components {
 	.board-sec,
-	.faq-sec {
+	.faq-sec,
+	.allies-sec,
+	.socials-sec {
 		--hair: color-mix(in srgb, var(--color-ink) 24%, transparent);
 		background: var(--color-navy);
 		color: var(--color-ink);
@@ -3231,6 +3182,56 @@ html.motion :is(.forum-in, .forum-count, .forum-list > li, .forum-more) {
 		font-weight: 500;
 		line-height: 1;
 		letter-spacing: 0.06em;
+	}
+
+	/* Aliados. A hairline grid under an ink rule: two cells a row on a phone, four from 1025px. */
+	.allies {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		border-top: 2px solid var(--color-ink);
+		border-left: 1px solid var(--hair);
+	}
+
+	@media (min-width: 64.0625rem) {
+		.allies {
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+		}
+	}
+
+	.ally {
+		display: flex;
+		aspect-ratio: 3 / 2;
+		border-right: 1px solid var(--hair);
+		border-bottom: 1px solid var(--hair);
+	}
+
+	.ally-tile {
+		display: flex;
+		flex: 1;
+		align-items: center;
+		justify-content: center;
+		padding: clamp(0.75rem, 2vw, 1.5rem);
+	}
+
+	a.ally-tile:hover {
+		background: color-mix(in srgb, var(--color-ink) 6%, transparent);
+	}
+
+	a.ally-tile:focus-visible {
+		outline-offset: -4px;
+	}
+
+	/* The white plate: any logo reads on it in either theme. */
+	.ally-logo {
+		width: auto;
+		max-width: 100%;
+		height: 4rem;
+		padding: 0.5rem 0.75rem;
+		background: var(--color-paper);
+		object-fit: contain;
 	}
 
 	@media (prefers-reduced-motion: no-preference) {

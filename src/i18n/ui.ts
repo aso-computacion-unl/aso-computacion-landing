@@ -111,9 +111,9 @@ const es = {
 	'board.heading.2': 'representan',
 	'board.count': 'personas que te representan',
 
-	'sponsors.title': 'Aliados',
-	'sponsors.eyebrow': 'Con el apoyo de',
-	'sponsors.lead': 'Organizaciones y personas que hacen posible lo que hacemos.',
+	'sponsors.eyebrow': 'Aliados',
+	'sponsors.heading.1': 'Nos',
+	'sponsors.heading.2': 'apoyan',
 	'sponsors.list': 'Aliados y auspiciantes',
 
 	'faq.forumBefore': '¿No está tu pregunta?',
@@ -255,9 +255,9 @@ const en: Record<keyof typeof es, string> = {
 	'board.heading.2': 'represent you',
 	'board.count': 'people who represent you',
 
-	'sponsors.title': 'Allies',
-	'sponsors.eyebrow': 'Supported by',
-	'sponsors.lead': 'The organizations and people who make what we do possible.',
+	'sponsors.eyebrow': 'Allies',
+	'sponsors.heading.1': 'Backed',
+	'sponsors.heading.2': 'by them',
 	'sponsors.list': 'Allies and sponsors',
 
 	'faq.forumBefore': 'Not seeing your question?',
