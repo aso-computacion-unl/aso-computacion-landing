@@ -14,30 +14,30 @@ Sitio de la Asociación de Estudiantes de la carrera de Computación de la Unive
 
 ### 🌐 [aso-computacion-landing.pages.dev](https://aso-computacion-landing.pages.dev)
 
-<img src="docs/assets/screenshots/hero.jpg" alt="Portada del sitio: título, accesos directos a Inscripciones y Foro, y la cinta de commits" width="860">
+<img src="docs/assets/screenshots/hero.jpg" alt="Portada del sitio en tema claro: el título «Entérate de lo que pasa en Computación.», los botones Ver inscripciones y Pregunta en el foro, el boleto de la próxima actividad, la foto enmarcada y la cinta de avisos" width="860">
 
 </div>
 
 ## Qué es
 
-El sitio donde los estudiantes de Computación se enteran de lo que pasa en la carrera y hacen lo que vinieron a hacer. La página va en este orden: quiénes somos, **inscripciones** a las próximas actividades (un boleto por actividad, con los cupos que quedan en vivo), las **actividades** como una línea de tiempo al estilo de un historial de git, las **novedades**, una puerta al **foro** de estudiantes, la **directiva** vigente, preguntas frecuentes, cómo aportar ideas, redes y aliados, más la página de **privacidad** (`/privacidad`) enlazada desde el pie. Tiene modo oscuro y claro, y está en español (`/`) y en inglés (`/en/`); el contenido cargado en el admin no se traduce (ver [docs/REFERENCIA.md](docs/REFERENCIA.md#themes-and-languages)).
+El sitio donde los estudiantes de Computación se enteran de lo que pasa en la carrera y hacen lo que vinieron a hacer. La página va en este orden: quiénes somos, **inscripciones** a las próximas actividades (un boleto por actividad, con los cupos que quedan en vivo), las **actividades** como un recorrido desde la fundación hasta lo que viene, las **novedades**, una puerta al **foro** de estudiantes, la **directiva** vigente, preguntas frecuentes, cómo aportar ideas, redes y aliados, más la página de **privacidad** (`/privacidad`) enlazada desde el pie. Tiene modo oscuro y claro, y está en español (`/`) y en inglés (`/en/`); el contenido cargado en el admin no se traduce (ver [docs/REFERENCIA.md](docs/REFERENCIA.md#themes-and-languages)).
 
 La inscripción y el foro **no viven aquí**: el sitio muestra los boletos y enlaza a la página del evento (`/inscripciones/<slug>`) y al foro (`/foro`) en el panel de administración, que es quien guarda las inscripciones y las cuentas. El sitio no envía ni guarda nada de lo que escribe una persona.
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/assets/screenshots/inscripciones.jpg" alt="Sección Inscripciones con un boleto por actividad próxima"><br><sub><b>Inscripciones:</b> un boleto por actividad, con sus cupos.</sub></td>
-    <td width="50%"><img src="docs/assets/screenshots/actividades.jpg" alt="Sección Actividades: el tronco del historial que se bifurca en lo que viene y lo que ya hicimos"><br><sub><b>Actividades:</b> lo que viene y su historia.</sub></td>
+    <td width="50%"><img src="docs/assets/screenshots/inscripciones.jpg" alt="Sección Inscripciones: el título «Próximas fechas», el botón Inscríbete a un evento y un boleto con la fecha, la hora, el lugar y «Entrada libre»"><br><sub><b>Inscripciones:</b> un boleto por actividad, con sus cupos.</sub></td>
+    <td width="50%"><img src="docs/assets/screenshots/actividades.jpg" alt="Sección Actividades: el título «Lo que ya hicimos», los filtros por tipo y el recorrido desde la fundación en 2020, con una foto por actividad"><br><sub><b>Actividades:</b> lo que hicimos y lo que viene, en un solo recorrido.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/assets/screenshots/foro.jpg" alt="Sección Foro con hilos de ejemplo, filtros por categoría y el acceso con correo UNL"><br><sub><b>Foro:</b> la puerta al foro de estudiantes.</sub></td>
-    <td width="50%"><img src="docs/assets/screenshots/directiva.jpg" alt="Sección Directiva con las tarjetas de sus integrantes"><br><sub><b>Directiva:</b> quiénes representan a los estudiantes.</sub></td>
+    <td width="50%"><img src="docs/assets/screenshots/foro.jpg" alt="Sección Foro: una franja azul marino con «Pregunta, propón, arma equipo», el botón Entrar con Google y tres hilos de ejemplo sobre una foto"><br><sub><b>Foro:</b> la puerta al foro de estudiantes.</sub></td>
+    <td width="50%"><img src="docs/assets/screenshots/directiva.jpg" alt="Sección Directiva: «Quienes te representan» y los retratos en blanco y negro con nombre y cargo"><br><sub><b>Directiva:</b> quiénes representan a los estudiantes.</sub></td>
   </tr>
 </table>
 
 <div align="center">
-  <img src="docs/assets/screenshots/movil.jpg" alt="El sitio en un teléfono: portada, inscripciones y foro" width="860">
-  <br><sub>Pensado también para el teléfono.</sub>
+  <img src="docs/assets/screenshots/movil.jpg" alt="El sitio en tres teléfonos: la portada, la sección Inscripciones con su boleto y la sección Foro con Entrar con Google" width="860">
+  <br><sub>Pensado también para el teléfono. Las capturas usan el tema claro y el contenido de ejemplo del repositorio (de ahí las etiquetas «demo»).</sub>
 </div>
 
 ## Cómo se actualiza
@@ -55,6 +55,21 @@ flowchart LR
 ```
 
 El panel tiene su propio repositorio: [aso-computacion-admin](https://github.com/aso-computacion-unl/aso-computacion-admin). Cómo encajan el panel y el sitio (flujo de datos, API pública, inscripciones, roles) está en [su documento de arquitectura](https://github.com/aso-computacion-unl/aso-computacion-admin/blob/main/docs/ARQUITECTURA.md).
+
+## Cómo está hecho
+
+El sitio lee el contenido del panel una vez, al construirse, y genera páginas estáticas. Después, el navegador del visitante solo le pregunta al panel por los cupos; inscribirse y el foro ocurren en el panel.
+
+```mermaid
+flowchart LR
+    A["Panel<br/>/api/public/content"] -- "al construir" --> B["Build de Astro<br/>src/data/content.ts"]
+    B --> C[("Sitio estático<br/>Cloudflare Pages")]
+    C --> D(["Visitante"])
+    D -- "cupos en vivo" --> E["Panel<br/>/api/public/events/seats"]
+    D -- "Inscribirme · Foro" --> F["Panel<br/>/inscripciones/&lt;slug&gt; · /foro"]
+```
+
+El detalle, con un diagrama por tema, está en [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md): el flujo del contenido (y qué foto gana, la del panel o la de demo), la CI y la publicación, el mapa de la página con su menú y la barra de la próxima actividad, el movimiento (la intro, la portada y las dos secciones fijas al desplazarse), el camino a la inscripción y el sistema visual.
 
 ## Tecnologías
 
@@ -96,6 +111,7 @@ La documentación del sitio y del panel se lee en un solo lugar, con buscador: e
 |-----------|----------------|
 | [README.md](README.md) | Esta presentación del proyecto |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Entorno local, flujo de trabajo y guía por rol (frontend, QA y backend) |
+| [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md) | La landing en diagramas: contenido y fotos, publicación, mapa de la página, movimiento e intro, inscripción y sistema visual |
 | [docs/DEPLOY.md](docs/DEPLOY.md) | Publicación en Cloudflare Pages, reconstrucciones automáticas e inscripciones |
 | [docs/REFERENCIA.md](docs/REFERENCIA.md) | Referencia técnica: contenido, copia de respaldo, mapeo a la página, pruebas y calidad |
 | [Arquitectura del sistema](https://github.com/aso-computacion-unl/aso-computacion-admin/blob/main/docs/ARQUITECTURA.md) | Cómo encajan el panel y este sitio (vive en el repo del panel) |
