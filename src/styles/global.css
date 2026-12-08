@@ -334,6 +334,11 @@
 		border-left: 0;
 	}
 
+	/* A strip whose cells do not fit one line (the privacy tab at a tablet width) moves its last cells to a second line. */
+	.page-strip {
+		flex-wrap: wrap;
+	}
+
 	/* A phone wraps the cells and gives the tab its own line. */
 	@media (max-width: 47.9375rem) {
 		.page-strip {
