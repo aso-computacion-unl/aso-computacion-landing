@@ -47,6 +47,8 @@ const PIN_QUERY = '(min-width: 64rem) and (min-height: 50rem) and (max-height: 8
 const HERO_RISE = '.hero .hero-meta > *, .hero .hero-cta, .hero .hero-mini, .hero .hero-cap';
 
 async function heroIntro({ gsap }: EditorialKit, introEnds: Promise<void>) {
+	// Only the home has a hero; GSAP warns about every target it does not find on the other pages.
+	if (!q('.hero')) return;
 	// The headline waits for its font (a second at most), so the lines rise at their final size, and for the intro's
 	// curtain to open (src/scripts/intro.ts).
 	await Promise.all([
