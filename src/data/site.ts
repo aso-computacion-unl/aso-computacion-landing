@@ -334,10 +334,10 @@ export const forum = {
 	] as ForumThread[],
 };
 
-// Section copy of the FAQ. The items come from the admin; `demoFaqItems` fills the section while the fallback has none.
+// Section copy of the FAQ: the title as masked lines. The items come from the admin; `demoFaqItems` fills the section
+// while the fallback has none.
 export const faqCopy = {
-	title: 'Preguntas frecuentes',
-	lead: 'Lo que más nos preguntan.',
+	title: ['Preguntas', 'frecuentes'],
 };
 
 // DEMO: frequently asked questions (invented answers; the Instagram DM channel is real).
@@ -489,8 +489,7 @@ const enCopy: LandingCopy = {
 		heading: ['Ask,', 'propose,', 'build a team'],
 	},
 	faqCopy: {
-		title: 'Frequently asked questions',
-		lead: 'What we get asked the most.',
+		title: ['Common', 'questions'],
 	},
 };
 

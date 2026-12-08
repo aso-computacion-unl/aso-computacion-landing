@@ -980,134 +980,11 @@
 		color: var(--color-on-sky);
 	}
 
-	/* FAQ: native <details>, one question per summary with the plus/minus mark on the title row. */
-	.faq-list {
-		display: grid;
-		align-items: start;
-		gap: 0.75rem;
-	}
-
-	@media (min-width: 64rem) {
-		.faq-list {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-			gap: 1rem 1.25rem;
-		}
-	}
-
-	.faq-item {
-		border-radius: 4px;
-		background: var(--color-navy-lift);
-		interpolate-size: allow-keywords;
-	}
-
-	.faq-item summary {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) auto;
-		align-items: center;
-		gap: 1rem;
-		padding: 1.125rem 1.25rem;
-		list-style: none;
-		cursor: pointer;
-	}
-
-	.faq-item summary::-webkit-details-marker {
-		display: none;
-	}
-
-	.faq-title {
-		display: block;
-		font-size: var(--text-lead);
-		font-stretch: 118%;
-		font-weight: 700;
-		line-height: 1.3;
-		letter-spacing: -0.01em;
-		color: var(--color-ink);
-	}
-
-	.faq-plus {
-		position: relative;
-		width: 1.25rem;
-		height: 1.25rem;
-	}
-
-	.faq-plus::before,
-	.faq-plus::after {
-		content: '';
-		position: absolute;
-		inset: 0;
-		margin: auto;
-		width: 100%;
-		height: 2px;
-		background: var(--color-sky);
-	}
-
-	.faq-plus::after {
-		transform: rotate(90deg);
-	}
-
-	.faq-item[open] .faq-plus::after {
-		transform: rotate(0deg);
-	}
-
-	.faq-item[open] summary {
-		padding-bottom: 0.5rem;
-	}
-
-	.faq-item summary:hover .faq-title {
-		color: var(--color-sky);
-	}
-
-	.faq-a {
-		padding: 0 1.25rem 1.5rem;
-		font-size: var(--text-body);
-		line-height: 1.55;
-		color: var(--color-mist);
-	}
-
-	@media (prefers-reduced-motion: no-preference) {
-		.faq-item::details-content {
-			block-size: 0;
-			overflow: clip;
-			transition:
-				block-size 320ms cubic-bezier(0.16, 1, 0.3, 1),
-				content-visibility 320ms allow-discrete;
-		}
-
-		.faq-item[open]::details-content {
-			block-size: auto;
-		}
-
-		.faq-plus::after {
-			transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
-		}
-	}
-
 	/* An address segment moves to the next line whole; it only breaks when it is wider than the box. */
 	.url-seg {
 		display: inline-block;
 		max-width: 100%;
 		overflow-wrap: break-word;
-	}
-
-	/* The question for a missing answer goes after the list; the link is a 44px target. */
-	.faq-after {
-		margin-top: 2rem;
-		font-size: var(--text-lead);
-		color: var(--color-mist);
-	}
-
-	.faq-after a {
-		display: inline-flex;
-		align-items: center;
-		min-height: 2.75rem;
-		color: var(--color-ink);
-	}
-
-	.faq-after-text {
-		text-decoration: underline;
-		text-decoration-color: var(--color-signal);
-		text-decoration-thickness: 3px;
-		text-underline-offset: 5px;
 	}
 
 	/* src/scripts/idle-motion.ts marks a block that is off screen: its loops wait there. */
@@ -1524,7 +1401,7 @@ html.motion :is(.forum-in, .forum-count, .forum-list > li, .forum-more) {
    to the admin's event page; the Actividades track reads from the founding to what comes next. */
 @layer components {
 	/* The 05 sections' heads: a plain mono eyebrow (no numbered badge, no red), the title as masked lines. */
-	:is(.tk-section, .act, .us, .news-sec, .board-sec) .eyebrow {
+	:is(.tk-section, .act, .us, .news-sec, .board-sec, .faq-sec) .eyebrow {
 		margin-bottom: 1.125rem;
 		padding-bottom: 0;
 		border-bottom: 0;
@@ -1533,7 +1410,7 @@ html.motion :is(.forum-in, .forum-count, .forum-list > li, .forum-more) {
 		color: var(--color-mist);
 	}
 
-	:is(.tk-section, .act, .us, .news-sec, .board-sec) .eyebrow::before {
+	:is(.tk-section, .act, .us, .news-sec, .board-sec, .faq-sec) .eyebrow::before {
 		content: none;
 	}
 
@@ -2838,10 +2715,11 @@ html.motion :is(.forum-in, .forum-count, .forum-list > li, .forum-more) {
 	}
 }
 
-/* Foro and Directiva (05 · Blanco y tinta): the forum as a navy band with the sign-in and the example threads, the board
-   as a grid of grayscale portraits. */
+/* Foro, Directiva and FAQ (05 · Blanco y tinta): the forum as a navy band with the sign-in and the example threads, the
+   board as a grid of grayscale portraits and the questions as an accordion between hairlines. */
 @layer components {
-	.board-sec {
+	.board-sec,
+	.faq-sec {
 		--hair: color-mix(in srgb, var(--color-ink) 24%, transparent);
 		background: var(--color-navy);
 		color: var(--color-ink);
@@ -3255,6 +3133,146 @@ html.motion :is(.forum-in, .forum-count, .forum-list > li, .forum-more) {
 		font-size: var(--text-display);
 		line-height: 0.8;
 		letter-spacing: -0.08em;
+	}
+
+	/* FAQ. The title over the list; from 1280px the title at the left (5/12) and the list at the right. Like the forum's
+	   call, the title takes the smaller section role. */
+	.faq-grid {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--spacing-head);
+	}
+
+	.faq-sec .h2-xl {
+		font-size: var(--text-section);
+	}
+
+	@media (min-width: 80rem) {
+		.faq-grid {
+			grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+			gap: clamp(1.25rem, 4.4vw, 4rem);
+		}
+	}
+
+	.faq-col {
+		min-width: 0;
+	}
+
+	.faq-item {
+		border-bottom: 1px solid var(--hair);
+		interpolate-size: allow-keywords;
+	}
+
+	.faq-item:first-child {
+		border-top: 2px solid var(--color-ink);
+	}
+
+	.faq-item summary {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		align-items: center;
+		gap: 1.5rem;
+		padding-block: 1.625rem;
+		list-style: none;
+		cursor: pointer;
+	}
+
+	.faq-item summary::-webkit-details-marker {
+		display: none;
+	}
+
+	.faq-title {
+		font-family: var(--font-display);
+		font-stretch: 108%;
+		font-weight: 680;
+		font-size: var(--text-lead);
+		line-height: 1.2;
+		letter-spacing: -0.02em;
+	}
+
+	@media (min-width: 64.0625rem) {
+		.faq-title {
+			font-size: var(--text-title);
+		}
+	}
+
+	.faq-item summary:hover .faq-title {
+		text-decoration: underline 2px var(--color-stub);
+		text-underline-offset: 6px;
+	}
+
+	/* The mark: a plus that turns into a minus. */
+	.faq-plus {
+		position: relative;
+		width: 1.25rem;
+		height: 1.25rem;
+	}
+
+	.faq-plus::before,
+	.faq-plus::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 2px;
+		margin: auto;
+		background: var(--color-ink);
+	}
+
+	.faq-plus::after {
+		transform: rotate(90deg);
+	}
+
+	.faq-item[open] .faq-plus::after {
+		transform: rotate(0deg);
+	}
+
+	.faq-a {
+		max-width: 60ch;
+		padding-bottom: 1.75rem;
+		font-size: var(--text-body);
+		line-height: 1.55;
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.faq-item::details-content {
+			block-size: 0;
+			overflow: clip;
+			transition:
+				block-size 320ms var(--ease-expo),
+				content-visibility 320ms allow-discrete;
+		}
+
+		.faq-item[open]::details-content {
+			block-size: auto;
+		}
+
+		.faq-plus::after {
+			transition: transform 220ms var(--ease-expo);
+		}
+	}
+
+	/* The question for a missing answer goes after the list; the link is a 44px target. */
+	.faq-after {
+		margin-top: 2rem;
+		font-size: var(--text-body);
+	}
+
+	.faq-after a {
+		display: inline-flex;
+		align-items: center;
+		min-height: 2.75rem;
+		font-weight: 600;
+	}
+
+	.faq-after-text {
+		text-decoration: underline;
+		text-decoration-thickness: 2px;
+		text-underline-offset: 6px;
+	}
+
+	.faq-after a:hover .faq-after-text {
+		text-decoration-color: var(--color-stub);
 	}
 }
 
