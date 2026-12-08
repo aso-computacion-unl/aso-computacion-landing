@@ -240,7 +240,8 @@ export const join = {
 	eyebrow: 'Participa',
 	headline: ['Tus ideas', 'también hacen', 'commit'],
 	lead: 'Cuéntanos qué cambiarías y ayúdanos a mejorar la carrera.',
-	stickers: ['¡propón!', 'ideas de todos los ciclos'],
+	// The caption over the photos of the band.
+	caption: '¡propón! ideas de todos los ciclos',
 	reasons: [
 		{
 			title: 'Propón un taller o una charla',
@@ -256,7 +257,7 @@ export const join = {
 		},
 	],
 	cta: 'Envíanos tu idea',
-	// Second collage row: activity-type tags (no photos of people here; board photos live only in Directiva).
+	// The activity tags under the photos (no photos of people here; board photos live only in Directiva).
 	tags: [
 		'#talleres',
 		'#charlas',
@@ -441,7 +442,7 @@ const enCopy: LandingCopy = {
 		headline: ['Your ideas', 'make a', 'commit too'],
 		eyebrow: 'Get involved',
 		lead: 'Tell us what you would change and help us improve the program.',
-		stickers: ['pitch it!', 'ideas from every semester'],
+		caption: 'pitch it! ideas from every semester',
 		reasons: [
 			{
 				title: 'Pitch a workshop or a talk',

@@ -1,11 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
 
 // The tickets and the forum's sign-in, count, threads and links wait for their entrance behind `html.motion`
-// (global.css) and come in by editorial-motion.ts as they scroll into view; the news and board photos wait closed and
-// open. Both halves are checked: the waiting state is real (it is what the entrance starts from) and every piece does
+// (global.css) and come in by editorial-motion.ts as they scroll into view; the news, board and ideas photos wait closed
+// and open. Both halves are checked: the waiting state is real (it is what the entrance starts from) and every piece does
 // arrive; without motion nothing waits.
 const pieces = ['.tk-item', '.forum-in', '.forum-list > li'];
-const photos = '.news-fig, .board-fig';
+const photos = '.news-fig, .board-fig, .ideas-fig';
 // Closed from the bottom; the browser may shorten the repeated zero offsets when it serialises the value.
 const CLOSED = /^inset\(100% 0%( 0%){0,2}\)$/;
 

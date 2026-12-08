@@ -1,95 +1,92 @@
 ---
+// Participa (05 · Blanco y tinta): the one sky band of the page, navy ink on the brand sky in both themes. At the left
+// the call «Tus ideas / también hacen / commit» (the middle line the narrow, light counter-voice), its lead and the way
+// to send an idea (Instagram, when the admin lists it); at the right the four ways to take part as a numbered list. Under
+// them a caption, a row of grayscale photos (event photos, then the landing's stock ones on the fallback path) and the
+// activity tags, all decoration. The copy is the landing's own (src/data/site.ts `join`), tagged demo until the board
+// approves it.
 import Photo from './Photo.astro';
 import { getContent } from '../data/content';
 import { copy } from '../data/site';
 import { toLocale } from '../i18n/locales';
 import { useTranslations } from '../i18n/ui';
-import Button from './Button.astro';
+import { isRemote } from '../lib/admin-content/map';
 
 const locale = toLocale(Astro.currentLocale);
 const t = useTranslations(locale);
 const { collagePhotos, socials } = getContent(locale);
 const { join } = copy[locale];
 const instagram = socials.find((social) => social.remote === 'instagram');
-// Collage: nine different photos in one row (event photos plus the collage-only ones), then a row of activity tags.
-// No repeats, so the same picture is never visible twice. Board photos are not used here.
-const photos = collagePhotos;
+// One row of six on a wide screen, two rows of three on a phone. No repeats, so the same picture never shows twice.
+const PHOTOS = 6;
+const photos = collagePhotos.slice(0, PHOTOS);
 ---
 
-<section id="ideas" class="on-sky relative overflow-clip bg-sky py-section text-on-sky">
-	<div class="wrap grid items-start gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-16">
-		<div>
-			<p class="eyebrow" aria-hidden="true">
-				<span>{join.eyebrow}</span>
-				{join.demo && (
-					<span class="demo-tag" title={t('demo.title')}>
-						demo
-					</span>
-				)}
-			</p>
-			<h2 class="join-title">
-				<span class="sr-only">{join.headline.join(' ')}</span>
-				{join.headline.map((line) => (
-					<span class="m-line" aria-hidden="true">
-						<span class="m-in" data-j-in>
-							{line}
+<section id="ideas" class="ideas-sec" aria-labelledby="ideas-title">
+	<div class="wrap py-section">
+		<div class="ideas-grid">
+			<div class="ideas-main">
+				<p class="ideas-label">
+					<span>{join.eyebrow}</span>
+					{join.demo && (
+						<span class="demo-tag" title={t('demo.title')}>
+							demo
 						</span>
-					</span>
+					)}
+				</p>
+				<h2 class="h2-xl sh-lines join-title" id="ideas-title">
+					{join.headline.map((line, index) => (
+						<span class:list={['sh-line', { 'sh-lite': index === 1 }]}>
+							<span>{line}</span>{' '}
+						</span>
+					))}
+				</h2>
+				<p class="ideas-lead">{join.lead}</p>
+				{instagram && (
+					<a class="ideas-cta" href={instagram.href} target="_blank" rel="me noopener">
+						{join.cta} <span aria-hidden="true">→</span>
+						<span class="sr-only">{t('newTab')}</span>
+					</a>
+				)}
+			</div>
+
+			<ol class="ideas-list">
+				{join.reasons.map((reason, index) => (
+					<li data-reason>
+						<span class="ideas-label" aria-hidden="true">
+							{String(index + 1).padStart(2, '0')}
+						</span>
+						<h3>{reason.title}</h3>
+					</li>
 				))}
-			</h2>
-			<p class="lead mt-6 max-w-[40ch]">{join.lead}</p>
-			{instagram && (
-				<div class="mt-8">
-					<Button href={instagram.href} variant="inverse" size="xl" external>
-						{join.cta}
-					</Button>
-				</div>
-			)}
+			</ol>
 		</div>
 
-		<ol class="reasons">
-			{join.reasons.map((reason, index) => (
-				<li class="reason" data-reason>
-					<span class="reason-num" aria-hidden="true">
-						{index + 1}
-					</span>
-					<h3 class="reason-title">{reason.title}</h3>
-				</li>
-			))}
-		</ol>
-	</div>
-
-	<div class="collage mt-head" data-collage aria-hidden="true">
-		<span class="stk" style="--r:-7deg;left:5%;top:-0.25rem">
-			<span class="stk-face stk-white" data-pop>
-				{join.stickers[0]}
-			</span>
-		</span>
-		<span class="stk" style="--r:5deg;right:6%;bottom:-0.25rem">
-			<span class="stk-face stk-navy" data-pop>
-				{join.stickers[1]}
-			</span>
-		</span>
-		{photos.length > 0 && (
-			<div class="c-row c-row-a" data-c-row="left">
-				{photos.map((photo) => (
-					<div class="duo c-tile c-wide">
-						<Photo
-							photo={photo}
-							box={{ width: 480, height: 340 }}
-							alt=""
-							widths={[320, 480]}
-							sizes="17rem"
-							loading="lazy"
-						/>
-					</div>
+		<div class="ideas-more" aria-hidden="true">
+			<p class="ideas-label">{join.caption}</p>
+			{photos.length > 0 && (
+				<ul class="ideas-pics">
+					{photos.map((photo) => (
+						<li>
+							<figure class="ideas-fig">
+								<Photo
+									photo={photo}
+									box={{ width: 400, height: 500 }}
+									alt=""
+									widths={isRemote(photo) ? [240, 480] : [240, 400]}
+									sizes="(min-width: 47.5rem) 15vw, 30vw"
+									fit="cover"
+								/>
+							</figure>
+						</li>
+					))}
+				</ul>
+			)}
+			<ul class="ideas-tags">
+				{join.tags.map((tag) => (
+					<li>{tag}</li>
 				))}
-			</div>
-		)}
-		<div class="c-row c-row-b" data-c-row="right">
-			{join.tags.map((tag) => (
-				<span class="c-tag">{tag}</span>
-			))}
+			</ul>
 		</div>
 	</div>
 </section>

@@ -165,6 +165,27 @@ test.describe('polish', () => {
 		for (const reason of await reasons.all()) await expect(reason.locator('p:not(.reason-num)')).toHaveCount(0);
 	});
 
+	for (const theme of ['light', 'dark']) {
+		test(`Ideas is the sky band with navy ink in the ${theme} theme, its way in and at most six decorative photos`, async ({
+			page,
+		}) => {
+			await page.addInitScript((value) => localStorage.setItem('aso-theme', value), theme);
+			await page.goto('/');
+			const ideas = page.locator('#ideas');
+			await expect(ideas).toHaveCSS('background-color', 'rgb(43, 178, 228)');
+			await expect(ideas).toHaveCSS('color', 'rgb(3, 34, 74)');
+			await expect(ideas.getByRole('heading', { level: 2 })).toHaveText(/Tus ideas\s+también hacen\s+commit/);
+			const way = ideas.getByRole('link', { name: /Envíanos tu idea/ });
+			if ((await way.count()) > 0) {
+				await expect(way).toHaveAttribute('href', /instagram\.com/);
+				await expect(way).toHaveAttribute('target', '_blank');
+			}
+			// The caption, the photos and the tags are decoration.
+			await expect(ideas.locator('.ideas-more')).toHaveAttribute('aria-hidden', 'true');
+			expect(await ideas.locator('.ideas-fig').count()).toBeLessThanOrEqual(6);
+		});
+	}
+
 	test('an upcoming stop leaves hora / lugar / para to its ticket and shows its whole description', async ({
 		page,
 	}) => {

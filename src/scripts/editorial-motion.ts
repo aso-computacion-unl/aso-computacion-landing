@@ -1,9 +1,9 @@
 // The editorial layer of the choreography, started by motion.ts once GSAP is loaded: the hero's lines rise out of their
 // masks while its photo frame opens, section headings rise (word by word, or line by line out of their masks), tickets
 // are dealt in and their stubs tear along the perforation while the day's digits roll, the Actividades track pins and
-// slides and the Nosotros stage pins and turns its pillars on a wide screen, the news and board photos open, the forum's
-// call slides in over its settling photo while its sign-in and threads rise, buttons lean toward a fine pointer, and the
-// footer logo makes one full turn that ends exactly at the bottom of the page. Transform, opacity and clip paths only.
+// slides and the Nosotros stage pins and turns its pillars on a wide screen, the news, board and ideas photos open, the
+// forum's call slides in over its settling photo while its sign-in and threads rise, buttons lean toward a fine pointer,
+// and the footer logo makes one full turn that ends exactly at the bottom of the page. Transform, opacity and clip paths only.
 // The pre-motion state of everything here lives behind `html.motion` in global.css, so a failure on the way (the
 // `motion` class is removed) leaves the page complete, and reduced motion never gets this far.
 
@@ -123,6 +123,14 @@ function entrances({ gsap, reveal }: EditorialKit) {
 			{ scale: 1, duration: 1.6, stagger: 0.09, ease: 'power3.out' },
 		);
 	});
+	// The ideas photos open from the bottom one after another.
+	reveal('.ideas-fig', 'top 85%', (batch) =>
+		gsap.fromTo(
+			batch,
+			{ clipPath: 'inset(100% 0% 0% 0%)' },
+			{ clipPath: 'inset(0% 0% 0% 0%)', duration: 1.1, stagger: 0.08, ease: 'power3.inOut' },
+		),
+	);
 	// The forum's sign-in rises, then its count, threads and links stack in one after another.
 	reveal('.forum-in', 'top 92%', (batch) =>
 		gsap.fromTo(batch, { y: 32, opacity: 0 }, { y: 0, opacity: 1, duration: 0.9, ease: 'power3.out' }),
