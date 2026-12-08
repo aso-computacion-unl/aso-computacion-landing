@@ -43,6 +43,8 @@ test.describe('motion loading', () => {
 		test('the ribbon drifts while it shows and stops when it does not', async ({ page }) => {
 			await page.goto('/');
 			await expect(page.locator('html')).toHaveAttribute('data-motion-ready', 'true');
+			await page.locator('.ribbon').scrollIntoViewIfNeeded();
+			await page.waitForTimeout(800);
 			expect(await ribbonShift(page)).toBe(true);
 			await page.locator('#foro').scrollIntoViewIfNeeded();
 			await page.waitForTimeout(800);

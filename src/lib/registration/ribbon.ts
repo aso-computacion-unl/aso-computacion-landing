@@ -1,8 +1,14 @@
-// Items of the diagonal ribbon: the next three activities (the nearest one first, each with its date and how to get in),
-// then the two ways to keep up, the forum and Instagram. Built from the same tickets as the Inscripciones section.
+// Items of the notice ribbon under the hero: the next three activities (the nearest one first, each with its date and how
+// to get in), each linking to its ticket, then the two ways to keep up, the forum and Instagram. Built from the same
+// tickets as the Inscripciones section.
 import type { Locale } from '../../i18n/locales';
 import { useTranslations } from '../../i18n/ui';
-import type { Ticket } from './tickets';
+import { ticketAnchor, type Ticket } from './tickets';
+
+export interface RibbonItem {
+	text: string;
+	href: string;
+}
 
 const RIBBON_ACTIVITIES = 3;
 
@@ -12,7 +18,8 @@ const shortDate = (date: string, locale: Locale, monthOnly: boolean): string =>
 		new Date(date),
 	);
 
-export function ribbonItems(tickets: readonly Ticket[], locale: Locale): string[] {
+// `instagram` is where the Instagram line goes: the Redes section when it renders, otherwise the profile itself.
+export function ribbonItems(tickets: readonly Ticket[], locale: Locale, instagram: string): RibbonItem[] {
 	const t = useTranslations(locale);
 	// A demo activity carries a "demo" tag on its ticket; the band has no room for one, so it never names it.
 	const real = tickets.filter(({ entry }) => !entry.demo);
@@ -20,21 +27,22 @@ export function ribbonItems(tickets: readonly Ticket[], locale: Locale): string[
 		const parts = [entry.title, entry.date && shortDate(entry.date, locale, entry.datePrecision === 'month')].filter(
 			Boolean,
 		);
-		if (index === 0) return t('ribbon.next', { item: parts.join(' · ') });
+		const href = `#${ticketAnchor(entry.id)}`;
+		if (index === 0) return { text: t('ribbon.next', { item: parts.join(' · ') }), href };
 		// "cupos limitados" only when the admin set a capacity; without one nothing is said about seats.
 		const access = mode === 'free' ? t('ribbon.free') : entry.registration?.capacity ? t('ribbon.seats') : undefined;
-		return [...parts, access].filter(Boolean).join(' · ');
+		return { text: [...parts, access].filter(Boolean).join(' · '), href };
 	});
-	return [...activities, t('ribbon.forum'), t('ribbon.instagram')];
+	return [...activities, { text: t('ribbon.forum'), href: '#foro' }, { text: t('ribbon.instagram'), href: instagram }];
 }
 
-// The band is about 1.2 viewports wide and its track slides one group to the left, so one group has to cover it: a short
-// list (few activities, or none) is repeated whole until it has enough text for a 2560px screen.
+// The ribbon's track holds the set of items and copies of it, and slides one set to the left: the copies that remain
+// have to cover the screen, so a short set (few activities, or none) gets more of them, enough text for a 2560px screen.
 const RIBBON_MIN_CHARS = 260;
 
-export function ribbonLoop(items: readonly string[]): string[] {
-	if (items.length === 0) return [];
-	const loop = [...items];
-	while (loop.join('').length < RIBBON_MIN_CHARS) loop.push(...items);
-	return loop;
+// How many sets the track holds, the reachable one included (none without items).
+export function ribbonSets(items: readonly RibbonItem[]): number {
+	const chars = items.reduce((total, item) => total + item.text.length, 0);
+	if (chars === 0) return 0;
+	return 1 + Math.max(1, Math.ceil(RIBBON_MIN_CHARS / chars));
 }

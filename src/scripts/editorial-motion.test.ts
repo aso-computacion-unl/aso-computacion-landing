@@ -2,41 +2,25 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { initEditorial, type EditorialKit } from './editorial-motion';
 
 // The editorial layer against a fake document and a recording stand-in for GSAP: the tests run in Node, without a browser.
-const HERO_LINES = ['.hero .hero-line'];
+const HERO_LINES = '.hero .hero-line > span';
+const HERO_RISE = '.hero .hero-meta > *, .hero .hero-cta, .hero .hero-mini, .hero .hero-cap';
 
-// The hero headline as the page has it: an h1 with a visually hidden prefix and the lines that SplitText splits.
-function heading() {
-	const attributes = new Map<string, string>();
-	const title = {
-		attributes,
-		setAttribute: (name: string, value: string) => attributes.set(name, value),
-		querySelector: (selector: string) => (selector === '.sr-only' ? { textContent: 'ASO Computación: ' } : null),
-	};
-	const lines = ['Entérate de', 'todo lo que', 'pasa'].map((textContent) => ({
-		textContent,
-		closest: (selector: string) => (selector === 'h1' ? title : null),
-	}));
-	return { title, lines };
-}
-
-function splitText() {
-	const create = vi.fn((_targets: unknown, _options: Record<string, unknown>) => ({ chars: ['char'] }));
-	return { create };
-}
-
-function kitWith(
-	overrides: Partial<EditorialKit> = {},
-	heroLines: unknown[] = [{ textContent: 'Entérate de', closest: () => null }],
-) {
+function kitWith(overrides: Partial<EditorialKit> = {}) {
+	const lines = [{ textContent: 'Entérate de' }, { textContent: 'lo que pasa en' }, { textContent: 'Computación.' }];
 	vi.stubGlobal('document', {
 		fonts: undefined,
 		documentElement: { classList: { remove: vi.fn() } },
 		querySelector: () => null,
-		querySelectorAll: (selector: string) => (selector === HERO_LINES[0] ? heroLines : []),
+		querySelectorAll: (selector: string) => (selector === HERO_LINES ? lines : []),
 		addEventListener: vi.fn(),
 	});
-	const timeline: { to: () => typeof timeline } = { to: () => timeline };
-	const gsap = { set: vi.fn(), to: vi.fn(), from: vi.fn(), fromTo: vi.fn(), timeline: () => timeline };
+	// Every step of a timeline, as [method, target, vars...].
+	const steps: unknown[][] = [];
+	const timeline = {
+		to: (...args: unknown[]) => (steps.push(['to', ...args]), timeline),
+		fromTo: (...args: unknown[]) => (steps.push(['fromTo', ...args]), timeline),
+	};
+	const gsap = { set: vi.fn(), to: vi.fn(), from: vi.fn(), fromTo: vi.fn(), timeline: vi.fn(() => timeline) };
 	const reveal = vi.fn();
 	const kit = {
 		gsap,
@@ -47,7 +31,7 @@ function kitWith(
 		late: false,
 		...overrides,
 	} as unknown as EditorialKit;
-	return { kit, gsap, reveal, heroLines };
+	return { kit, gsap, reveal, lines, steps };
 }
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
@@ -57,45 +41,37 @@ describe('initEditorial', () => {
 	beforeEach(() => vi.useRealTimers());
 	afterEach(() => vi.unstubAllGlobals());
 
-	it('plays the hero intro and the scroll entrances on a normal start', async () => {
-		const { kit, gsap, reveal, heroLines } = kitWith();
+	it('raises the headline lines, opens the photo frame and then brings in the rest of the hero', async () => {
+		const { kit, gsap, reveal, lines, steps } = kitWith();
 		initEditorial(kit);
 		await settle();
-		expect(gsap.set).toHaveBeenCalledWith(heroLines, { visibility: 'visible' });
-		expect(gsap.to).toHaveBeenCalledWith(
-			['.hero .hero-lede', '.hero .gates li'],
-			expect.objectContaining({ opacity: 1 }),
+		// The lines and the frame are hidden by the CSS pre-motion state: they show at their start pose.
+		expect(gsap.set).toHaveBeenCalledWith(lines, { visibility: 'visible', yPercent: 115 });
+		expect(gsap.set).toHaveBeenCalledWith(
+			'.hero .hero-frame',
+			expect.objectContaining({ visibility: 'visible', clipPath: 'inset(100% 0% 0% 0%)' }),
 		);
+		expect(steps.map(([method, target]) => [method, target])).toEqual([
+			['to', lines],
+			['to', '.hero .hero-frame'],
+			['fromTo', '.hero .hero-frame img'],
+			['fromTo', HERO_RISE],
+		]);
+		expect(steps[0][2]).toEqual(expect.objectContaining({ yPercent: 0 }));
+		expect(steps[1][2]).toEqual(expect.objectContaining({ clipPath: 'inset(0% 0% 0% 0%)' }));
+		expect(steps[2].slice(2, 4)).toEqual([{ scale: 1.25 }, expect.objectContaining({ scale: 1 })]);
+		expect(steps[3][3]).toEqual(expect.objectContaining({ opacity: 1, y: 0 }));
 		expect(revealed(reveal)).toEqual(expect.arrayContaining(['.tk-item', '.news-list > li', '.forum-app']));
 	});
 
-	it('names the split headline on the h1 and hides the split lines from assistive technology', async () => {
-		const { title, lines } = heading();
-		const SplitText = splitText();
-		const { kit } = kitWith({ SplitText: SplitText as unknown as EditorialKit['SplitText'] }, lines);
-		initEditorial(kit);
-		await settle();
-		expect(title.attributes.get('aria-label')).toBe('ASO Computación: Entérate de todo lo que pasa');
-		expect(SplitText.create).toHaveBeenCalledTimes(1);
-		expect(SplitText.create.mock.calls[0][0]).toEqual(lines);
-		expect(SplitText.create.mock.calls[0][1]).toEqual(expect.objectContaining({ aria: 'hidden' }));
-	});
-
-	it('keeps SplitText labelling the lines when the headline has no h1 to carry the name', async () => {
-		const SplitText = splitText();
-		const { kit } = kitWith({ SplitText: SplitText as unknown as EditorialKit['SplitText'] });
-		initEditorial(kit);
-		await settle();
-		expect(SplitText.create.mock.calls[0][1]).toEqual(expect.objectContaining({ aria: 'auto' }));
-	});
-
 	it('leaves the hero alone on a late start but still sets up the other moments', async () => {
-		const { kit, gsap, reveal, heroLines } = kitWith({ late: true });
+		const { kit, gsap, reveal, steps } = kitWith({ late: true });
 		initEditorial(kit);
 		await settle();
-		// The page was revealed already: the headline, lede and shortcuts must not be hidden again or restarted.
-		expect(gsap.set).not.toHaveBeenCalledWith(heroLines, expect.anything());
-		expect(gsap.to).not.toHaveBeenCalledWith(['.hero .hero-lede', '.hero .gates li'], expect.anything());
+		// The page was revealed already: the headline, photo and actions must not be hidden again or restarted.
+		expect(gsap.set).not.toHaveBeenCalled();
+		expect(gsap.timeline).not.toHaveBeenCalled();
+		expect(steps).toEqual([]);
 		expect(revealed(reveal)).toEqual(expect.arrayContaining(['.tk-item', '.news-list > li', '.forum-app']));
 	});
 });

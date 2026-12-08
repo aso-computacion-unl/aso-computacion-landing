@@ -1,7 +1,7 @@
-// The editorial layer of the choreography, started by motion.ts once GSAP is loaded: the hero rises letter by letter while
-// the round logo rolls in and the isotype outline draws itself behind it, section headings rise word by word, tickets are
-// dealt in, news and the forum window enter, buttons lean toward a fine pointer, and the footer logo makes one full turn
-// that ends exactly at the bottom of the page. Transform, opacity and stroke offsets only.
+// The editorial layer of the choreography, started by motion.ts once GSAP is loaded: the hero's lines rise out of their
+// masks while its photo frame opens, section headings rise word by word, tickets are dealt in, news and the forum window
+// enter, buttons lean toward a fine pointer, and the footer logo makes one full turn that ends exactly at the bottom of
+// the page. Transform, opacity and clip paths only.
 // The pre-motion state of everything here lives behind `html.motion` in global.css, so a failure on the way (the
 // `motion` class is removed) leaves the page complete, and reduced motion never gets this far.
 
@@ -20,7 +20,7 @@ export interface EditorialKit {
 	// Runs `onEnter` once for the elements matching `selector` as they pass `start` (see motion.ts).
 	reveal: (selector: string, start: string, onEnter: (batch: Element[]) => void) => void;
 	// True when the page was already revealed before motion started (it loaded slowly): the hero intro is skipped so the
-	// headline, lede and shortcuts are not hidden again; everything else runs as usual.
+	// headline, photo and actions are not hidden again; everything else runs as usual.
 	late: boolean;
 }
 
@@ -31,68 +31,28 @@ const qa = <T extends Element>(selector: string, scope: ParentNode = document) =
 // Letters and words rise out of a clip; the CSS gives those clips room for descenders (`.split-char-mask`, `.split-word-mask`).
 const RISE = 135;
 
-async function heroIntro({ gsap, SplitText }: EditorialKit) {
-	// The headline waits for its font (a second at most), so the letters rise at their final size.
-	await Promise.race([document.fonts?.ready, new Promise((resolve) => setTimeout(resolve, 900))]);
-	const lines = qa('.hero .hero-line');
-	if (SplitText && lines.length > 0) {
-		// The headline's name goes on the h1, the one element that may carry it, and the split lines and letters are hidden from
-		// assistive technology (SplitText's own `auto` would put an aria-label on each line span, which ARIA does not allow).
-		const title = lines[0].closest('h1');
-		// The name is the visually hidden prefix (the association) and then the lines, which sit next to each other without
-		// a space in the markup.
-		const prefix = title?.querySelector('.sr-only')?.textContent ?? '';
-		title?.setAttribute('aria-label', `${prefix}${lines.map((line) => line.textContent).join(' ')}`.trim());
-		const split = SplitText.create(lines, {
-			type: 'chars',
-			mask: 'chars',
-			charsClass: 'split-char',
-			smartWrap: true,
-			aria: title ? 'hidden' : 'auto',
-		});
-		gsap.set(split.chars, { yPercent: RISE });
-		gsap.set(lines, { visibility: 'visible' });
-		gsap.to(split.chars, { yPercent: 0, duration: 1.2, stagger: 0.018, ease: 'expo.out', delay: 0.15 });
-	} else {
-		gsap.set(lines, { visibility: 'visible' });
-	}
-	gsap.to(['.hero .hero-lede', '.hero .gates li'], {
-		opacity: 1,
-		y: 0,
-		duration: 1,
-		stagger: 0.08,
-		ease: 'expo.out',
-		delay: 0.7,
-	});
-}
+// What rises in after the hero's headline and photo; its pre-motion state is in global.css.
+const HERO_RISE = '.hero .hero-meta > *, .hero .hero-cta, .hero .hero-mini, .hero .hero-cap';
 
-function heroLogo({ gsap, ScrollTrigger }: EditorialKit) {
-	const marks = qa('.hero-logo-mark');
-	const ghost = qa('.hero-logo .iso-ghost');
-	// The logo rolls in; the outline behind it draws itself, one part after the other.
-	gsap.to(marks, { opacity: 1, rotate: 0, scale: 1, duration: 1.6, ease: 'expo.out', delay: 0.3 });
-	gsap.to(qa('.hero-logo .iso-ghost path'), {
-		strokeDashoffset: 0,
-		duration: 2.2,
-		ease: 'expo.inOut',
-		stagger: 0.25,
-		delay: 0.4,
-	});
-	// Then the logo floats and the outline breathes, for as long as the hero is on screen.
-	const idle = gsap.timeline({ paused: true });
-	idle
-		.to(marks, { y: -10, duration: 3.2, ease: 'sine.inOut', yoyo: true, repeat: -1 }, 0)
-		.to(ghost, { rotate: 6, scale: 1.04, duration: 5, ease: 'sine.inOut', yoyo: true, repeat: -1 }, 0);
-	const hero = q('.hero');
-	if (!hero) return;
-	const run = (on: boolean) => (on ? idle.play() : idle.pause());
-	const onScreen = ScrollTrigger.create({
-		trigger: hero,
-		start: 'top bottom',
-		end: 'bottom top',
-		onToggle: (self) => run(self.isActive),
-	});
-	run(onScreen.isActive);
+async function heroIntro({ gsap }: EditorialKit) {
+	// The headline waits for its font (a second at most), so the lines rise at their final size.
+	await Promise.race([document.fonts?.ready, new Promise((resolve) => setTimeout(resolve, 900))]);
+	// The lines rise out of their masks, the photo frame opens from the bottom while the image settles from a close-up,
+	// then the meta, the actions, the mini ticket and the caption rise in.
+	const lines = qa('.hero .hero-line > span');
+	gsap.set(lines, { visibility: 'visible', yPercent: 115 });
+	gsap.set('.hero .hero-frame', { visibility: 'visible', clipPath: 'inset(100% 0% 0% 0%)' });
+	gsap
+		.timeline({ defaults: { ease: 'power4.out' } })
+		.to(lines, { yPercent: 0, duration: 1.1, stagger: 0.12 }, 0)
+		.to('.hero .hero-frame', { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.3, ease: 'power3.inOut' }, 0.25)
+		.fromTo('.hero .hero-frame img', { scale: 1.25 }, { scale: 1, duration: 1.8, ease: 'power3.out' }, 0.25)
+		.fromTo(
+			HERO_RISE,
+			{ y: 24, opacity: 0 },
+			{ y: 0, opacity: 1, duration: 0.8, stagger: 0.07, ease: 'power3.out' },
+			0.45,
+		);
 }
 
 // Section headings (not the Actividades opener, which has its own moment, nor the Novedades title, which decrypts).
@@ -183,7 +143,6 @@ function magnets({ gsap }: EditorialKit) {
 export function initEditorial(kit: EditorialKit) {
 	// If the intro fails halfway, the page falls back to its complete static state, as when motion itself fails.
 	if (!kit.late) void heroIntro(kit).catch(() => document.documentElement.classList.remove('motion'));
-	heroLogo(kit);
 	headings(kit);
 	entrances(kit);
 	footer(kit);

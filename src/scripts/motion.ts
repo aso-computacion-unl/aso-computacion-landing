@@ -5,10 +5,11 @@
 //     and splits into the two sides. The isotype stays on top of the stem as the root commit.
 //   - Page: rails draw with a travelling cursor, nodes pop, cards slide in,
 //     the Nosotros manifesto rises line by line while one word rotates, bento tiles and join reasons rise, the
-//     collage rows slide against each other, board cards stagger up, the ribbon reacts to scroll velocity.
-//   - Editorial layer (editorial-motion.ts): the hero letters rise while the round logo rolls in and its isotype outline
-//     draws itself, headings rise word by word, tickets are dealt in, news and the forum window enter, buttons lean toward
-//     a fine pointer, and the footer logo turns once as the page ends.
+//     collage rows slide against each other, board cards stagger up; the ribbon's and the hero cursor's CSS loops pause
+//     off screen.
+//   - Editorial layer (editorial-motion.ts): the hero lines rise while its photo frame opens, headings rise word by word,
+//     tickets are dealt in, news and the forum window enter, buttons lean toward a fine pointer, and the footer logo
+//     turns once as the page ends.
 // Everything is visible without JS. The pre-motion state lives behind `html.motion` (set in Layout, removed
 // when motion is reduced or this script fails), so reduced motion gets no sticky run and no movement at all.
 // Loading: GSAP and ScrollTrigger are fetched after the first paint, once the browser is idle, and never under reduced
@@ -139,39 +140,15 @@ async function init(plan: MotionPlan) {
 		});
 	}
 
-	/* ---------- Ribbon: speed follows scroll velocity, and it only runs while it is on screen ---------- */
-	const track = q<HTMLElement>('.ribbon-track');
-	const ribbon = q<HTMLElement>('.ribbon');
-	if (track && ribbon) {
-		const drift = gsap.to(track, { xPercent: -50, ease: 'none', duration: 48, repeat: -1, paused: true });
-		let target = 1;
-		let current = 1;
-		const follow = () => {
-			target += (1 - target) * 0.04;
-			current += (target - current) * 0.1;
-			drift.timeScale(current);
-		};
-		ScrollTrigger.create({
-			onUpdate: (self) => {
-				target = 1 + Math.min(Math.abs(self.getVelocity()) / 180, 18);
-			},
-		});
-		const run = (on: boolean) => {
-			if (on) {
-				drift.play();
-				gsap.ticker.add(follow);
-			} else {
-				drift.pause();
-				gsap.ticker.remove(follow);
-			}
-		};
+	/* ---------- CSS loops (the ribbon's slide, the hero cursor's blink) only run while their block is on screen ---------- */
+	for (const block of qa('.hero, .ribbon')) {
 		const onScreen = ScrollTrigger.create({
-			trigger: ribbon,
+			trigger: block,
 			start: 'top bottom',
 			end: 'bottom top',
-			onToggle: (self) => run(self.isActive),
+			onToggle: (self) => block.classList.toggle('is-off', !self.isActive),
 		});
-		run(onScreen.isActive);
+		block.classList.toggle('is-off', !onScreen.isActive);
 	}
 
 	const mm = gsap.matchMedia();

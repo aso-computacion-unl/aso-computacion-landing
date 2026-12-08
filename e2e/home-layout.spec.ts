@@ -57,7 +57,7 @@ test.describe('section order', () => {
 	test('the English page has the same shortcuts', async ({ page }) => {
 		await page.goto('/en/');
 		await expect(
-			page.getByRole('navigation', { name: 'Shortcuts' }).getByRole('link', { name: /Forum/ }),
+			page.getByRole('navigation', { name: 'Shortcuts' }).getByRole('link', { name: 'Ask in the forum' }),
 		).toHaveAttribute('href', '#foro');
 	});
 });
@@ -67,13 +67,15 @@ for (const width of [390, 768, 1440]) {
 		test.use({ viewport: { width, height: 900 } });
 
 		// Only the join title is its own, smaller role (the card that invites to propose); every section title, the
-		// Inscripciones one included, is giant.
+		// Inscripciones one included, is giant. The hero headline is left out of the count: it fits its column.
 		test('every section title has the same size and the page uses at most nine text sizes', async ({ page }) => {
 			await page.goto('/');
 			await page.evaluate(() => document.fonts.ready);
 			const result = await page.evaluate(() => {
 				const sizes = new Set<string>();
 				document.querySelectorAll('main *').forEach((element) => {
+					// The hero headline is sized to fit its column (container-relative), not by a role of the scale.
+					if (element.closest('.hero-title')) return;
 					const hasText = [...element.childNodes].some((node) => node.nodeType === 3 && node.textContent?.trim());
 					if (hasText) sizes.add(getComputedStyle(element).fontSize);
 				});
@@ -162,15 +164,16 @@ test.describe('polish', () => {
 		}
 	});
 
-	test('the ribbon band is filled end to end on a wide screen', async ({ page }) => {
+	test('the ribbon strip stays filled end to end on a wide screen while it slides one set', async ({ page }) => {
 		await page.setViewportSize({ width: 1920, height: 900 });
 		await page.goto('/');
-		const { band, group } = await page.evaluate(() => ({
-			band: document.querySelector('.ribbon-band')!.getBoundingClientRect().width,
-			group: document.querySelector('.ribbon-group')!.getBoundingClientRect().width,
+		const { strip, track, set } = await page.evaluate(() => ({
+			strip: document.querySelector('.ribbon')!.getBoundingClientRect().width,
+			track: document.querySelector('.ribbon-track')!.scrollWidth,
+			set: document.querySelector('.ribbon-track > ul')!.getBoundingClientRect().width,
 		}));
-		// The track slides one group to the left, so each group alone must cover the band.
-		expect(group).toBeGreaterThanOrEqual(band);
+		// The track slides one set to the left, so the copies after it must still cover the strip.
+		expect(track - set).toBeGreaterThanOrEqual(strip);
 	});
 
 	test('every filter chip has something to filter', async ({ page }) => {
@@ -283,3 +286,57 @@ for (const width of [390, 1440]) {
 		});
 	});
 }
+
+test.describe('hero mini ticket and ribbon', () => {
+	test('the mini ticket links to the ticket of the nearest activity, which is on the page', async ({ page }) => {
+		await page.goto('/');
+		const mini = page.locator('#top .hero-mini');
+		test.skip((await mini.count()) === 0, 'the build has no upcoming activities');
+		const href = await mini.getAttribute('href');
+		expect(href).toMatch(/^#inscripciones-/);
+		await expect(page.locator(`#inscripciones ${href}`)).toHaveCount(1);
+		// The nearest one: the first ticket of the section.
+		expect(await page.locator('#inscripciones .tk-item').first().getAttribute('id')).toBe(href!.slice(1));
+	});
+
+	test('only the first set of the ribbon is reachable; its copies are hidden and inert', async ({ page }) => {
+		await page.goto('/');
+		const sets = page.locator('.ribbon-track > ul');
+		expect(await sets.count()).toBeGreaterThan(1);
+		await expect(sets.first()).not.toHaveAttribute('aria-hidden', /.*/);
+		for (const copy of (await sets.all()).slice(1)) {
+			await expect(copy).toHaveAttribute('aria-hidden', 'true');
+			await expect(copy).toHaveAttribute('inert', '');
+		}
+		const links = page.getByRole('region', { name: 'Avisos' }).getByRole('link');
+		await expect(links).toHaveCount(await sets.first().locator('a').count());
+		for (const link of await links.all()) {
+			const href = (await link.getAttribute('href'))!;
+			if (href.startsWith('#')) await expect(page.locator(href)).toHaveCount(1);
+			expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(52);
+		}
+		// Tab from the last reachable link leaves the ribbon: the copies take no focus.
+		const count = await links.count();
+		await links.nth(count - 1).focus();
+		await page.keyboard.press('Tab');
+		expect(await page.evaluate(() => Boolean(document.activeElement?.closest('.ribbon')))).toBe(false);
+	});
+
+	test('the ribbon pauses under the pointer', async ({ page }) => {
+		await page.goto('/');
+		await page.locator('.ribbon').hover();
+		await expect(page.locator('.ribbon-track')).toHaveCSS('animation-play-state', 'paused');
+	});
+
+	test('the ribbon stands still with reduced motion', async ({ browser }) => {
+		const context = await browser.newContext({ reducedMotion: 'reduce' });
+		const page = await context.newPage();
+		await page.goto('/');
+		const track = page.locator('.ribbon-track');
+		await expect(track).toHaveCSS('animation-name', 'none');
+		const before = await track.boundingBox();
+		await page.waitForTimeout(600);
+		expect(await track.boundingBox()).toEqual(before);
+		await context.close();
+	});
+});

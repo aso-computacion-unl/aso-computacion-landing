@@ -15,8 +15,9 @@ import {
 	type StaticSite,
 } from './support/admin-site';
 
-// The hero's official logo and the small moment from the degree (hacking in the Novedades title). They need an admin
-// with tickets and news, so the build is a real one against a mock. Each one is quiet: nothing runs under reduced motion, and the page never shifts while one plays.
+// The hero's mini ticket and the ribbon's next activity, and the small moment from the degree (hacking in the Novedades
+// title). They need an admin with tickets and news, so the build is a real one against a mock. Each moment is quiet:
+// nothing runs under reduced motion, and the page never shifts while one plays.
 test.describe.configure({ mode: 'serial' });
 
 const DAY = 86_400_000;
@@ -76,46 +77,28 @@ test.describe('moments from the degree', () => {
 		await Promise.all([site?.close(), admin?.close()]);
 	});
 
-	test.describe('official logo (hero)', () => {
+	test.describe('next activity (hero and ribbon)', () => {
 		test.use({ viewport: { width: 1440, height: 900 } });
 
-		test('there is no ping network: the round logo sits beside the headline and its outline draws itself', async ({
+		test('the mini ticket and the ribbon send to the nearest activity, whose ticket is on the page', async ({
 			page,
 		}) => {
 			await open(page, `${site.url}/`);
-			await expect(page.locator('[data-net]')).toHaveCount(0);
-			await expect(page.locator('[data-hero-logo]')).toHaveAttribute('aria-hidden', 'true');
-			const mark = page.locator('.theme-light-only[data-hero-logo-mark]');
-			await expect(mark).toBeVisible();
-			const box = await page.evaluate(() => {
-				const logo = document.querySelector('[data-hero-logo]')!.getBoundingClientRect();
-				const title = document.querySelector('.hero-title')!.getBoundingClientRect();
-				return { right: logo.left >= title.right - 1, overlap: logo.top < title.bottom && logo.bottom > title.top };
-			});
-			expect(box).toEqual({ right: true, overlap: true });
-			await expect
-				.poll(
-					() =>
-						page.evaluate(() =>
-							[...document.querySelectorAll('[data-iso-ghost] path')].map((p) => getComputedStyle(p).strokeDashoffset),
-						),
-					{ timeout: 6000 },
-				)
-				.toEqual(['0px', '0px']);
+			const mini = page.locator('#top .hero-mini');
+			await expect(mini).toHaveAttribute('href', '#inscripciones-charla-abierta');
+			await expect(mini).toContainText('Charla abierta');
+			await expect(mini).toContainText('Con formulario');
+			await expect(page.locator('#inscripciones-charla-abierta')).toHaveCount(1);
+			const first = page.getByRole('region', { name: 'Avisos' }).getByRole('link').first();
+			await expect(first).toHaveAttribute('href', '#inscripciones-charla-abierta');
+			await expect(first).toHaveText(/^Próximo: Charla abierta · /);
+			await mini.click();
+			await expect(page).toHaveURL(/#inscripciones-charla-abierta$/);
 		});
 
-		test('with reduced motion the logo and its outline are simply there', async ({ browser }) => {
-			const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { width: 1440, height: 900 } });
-			const page = await context.newPage();
+		test('there is no ping network and no round logo in the hero any more', async ({ page }) => {
 			await open(page, `${site.url}/`);
-			const mark = page.locator('.theme-light-only[data-hero-logo-mark]');
-			await expect(mark).toBeVisible();
-			expect(await mark.evaluate((el) => getComputedStyle(el).opacity)).toBe('1');
-			const offsets = await page.evaluate(() =>
-				[...document.querySelectorAll('[data-iso-ghost] path')].map((p) => getComputedStyle(p).strokeDashoffset),
-			);
-			expect(offsets.every((offset) => offset === '0px')).toBe(true);
-			await context.close();
+			await expect(page.locator('[data-net], [data-hero-logo], .hero .iso-ghost')).toHaveCount(0);
 		});
 	});
 

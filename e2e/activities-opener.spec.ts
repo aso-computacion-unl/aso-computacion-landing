@@ -1,7 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
 
-// The page opens short: the headline, three ticket-shaped shortcuts and the ribbon. The scroll animation that used to
-// open it (the isotype, its stem) opens Actividades instead, and the trunk it lands on splits into two sides.
+// The page opens with the hero (the headline, its two actions, the framed photo and the next activity) and the ribbon.
+// The scroll animation that used to open it (the isotype, its stem) opens Actividades instead, and the trunk it lands on
+// splits into two sides.
 
 const geometry = (page: Page) =>
 	page.evaluate(() => {
@@ -13,16 +14,16 @@ const geometry = (page: Page) =>
 			plan: rect('.sp-plan .graph'),
 			history: rect('.sp-col:not(.sp-plan) .graph'),
 			trunk: rect('[data-trunk]'),
-			hero: rect('#top'),
-			ribbon: rect('.ribbon'),
 		};
 	});
 
 test.describe('the hero', () => {
-	test('has the headline, a lede and the shortcuts, and no mark, stem or pin', async ({ page }) => {
+	test('has the headline, the photo and the shortcuts, and no mark, stem or pin', async ({ page }) => {
 		await page.goto('/');
 		await expect(page.getByRole('heading', { level: 1 })).toContainText('Computación');
-		await expect(page.locator('#top .hero-lede')).not.toBeEmpty();
+		await expect(
+			page.locator('#top').getByRole('img', { name: 'Tres estudiantes sonríen frente a sus laptops' }),
+		).toBeVisible();
 		await expect(page.getByRole('navigation', { name: 'Atajos' }).getByRole('link')).not.toHaveCount(0);
 		await expect(page.locator('#top [data-opener-mark], #top svg.hero-mark-svg, #top [data-hero-stem]')).toHaveCount(0);
 	});
@@ -30,12 +31,17 @@ test.describe('the hero', () => {
 	test.describe('on a phone', () => {
 		test.use({ viewport: { width: 390, height: 844 } });
 
-		test('is about one screen: the shortcuts and the ribbon are in the first viewport', async ({ page }) => {
+		test('the headline and the shortcuts are in the first viewport, then the photo and the mini ticket', async ({
+			page,
+		}) => {
 			await page.goto('/');
 			await page.evaluate(() => document.fonts.ready);
-			const { hero, ribbon } = await geometry(page);
-			expect(hero?.bottom).toBeLessThanOrEqual(844);
-			expect(ribbon?.top).toBeLessThan(844);
+			const actions = (await page.getByRole('navigation', { name: 'Atajos' }).boundingBox())!;
+			const photo = (await page.locator('#top .hero-frame').boundingBox())!;
+			expect(photo.y).toBeGreaterThanOrEqual(actions.y + actions.height);
+			expect(photo.y).toBeLessThan(844);
+			const mini = await page.locator('#top .hero-mini').boundingBox();
+			if (mini) expect(mini.y).toBeGreaterThanOrEqual(photo.y + photo.height);
 			for (const link of await page.getByRole('navigation', { name: 'Atajos' }).getByRole('link').all()) {
 				const box = await link.boundingBox();
 				expect(box?.height).toBeGreaterThanOrEqual(44);
