@@ -189,137 +189,93 @@ test.describe('news front page', () => {
 	});
 });
 
-test.describe('forum window', () => {
+test.describe('forum band', () => {
 	test.use({ reducedMotion: 'reduce' });
 
-	test('is an app window: title bar, chips with counts, composer, threads and a footer bar', async ({ page }) => {
+	test('puts the call and the Google sign-in at the left and the threads at the right', async ({ page }) => {
 		await page.setViewportSize({ width: 1440, height: 900 });
 		await open(page);
-		const app = page.locator('#foro .forum-app');
-		await expect(app.locator('.forum-bar')).toContainText('foro · ASO Computación');
-		const chips = app.getByRole('group', { name: 'Categorías del foro' }).getByRole('button');
-		await expect(chips).toHaveText([/Todos\s*3/, /General\s*0/, /Materias\s*2/, /Propuestas\s*1/]);
-		await expect(chips.nth(0)).toHaveAttribute('aria-pressed', 'true');
-		await expect(app.locator('.forum-compose .new')).toHaveText(/\+ Nuevo hilo/);
-		// The composer shows the first prompt (the section's own line), with no typing under reduced motion.
-		await expect(app.locator('[data-forum-typed]')).toHaveText(
-			'Pregunta sobre materias, propón talleres y arma equipo.',
+		const forum = page.locator('#foro');
+		await expect(forum.getByRole('heading', { level: 2 })).toHaveText(/Pregunta,\s*propón,\s*arma equipo/);
+		await expect(forum.locator('.forum-count')).toHaveText('3 hilos · 3 categorías');
+		await expect(forum.locator('.forum-link .forum-kind')).toHaveText(['Materias', 'Materias', 'Propuestas']);
+		await expect(forum.locator('.forum-note')).toHaveText(
+			'Sin registro: la primera vez se crea tu cuenta con tu correo @unl.edu.ec',
 		);
-		await expect(app.locator('.forum-link .av').first()).toHaveText('M');
-		const foot = app.locator('.forum-foot');
-		await expect(foot).toContainText('3 hilos · 3 categorías');
-		await expect(foot).toContainText('Ver todos los hilos');
-		await expect(app.getByRole('link', { name: /Ver todos los hilos/ })).toHaveCount(1);
-		// The "lone button" is gone: nothing but the footer leads to every thread.
-		await expect(page.locator('#foro .forum-threads > .btn')).toHaveCount(0);
+		await expect(forum.getByRole('link', { name: /\+ Nuevo hilo/ })).toHaveCount(1);
+		await expect(forum.getByRole('link', { name: /Ver todos los hilos/ })).toHaveCount(1);
+		// The app window, its chips and composer, and the sign-in ticket are gone.
+		await expect(forum.locator('.forum-app, [data-forum-chip], [data-forum-typed], .forum-door')).toHaveCount(0);
+		const google = (await forum.getByRole('link', { name: /Entrar con Google/ }).boundingBox())!;
+		const threads = (await forum.locator('.forum-list').boundingBox())!;
+		expect(google.x + google.width).toBeLessThan(threads.x);
+		expect(google.height).toBeGreaterThanOrEqual(44);
 	});
 
-	test('filters the threads by category and leaves an empty category off', async ({ page }) => {
-		await open(page);
-		const app = page.locator('#foro .forum-app');
-		await expect(app.locator('.forum-list > li:visible')).toHaveCount(3);
-		await expect(app.getByRole('button', { name: /General/ })).toBeDisabled();
-
-		await app.getByRole('button', { name: /Propuestas/ }).click();
-		await expect(app.locator('.forum-list > li:visible')).toHaveCount(1);
-		await expect(app.getByRole('button', { name: /Propuestas/ })).toHaveAttribute('aria-pressed', 'true');
-		await expect(app.getByRole('button', { name: /Todos/ })).toHaveAttribute('aria-pressed', 'false');
-		await expect(app.locator('[data-forum-status]')).toHaveText('Mostrando 1 de 3 hilos');
-
-		await app.getByRole('button', { name: /Materias/ }).click();
-		await expect(app.locator('.forum-list > li:visible')).toHaveCount(2);
-		await app.getByRole('button', { name: /Todos/ }).click();
-		await expect(app.locator('.forum-list > li:visible')).toHaveCount(3);
-	});
-
-	test('keeps every thread, the composer and the footer as links to the forum on the admin', async ({ page }) => {
+	test('sends the sign-in, every thread and both links to the forum on the admin, in a new tab', async ({ page }) => {
 		await open(page);
 		const forum = page.locator('#foro');
 		const href = (await forum.getByRole('link', { name: /Entrar con Google/ }).getAttribute('href')) ?? '';
 		expect(new URL(href).origin).toBe(admin.url);
-		for (const link of await forum.locator('.forum-app a').all()) {
+		const links = await forum.getByRole('link').all();
+		expect(links.length).toBe(6);
+		for (const link of links) {
 			await expect(link).toHaveAttribute('href', href);
 			await expect(link).toHaveAttribute('target', '_blank');
 			await expect(link).toHaveAttribute('rel', /noopener/);
+			expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
 		}
 	});
 
-	// The field clips its overflow (the typed prompt), so a focus ring drawn outside the link would be cut away: axe cannot
-	// see that, so the ring must sit inside the field.
-	test('the composer link shows its keyboard focus ring inside the field', async ({ page }) => {
+	test('a thread shows a white focus ring from the keyboard', async ({ page }) => {
 		await open(page);
-		const link = page.locator('#foro .field-link');
+		const link = page.locator('#foro a.forum-link').first();
 		await link.scrollIntoViewIfNeeded();
 		// A script-driven focus only matches :focus-visible once the keyboard has been used, hence the Tab first.
 		await page.keyboard.press('Tab');
 		await link.focus();
 		const ring = await link.evaluate((el) => {
 			const style = getComputedStyle(el);
-			return {
-				focusVisible: el.matches(':focus-visible'),
-				style: style.outlineStyle,
-				width: parseFloat(style.outlineWidth),
-				offset: parseFloat(style.outlineOffset),
-			};
+			return { visible: el.matches(':focus-visible'), style: style.outlineStyle, color: style.outlineColor };
 		});
-		expect(ring.focusVisible).toBe(true);
-		expect(ring.style).not.toBe('none');
-		expect(ring.width).toBeGreaterThan(0);
-		expect(ring.offset + ring.width).toBeLessThanOrEqual(0);
-	});
-
-	test('has a full-height sign-in ticket with numbered perks, categories and the Google stub at the foot', async ({
-		page,
-	}) => {
-		await page.setViewportSize({ width: 1440, height: 900 });
-		await open(page);
-		const door = page.locator('#foro .forum-door');
-		await expect(door.locator('.door-perks li')).toHaveText([
-			'01Pregunta sobre materias',
-			'02Propón talleres',
-			'03Arma equipo',
-		]);
-		await expect(door.locator('.door-cats li')).toHaveText(['General', 'Materias', 'Propuestas']);
-		const doorBox = await door.boundingBox();
-		const appBox = await page.locator('#foro .forum-app').boundingBox();
-		expect(doorBox && appBox && Math.abs(doorBox.y + doorBox.height - (appBox.y + appBox.height))).toBeLessThan(2);
-		const stub = await door.locator('.forum-door-stub').boundingBox();
-		expect(doorBox && stub && Math.abs(doorBox.y + doorBox.height - (stub.y + stub.height))).toBeLessThan(2);
+		expect(ring).toEqual({ visible: true, style: 'solid', color: 'rgb(255, 255, 255)' });
 	});
 
 	test('does not scroll the page sideways on a phone', async ({ page }) => {
 		await page.setViewportSize({ width: 390, height: 800 });
 		await open(page);
 		await noSideScroll(page);
-		const app = await page.locator('#foro .forum-app').boundingBox();
-		expect(app && app.x >= 0 && app.x + app.width <= 390).toBe(true);
+		const side = await page.locator('#foro .forum-side').boundingBox();
+		expect(side && side.x >= 0 && side.x + side.width <= 390).toBe(true);
 	});
 
 	test.describe('without JS', () => {
 		test.use({ javaScriptEnabled: false });
 
-		test('shows the whole window as static markup, without the dead chips', async ({ page }) => {
+		test('shows the whole band as static markup', async ({ page }) => {
 			await page.goto(site.url);
-			const app = page.locator('#foro .forum-app');
-			await expect(app.locator('.forum-list > li')).toHaveCount(3);
-			await expect(app.locator('[data-forum-typed]')).toHaveText(/Pregunta sobre materias/);
-			await expect(app.locator('.forum-foot')).toBeVisible();
-			await expect(app.locator('.forum-tabs')).toBeHidden();
+			const forum = page.locator('#foro');
+			await expect(forum.locator('.forum-list > li')).toHaveCount(3);
+			await expect(forum.getByRole('link', { name: /Entrar con Google/ })).toBeVisible();
+			await expect(forum.getByRole('link', { name: /Ver todos los hilos/ })).toBeVisible();
 		});
 	});
 });
 
 test.describe('motion', () => {
-	test('the composer types the forum prompts when motion is allowed', async ({ page }) => {
+	test('the forum call slides in and the threads rise as the band scrolls in', async ({ page }) => {
 		await page.emulateMedia({ reducedMotion: 'no-preference' });
+		await page.setViewportSize({ width: 1440, height: 900 });
 		await open(page);
-		const typed = page.locator('#foro [data-forum-typed]');
-		await typed.scrollIntoViewIfNeeded();
-		const seen = new Set<string>();
-		for (let i = 0; i < 40; i++) {
-			seen.add((await typed.textContent()) ?? '');
-			await page.waitForTimeout(150);
-		}
-		expect(seen.size).toBeGreaterThan(3);
+		await expect(page.locator('html')).toHaveAttribute('data-motion-ready', 'true');
+		const band = page.locator('#foro');
+		const line = band.locator('.forum-sl').first();
+		// Before the band arrives, the first line waits off to the left, at full colour (no fade that would fail contrast).
+		await expect(line).toHaveCSS('transform', /matrix\(1, 0, 0, 1, -\d/);
+		await expect(line).toHaveCSS('opacity', '1');
+		// In place once the band's centre passes 60% of the window.
+		await band.evaluate((el) => el.scrollIntoView({ block: 'start' }));
+		await expect(band.locator('.forum-list > li').last()).toHaveCSS('opacity', '1', { timeout: 6000 });
+		await expect(line).toHaveCSS('transform', /none|matrix\(1, 0, 0, 1, 0, 0\)/, { timeout: 6000 });
 	});
 });

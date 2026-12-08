@@ -277,7 +277,7 @@ export const demoCollage: Photo[] = [
 ];
 
 // The forum section. The forum itself lives on the admin's origin (`/foro`, see ../lib/admin-content/forum.ts); this is
-// its door on the landing: the categories as they exist there and a few example threads.
+// its door on the landing: the call as three lines, the categories as they exist there and a few example threads.
 export type ForumCategoryId = 'general' | 'materias' | 'propuestas';
 
 export interface ForumThread {
@@ -291,15 +291,15 @@ export interface ForumThread {
 // feed, or with the board's own words, then drop `demo`.
 export const forum = {
 	demo: true,
-	eyebrow: 'Entre estudiantes',
 	title: 'El foro de Computación',
-	lead: 'Pregunta sobre materias, propón talleres y arma equipo.',
-	// Names and descriptions as the forum has them.
+	// The heading, one line each; the second is the narrow, light counter-voice.
+	heading: ['Pregunta,', 'propón,', 'arma equipo'],
+	// Names as the forum has them.
 	categories: [
-		{ id: 'general', name: 'General', description: 'Todo lo que no cabe en otra categoría.' },
-		{ id: 'materias', name: 'Materias', description: 'Dudas de las materias, apuntes y preparación de exámenes.' },
-		{ id: 'propuestas', name: 'Propuestas', description: 'Ideas de talleres, charlas y eventos para la asociación.' },
-	] as { id: ForumCategoryId; name: string; description: string }[],
+		{ id: 'general', name: 'General' },
+		{ id: 'materias', name: 'Materias' },
+		{ id: 'propuestas', name: 'Propuestas' },
+	] as { id: ForumCategoryId; name: string }[],
 	threads: [
 		{
 			id: 'estructuras-de-datos',
@@ -486,13 +486,7 @@ const enCopy: LandingCopy = {
 	forum: {
 		...forum,
 		title: 'The Computer Science forum',
-		eyebrow: 'Student to student',
-		lead: 'Ask about your courses, pitch workshops and build a team.',
-		categories: [
-			{ ...forum.categories[0], description: 'Everything that does not fit another category.' },
-			{ ...forum.categories[1], description: 'Questions about courses, notes and exam prep.' },
-			{ ...forum.categories[2], description: 'Ideas for workshops, talks and events for the association.' },
-		],
+		heading: ['Ask,', 'propose,', 'build a team'],
 	},
 	faqCopy: {
 		title: 'Frequently asked questions',

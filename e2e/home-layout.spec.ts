@@ -66,8 +66,9 @@ for (const width of [390, 768, 1440]) {
 	test.describe(`at ${width}px`, () => {
 		test.use({ viewport: { width, height: 900 } });
 
-		// Only the join title is its own, smaller role (the card that invites to propose); every section title, the
-		// Inscripciones one included, is giant. The hero headline is left out of the count: it fits its column.
+		// The join title (the card that invites to propose) and the forum's call (05 · Blanco y tinta sets it smaller) share
+		// the smaller section role; every other section title, the Inscripciones one included, is giant.
+		// The hero headline is left out of the count: it fits its column.
 		test('every section title has the same size and the page uses at most nine text sizes', async ({ page }) => {
 			await page.goto('/');
 			await page.evaluate(() => document.fonts.ready);
@@ -79,12 +80,16 @@ for (const width of [390, 768, 1440]) {
 					const hasText = [...element.childNodes].some((node) => node.nodeType === 3 && node.textContent?.trim());
 					if (hasText) sizes.add(getComputedStyle(element).fontSize);
 				});
-				const titles = [...document.querySelectorAll('main section[id] h2:not(.join-title)')].map(
-					(h2) => getComputedStyle(h2).fontSize,
-				);
-				return { sizes: [...sizes], titles };
+				const smaller = '.join-title, #foro-title';
+				const size = (h2: Element) => getComputedStyle(h2).fontSize;
+				const titles = [...document.querySelectorAll(`main section[id] h2:not(${smaller})`)].map(size);
+				const small = [...document.querySelectorAll(`main section[id] h2:is(${smaller})`)].map(size);
+				return { sizes: [...sizes], titles, small };
 			});
 			expect(new Set(result.titles).size).toBe(1);
+			expect(result.small.length).toBe(2);
+			expect(new Set(result.small).size).toBe(1);
+			expect(parseFloat(result.small[0])).toBeLessThan(parseFloat(result.titles[0]));
 			expect(result.titles.length).toBeGreaterThan(3);
 			expect(result.sizes.length, result.sizes.join(', ')).toBeLessThanOrEqual(9);
 		});

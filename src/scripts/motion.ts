@@ -3,7 +3,8 @@
 //     hero cursor's CSS loops pause off screen.
 //   - Editorial layer (editorial-motion.ts): the hero lines rise while its photo frame opens, headings rise, tickets are
 //     dealt in and tear at the perforation, the Actividades track and the Nosotros stage pin on a wide screen, the news
-//     photos open and the forum window enters, buttons lean toward a fine pointer, and the footer logo turns once as the page ends.
+//     photos open, the forum's call slides in, buttons lean toward a fine pointer, and the footer logo turns once as the
+//     page ends.
 // Everything is visible without JS. The pre-motion state lives behind `html.motion` (set in Layout, removed
 // when motion is reduced or this script fails), so reduced motion gets no pinned track and no movement at all.
 // Loading: GSAP and ScrollTrigger are fetched after the first paint, once the browser is idle, and never under reduced
@@ -123,11 +124,6 @@ async function init(plan: MotionPlan) {
 			);
 
 			reveal('[data-reason]', 'top 92%', (batch) =>
-				gsap.to(batch, { opacity: 1, y: 0, duration: 0.85, ease: 'expo.out', stagger: 0.12 }),
-			);
-
-			/* ---------- Forum: the three steps rise in turn ---------- */
-			reveal('[data-step]', 'top 92%', (batch) =>
 				gsap.to(batch, { opacity: 1, y: 0, duration: 0.85, ease: 'expo.out', stagger: 0.12 }),
 			);
 		},

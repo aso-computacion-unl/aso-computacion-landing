@@ -510,13 +510,16 @@ test.describe('registration from the admin', () => {
 
 		test('every forum link goes to the admin forum', async ({ page }) => {
 			await open(page, `${site.url}/`);
-			// The threads, the "see all" button and the door all lead to the forum home, and nowhere else on the admin.
+			// The threads, both links and the Google sign-in all lead to the forum home, and nowhere else on the admin.
 			const hrefs = await page
 				.locator(`#foro a[href^="${admin.url}"]`)
 				.evaluateAll((links) => links.map((link) => link.getAttribute('href')));
 			expect(hrefs.length).toBeGreaterThan(0);
 			for (const href of hrefs) expect(href).toBe(`${admin.url}/foro`);
-			await expect(page.locator('#foro .forum-door').getByRole('link')).toHaveAttribute('href', `${admin.url}/foro`);
+			await expect(page.locator('#foro').getByRole('link', { name: /Entrar con Google/ })).toHaveAttribute(
+				'href',
+				`${admin.url}/foro`,
+			);
 		});
 
 		test('the landing ships no registration form, script or Turnstile reference', async () => {

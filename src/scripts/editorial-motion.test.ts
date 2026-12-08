@@ -61,7 +61,7 @@ describe('initEditorial', () => {
 		expect(steps[1][2]).toEqual(expect.objectContaining({ clipPath: 'inset(0% 0% 0% 0%)' }));
 		expect(steps[2].slice(2, 4)).toEqual([{ scale: 1.25 }, expect.objectContaining({ scale: 1 })]);
 		expect(steps[3][3]).toEqual(expect.objectContaining({ opacity: 1, y: 0 }));
-		expect(revealed(reveal)).toEqual(expect.arrayContaining(['.tk-item', '.news-fig', '.forum-app']));
+		expect(revealed(reveal)).toEqual(expect.arrayContaining(['.tk-item', '.news-fig', '.forum-in']));
 	});
 
 	it('leaves the hero alone on a late start but still sets up the other moments', async () => {
@@ -72,6 +72,6 @@ describe('initEditorial', () => {
 		expect(gsap.set).not.toHaveBeenCalled();
 		expect(gsap.timeline).not.toHaveBeenCalled();
 		expect(steps).toEqual([]);
-		expect(revealed(reveal)).toEqual(expect.arrayContaining(['.tk-item', '.news-fig', '.forum-app']));
+		expect(revealed(reveal)).toEqual(expect.arrayContaining(['.tk-item', '.news-fig', '.forum-in']));
 	});
 });
