@@ -1,7 +1,7 @@
 ---
 // One stop of the Actividades track (ActivityGraph.astro): a frame, when it happened, the activity and its links. The
 // frame says what kind of stop it is: the founding year, the admin's photo of a past activity (its date while it has
-// none), HEAD (the current board), the date of an upcoming activity on sky, or the dashed "what comes next" with the
+// none, «ASO» while it has no date either), HEAD (the current board), the date of an upcoming activity on sky, or the dashed "what comes next" with the
 // Instagram glyph.
 import Photo from './Photo.astro';
 import { getContent } from '../data/content';
@@ -84,7 +84,7 @@ const highlights = entry.branch?.commits ?? [];
 			) : kind === 'head' ? (
 				'HEAD'
 			) : (
-				entry.stamp
+				(entry.stamp ?? 'ASO')
 			)}
 		</figure>
 	)}

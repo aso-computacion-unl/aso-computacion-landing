@@ -64,7 +64,7 @@ Esta política cubre este sitio público y los servicios de la asociación que f
 
 Tratamos tus datos con tu consentimiento, que das al iniciar sesión o al enviar una inscripción, y para que la asociación pueda organizar sus actividades y mantener seguros sus servicios. No vendemos tus datos ni los usamos para publicidad ni para crear perfiles.
 
-El uso que hacemos de la información recibida de Google se limita a ofrecer el inicio de sesión y cumple con la Política de datos de usuario de los servicios de API de Google, incluidos sus requisitos de uso limitado.`,
+El uso que hacemos de la información recibida de Google se limita a ofrecer el inicio de sesión, identificarte en el foro y en tus inscripciones y enviarte los correos sobre ellas, y cumple con la Política de datos de usuario de los servicios de API de Google, incluidos sus requisitos de uso limitado.`,
 			},
 			{
 				id: 'terceros',
@@ -162,7 +162,7 @@ This policy covers this public site and the association's services that run on a
 
 We process your data with your consent, which you give when you sign in or submit a sign-up, and so that the association can organize its activities and keep its services secure. We do not sell your data or use it for advertising or profiling.
 
-Our use of information received from Google is limited to providing sign-in and complies with the Google API Services User Data Policy, including its Limited Use requirements.`,
+Our use of information received from Google is limited to providing sign-in, identifying you in the forum and in your sign-ups and sending you the emails about them, and complies with the Google API Services User Data Policy, including its Limited Use requirements.`,
 			},
 			{
 				id: 'terceros',

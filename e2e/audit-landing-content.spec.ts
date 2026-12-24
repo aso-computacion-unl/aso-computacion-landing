@@ -76,6 +76,7 @@ const hostile = (admin: string): PublicContent =>
 			event('sin-foto', 'Evento sin foto', 14, { photos: [] }),
 			event('pasado-largo', sentence(TITLE), -30, { photos: [image({ url: BROKEN, alt: 'Foto rota' })] }),
 			event('pasado-sin-cortes', word(TITLE), -60, { photos: [] }),
+			event('sin-foto-ni-fecha', 'Evento sin foto ni fecha', -90, { photos: [], date: null }),
 		],
 		news: [
 			newsItem({
@@ -232,6 +233,8 @@ test.describe('hostile content', () => {
 		await expect(dated).toHaveText(/^\s*\d{1,2} [a-z]{3,4}\s*$/);
 		await expect(dated).toHaveAttribute('aria-hidden', 'true');
 		await expect(dated.locator('img')).toHaveCount(0);
+		// With no date either, the frame is never an empty box.
+		await expect(stop('Evento sin foto ni fecha').locator('.trail-fig')).toHaveText('ASO');
 	});
 
 	test('images that never load do not break the layout or the console contract', async ({ page }) => {
