@@ -88,35 +88,17 @@ Admin images are Cloudinary URLs rendered as plain `<img>` tags with a Cloudinar
 (`src/lib/admin-content/cloudinary.ts`); bundled images (the fallback snapshot, the demo photos, the hero) go through
 Astro's image pipeline. Both paths render through `src/components/Photo.astro`.
 
-Two pure functions decide which photo the home shows for an activity and for a news story. In both, **the admin's photo
-wins**, so changing or removing it in the admin is what the page shows; without one the landing shows a demo photo.
+A past activity and a news story show **only the admin's photo**, so changing or removing it in the admin is what the page
+shows. The landing never puts a stock photo in its place:
 
-```mermaid
-flowchart LR
-    entry["Past activity<br/>(commit or merge stop)"] --> has{"Admin photo?<br/>image = event.photos[0]"}
-    has -- "yes" --> admin(["Admin photo, admin alt"])
-    has -- "no" --> byId{"Demo photo paired<br/>with this activity?"}
-    byId -- "yes" --> d1(["That demo photo"])
-    byId -- "no" --> byType{"Demo photo for<br/>its type?"}
-    byType -- "yes" --> d2(["The type's demo photo"])
-    byType -- "no" --> d3(["The default demo photo"])
-
-    story["News story at<br/>list position i"] --> cover{"Admin cover?"}
-    cover -- "yes" --> c1(["Admin cover, admin alt"])
-    cover -- "no" --> c2(["demoNewsPhotos[i mod 3]"])
-```
-
-| Rule | Code | Demo set |
+| What | With an admin photo | Without one |
 | --- | --- | --- |
-| Activity photo | `activityPhoto` in `src/lib/admin-content/activity-photo.ts`, called by `src/components/Commit.astro` for past stops only | `demoActivityPhotos` in `src/data/site.ts`: by activity id, by type (`taller`, `charla`, `evento`, `comunidad`), default |
-| News photo | `newsPhoto` in `src/lib/admin-content/news-photo.ts`, called by `src/components/News.astro`, `src/views/NewsIndexPage.astro` and `src/views/NewsPostPage.astro` | `demoNewsPhotos` in `src/data/site.ts`: three photos, one per list position, so stories side by side differ |
+| Past activity (`src/components/Commit.astro`) | the event's first photo, with the admin's alt text | the frame says the day of the activity |
+| News story (`News.astro`, `NewsCard.astro`, `NewsPostPage.astro`) | the post's cover, with the admin's alt text | text only, no frame |
 
 The other stops of the track carry no photo: the founding shows its year, HEAD the word «HEAD», an upcoming activity its
-date and the last stop the Instagram glyph. The demo photos are stock images (`src/assets/demo/SOURCES.md`) that do not
-show the activity or the story, so they render with empty alt text and `aria-hidden`; the frame carries
-`data-photo="demo"` or `data-photo="admin"`. The news list and each post use the same rule and list position, so a post
-shows the same photo on the home, on `/novedades` and on its own page; the share image of a post is still the admin's
-`cover` only.
+date and the last stop the Instagram glyph. The stock photos of `src/assets/demo/` belong to the demo events and pillars of
+the fallback snapshot, which a production build refuses to ship; the share image of a post is the admin's `cover` only.
 
 ## Build and deploy
 
@@ -163,10 +145,10 @@ flowchart TB
         ins["#inscripciones · Inscripciones<br/>one ticket per upcoming activity"]
         act["#actividades · Actividades<br/>the track, founding → what comes next"]
         nov["#novedades · Novedades<br/>front page of the 3 latest"]
-        foro["#foro · Foro<br/>navy band, Google sign-in, 3 threads"]
+        foro["#foro · Foro<br/>navy band, Google sign-in, categories"]
         dir["#directiva · Directiva<br/>portrait grid"]
         faq["#faq · FAQ<br/>accordion"]
-        ideas["#ideas · Ideas<br/>sky band, four ways, photo row"]
+        ideas["#ideas · Ideas<br/>sky band, four ways, photo row<br/>(hidden until the board approves it)"]
         redes["#redes · Redes<br/>rows between hairlines"]
         ali["#aliados · Aliados<br/>hairline logo grid"]
         hero --> ribbon --> nos --> ins --> act --> nov --> foro --> dir --> faq --> ideas --> redes --> ali
@@ -176,7 +158,7 @@ flowchart TB
     intro --> header --> main --> bar --> footer
 
     classDef optional stroke-dasharray: 5 5
-    class intro,ins,nov,dir,faq,redes,ali,bar optional
+    class intro,ins,nov,dir,faq,ideas,redes,ali,bar optional
 ```
 
 | Section | Left out when | Decided in |

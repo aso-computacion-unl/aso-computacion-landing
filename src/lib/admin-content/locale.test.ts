@@ -24,7 +24,7 @@ const baseline: Baseline = {
 		},
 		initial: { id: 'init', kind: 'initial', stamp: '2020', title: 'Born' },
 	},
-	demo: { events: [], pillars: [], faqItems: [], collage: [] },
+	demo: { events: [], pillars: [], faqItems: [] },
 };
 
 const board = (count: number) =>

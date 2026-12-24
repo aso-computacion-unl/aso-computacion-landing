@@ -100,11 +100,8 @@ function run once per build from `src/data/content.ts`):
 | Anything else: local, GitHub CI, Pages preview branches | yes | continues, multi-line `[content-gate] WARNING` with the reason |
 
 "Demo content" is what the composed pages would render with a demo flag: events, pillars or FAQ
-(`detectDemoContent` in `gate.ts`). Only the admin host is ever printed, never the path, query or a token. Two blocks of
-landing-owned copy are still flagged `demo`: the join section (`join` in `src/data/site.ts`, pending board approval) and the
-forum section's example threads (`forum`, see "Forum section" below). Each is reported as a separate
-`[content-gate] Note` and does not fail production until its switch, `STRICT_JOIN` or `STRICT_FORUM` in `src/data/content.ts`,
-is turned on (see [DEPLOY.md](DEPLOY.md#when-the-admin-is-down) for the runbook).
+(`detectDemoContent` in `gate.ts`). Only the admin host is ever printed, never the path, query or a token. The join
+section's copy (`join` in `src/data/site.ts`) is still pending board approval, so no build renders it while `join.demo` is true.
 
 Images are never downloaded at build time, so no image can fail the build (see Photos below).
 
@@ -122,23 +119,21 @@ admin is expected to be down; `pnpm test` checks that it is valid and that its i
 Placeholder (demo) content lives in `src/data/site.ts`. The admin-backed placeholders are shown **only on the fallback
 path** (a production build refuses that path, see above): demo events are merged into the timeline by date, and demo FAQ items and pillars fill
 in while the snapshot has none. When the admin answers, its content is the whole truth: a
-section with nothing to show is left out. One exception, on every build: a past activity without an admin photo and a
-Novedades story on the home without a cover show a landing demo photo (no alt text, `aria-hidden`), until the admin adds one (see
-[ARQUITECTURA.md](ARQUITECTURA.md#photos-the-admin-wins)). The two landing-owned demo blocks, the join section and the forum section's example
-threads, render on every build with a "demo" tag until they are approved or replaced (see the gate above).
+section with nothing to show is left out. Neither a past
+activity nor a news story ever borrows a stock photo (see [ARQUITECTURA.md](ARQUITECTURA.md#photos-the-admin-wins)).
 
 ### Forum section
 
 The *Foro* section (`src/components/Forum.astro`, after Novedades) is a door to the forum, which lives on the admin, not a
 forum. It is a navy band in two columns (navy in both themes): at the left the call «Pregunta, / propón, / arma equipo»
 over the **"Entrar con Google"** button and the note that the first sign-in creates the account with the `@unl.edu.ec`
-address; at the right, over a photo (`src/assets/forum/lab-atardecer.jpg`), a count line ("3 hilos · 3 categorías"),
-**three example threads** as cards (category and title, no tabs, no feed, no script) and two links, "+ Nuevo hilo" and
-"Ver todos los hilos". The sign-in, every thread and both links open `<admin>/foro` in a new tab (`forumUrl` in
+address; at the right, over a photo (`src/assets/forum/lab-atardecer.jpg`), the label "Categorías del foro", **the three
+categories** as cards (no threads, no totals, no feed, no script) and two links, "+ Nuevo hilo" and "Ver todos los hilos".
+The sign-in, every category and both links open `<admin>/foro` in a new tab (`forumUrl` in
 `src/lib/admin-content/forum.ts`, built from the admin's origin in `src/data/content.ts`); with no known or safe admin
-origin they are left out and the thread titles are plain text (fail closed, like the registration links). The threads are
-invented, `forum.demo: true` in `src/data/site.ts`, tagged "demo" (`STRICT_FORUM` in `src/data/content.ts` makes
-production refuse them once it is turned on). The landing sends nothing to the forum and holds no sign-in.
+origin they are left out and the categories are plain text (fail closed, like the registration links). The category names
+are in `src/data/site.ts` (`forum`): change them there when they change in the forum. The landing sends nothing to the
+forum and holds no sign-in.
 
 ### How the admin content maps to the page
 
@@ -317,11 +312,11 @@ Where it shows up:
 - **Home**: a "Novedades" section after Actividades, a front page (`src/components/News.astro`): a masthead («Lo /
   último», the date of the newest post, a link to `/novedades`), then the 3 most recent items (`HOME_NEWS_COUNT` in
   `news.ts`; sorted by `publishedAt`, newest first, ties keep the API order), the newest as the lead story and the next two
-  beside it. Each story is one link to its post with its photo: the admin's `cover`, or a landing demo photo by list
-  position while the post has none (`newsPhoto` in `src/lib/admin-content/news-photo.ts`). The section is left out when
+  beside it. Each story is one link to its post with its photo: the admin's `cover`; a post
+  without one is text only. The section is left out when
   there are no news; the "Novedades" nav link stays, since `/novedades` always exists.
 - **`/novedades`**: every item, the newest as a lead row with the NUEVO tag and the rest in two half columns, each with
-  the same photo the home gives it (the admin's `cover` or a demo photo). **`/novedades/<slug>`**: one static page per
+  the admin's `cover` when it has one. **`/novedades/<slug>`**: one static page per
   item, built by `getStaticPaths` from the resolved content, with its own `<title>`, meta description (the summary) and
   share image (the cover). The page opens with a «Todas las novedades» button; on a wide screen its date, hash and share
   controls stay in view at the left of the prose, and "Sigue leyendo" / "Keep reading" sits at the right of the prose,
@@ -366,9 +361,9 @@ Coverage thresholds (statements 59, branches 66, functions 62, lines 59) live in
 - `motion-loading.spec.ts`: which motion chunks a desktop, a touch screen and a reduced-motion visitor download; also that
   the ribbon and every looping animation stop off screen.
 - `home-layout.spec.ts`: the story-first section order and that the nav links follow it, the type scale (one size for every
-  section title but the three smaller ones of Ideas, Foro and FAQ, no split words, no sideways scroll at 320 px, 44 px
+  section title but the two smaller ones of Foro and FAQ, no split words, no sideways scroll at 320 px, 44 px
   targets, at most nine text sizes), the polish rules (Nosotros reads its title then the pillars beside the photo, the
-  board lists each role once, no Redes sticker, titles-only Ideas steps, upcoming stops without hora/lugar/para, no empty
+  board lists each role once, no Redes sticker, no Ideas section while it is unapproved, upcoming stops without hora/lugar/para, no empty
   filter), the Actividades track (every activity listed, none folded away; the filters dim other types; without JS every
   stop stays and the chips go), the footer wordmark, the hero shortcuts, the mini ticket and the ribbon (only its first set
   is reachable, it pauses under the pointer and stands still with reduced motion), and the Nosotros stage.
@@ -376,7 +371,7 @@ Coverage thresholds (statements 59, branches 66, functions 62, lines 59) live in
   HEAD to what comes next, the next activity pointing to its ticket, the pin and slide on a wide screen with motion (the
   keyboard reaches every link, each one on screen), the static list under reduced motion and on a phone.
 - `home-terminals.spec.ts`: the news teaser (at most three posts and the link to the news page; skips on a fallback build,
-  which has no news) and the forum section (at most three example threads beside the call, every link to the admin's
+  which has no news) and the forum section (its three categories beside the call, every link to the admin's
   forum, the phone layout, the same markup without JS).
 - `intro.spec.ts`: the intro plays once per session, ends before the reveal fallback and hands over to the hero, counts up
   to this year, any key lifts it, a click goes through it, a `#hash` visit and reduced motion never get it.
@@ -392,7 +387,7 @@ Coverage thresholds (statements 59, branches 66, functions 62, lines 59) live in
 - `hero-layout.spec.ts`, `hero-a11y.spec.ts` and `hero-reveal.spec.ts`: the photo frame reaches from the headline row to
   the mini ticket on a wide screen, axe after the hero entrance in both themes, and the 3 s reveal when the motion chunks
   arrive late.
-- `entrances.spec.ts` and `contrast-scroll.spec.ts`: the tickets and the forum's sign-in and threads wait behind
+- `entrances.spec.ts` and `contrast-scroll.spec.ts`: the tickets and the forum's sign-in and categories wait behind
   `html.motion`, the news, board and ideas photos wait closed, and all of them arrive; no contrast violation while
   scrolling with motion, in both themes.
 - `audit-landing.spec.ts`: the 2026-10-29 platform audit on the built site: four widths (320, 390, 768, 1440) on the four
@@ -419,7 +414,7 @@ These build the site again against a mock admin (`e2e/support/admin-site.ts`, in
   phone), the news front page and the forum band (layout, every link to the admin's forum in a new tab, the focus ring,
   the static markup without JS, the entrance with motion).
 - `inner-pages-news.spec.ts`: the news list and the posts against a mock admin with four posts: no sideways scroll at four
-  widths, the lead row and the two half columns at 1440, the admin cover or the demo photo, the post's side column in
+  widths, the lead row and the two half columns at 1440, the admin cover or no picture, the post's side column in
   view while the prose scrolls, the photo over the prose, «Sigue leyendo» text-only beside it, the back button and the
   single end link, NUEVO only on the newest, the phone order (share under the photo), axe in both themes.
 - `moments.spec.ts`: the hero's mini ticket and the ribbon's next activity, and the Novedades title rising out of its masks
@@ -445,8 +440,8 @@ First time: `pnpm exec playwright install chromium`. To see what the home page d
 ## Editing content
 
 Real content is edited in the admin. What stays in code (`src/data/site.ts`): the hero and
-manifesto copy, the nav, the ribbon, the contribute section, the forum section's call and threads, the three structural
-timeline entries and the demo placeholders (events, pillars, FAQ, the Ideas photo row, the activity and news photos). Sections are rendered in `src/views/HomePage.astro`; the news pages
+manifesto copy, the nav, the ribbon, the contribute section, the forum section's call and categories, the three structural
+timeline entries and the demo placeholders (events, pillars, FAQ). Sections are rendered in `src/views/HomePage.astro`; the news pages
 are `src/views/NewsIndexPage.astro` and `src/views/NewsPostPage.astro`.
 
 ## The home page
@@ -468,10 +463,10 @@ filters and `$ whoami` in the footer credit. The same map, as a diagram with the
 | 4 | Inscripciones (`inscripciones`)\*: one ticket per upcoming activity, live seats, the call to the admin's list of events | admin events |
 | 5 | Actividades (`actividades`): the track from the founding to what comes next; filters only for types that have entries | admin events + `site.ts` anchors |
 | 6 | Novedades (`novedades`)\*: a front page of the three latest posts and a link to `/novedades` | admin news |
-| 7 | Foro (`foro`): navy band, the call, the Google sign-in and three example threads | `site.ts`, links to the admin |
+| 7 | Foro (`foro`): navy band, the call, the Google sign-in and the three categories | `site.ts`, links to the admin |
 | 8 | Directiva (`directiva`)\*: grayscale portraits with name and role, and how many they are | admin board |
 | 9 | FAQ (`faq`)\*: the title at the left, a plain accordion at the right, a link to ask in the forum | admin FAQ |
-| 10 | Ideas (`ideas`): the sky band, the four ways to take part by title, a row of photos | `site.ts` (demo until approved), admin event photos |
+| 10 | Ideas (`ideas`)\*: the sky band, the four ways to take part by title, a row of photos | `site.ts` (hidden until approved), admin event photos |
 | 11 | Redes (`redes`)\*: one row per social profile | admin socials |
 | 12 | Aliados (`aliados`)\*: a hairline grid of sponsor logos | admin sponsors |
 
@@ -492,7 +487,7 @@ phone). With motion, once the intro's curtain opens, the lines rise and the fram
 under reduced motion) is described in [ARQUITECTURA.md](ARQUITECTURA.md#the-intro-then-the-hero).
 
 **Actividades.** One track, read oldest first (`src/components/ActivityGraph.astro`): the founding year, every past activity
-with its photo (the admin's, or a demo one, see [ARQUITECTURA.md](ARQUITECTURA.md#photos-the-admin-wins)), HEAD (the
+with its photo (its date while the admin has none, see [ARQUITECTURA.md](ARQUITECTURA.md#photos-the-admin-wins)), HEAD (the
 current board), the upcoming activities with their date on sky, the nearest marked «siguiente», and a dashed last stop
 for what comes next. Each stop is `src/components/Commit.astro`, listed by `src/components/HistoryEntries.astro`; nothing
 is folded away. A past `merge` lists its highlights; an upcoming stop links to its ticket and leaves hora, lugar and para
@@ -621,7 +616,7 @@ src/
 │   ├── fallback.json     # committed snapshot of the real content, API shape (news: [])
 │   └── site.ts           # landing-owned copy and demo placeholders
 ├── lib/admin-content/    # validate, load (fetch + fallback), gate, refresh (dev), preview (build mode), map, timeline, forum
-│                         # (admin URLs), news, markdown, cloudinary, compose, activity-photo, news-photo (+ tests)
+│                         # (admin URLs), news, markdown, cloudinary, compose (+ tests)
 ├── lib/registration/     # event registration: tickets, deadline rules, live seats, ribbon items (+ tests)
 ├── lib/seo/              # canonical URL, social meta, JSON-LD (Organization, NewsArticle, Event), robots.txt, RSS items (+ tests)
 ├── lib/share.ts          # share links and which controls to show (+ test); lib/analytics.ts: Cloudflare beacon

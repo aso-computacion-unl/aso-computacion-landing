@@ -3,13 +3,9 @@
 // ./fallback.json as the committed snapshot used when the admin is unreachable. Edit that, not this, for real content.
 
 import type { Locale } from '../i18n/locales';
-import type { DemoPhotos } from '../lib/admin-content/activity-photo';
 import { activityTypes } from '../lib/admin-content/model';
-import type { FaqItem, Photo, Pillar, SiteCopy, TimelineEntry } from '../lib/admin-content/model';
+import type { FaqItem, Pillar, SiteCopy, TimelineEntry } from '../lib/admin-content/model';
 
-import colectivoA from '../assets/demo/colectivo-a.jpg';
-import colectivoB from '../assets/demo/colectivo-b.jpg';
-import colectivoC from '../assets/demo/colectivo-c.jpg';
 import feriaProyectos from '../assets/demo/feria-proyectos.jpg';
 import hackaton from '../assets/demo/hackaton.jpg';
 import charlaCiberseguridad from '../assets/demo/charla-ciberseguridad.jpg';
@@ -209,32 +205,9 @@ export const demoEvents: Omit<TimelineEntry, 'kind'>[] = [
 	},
 ];
 
-// DEMO (S3): the photo an activity shows in the Actividades track while the admin has none for it
-// (src/lib/admin-content/activity-photo.ts): the one paired with a demo activity, else one per type, else the default.
-// Stock photos (src/assets/demo/SOURCES.md) that do not show the activity, so the track gives them no alt text.
-export const demoActivityPhotos: DemoPhotos = {
-	byId: Object.fromEntries(demoEvents.flatMap(({ id, image }) => (image ? [[id, { ...image, alt: '' }]] : []))),
-	byType: {
-		taller: { src: tallerGit, alt: '' },
-		charla: { src: charlaCiberseguridad, alt: '' },
-		evento: { src: hackaton, alt: '' },
-		comunidad: { src: colectivoA, alt: '' },
-	},
-	fallback: { src: feriaProyectos, alt: '' },
-};
-
-// DEMO (S3): the photo a story of the Novedades section shows while the admin's post has no cover
-// (src/lib/admin-content/news-photo.ts), one per position of the list. Stock photos (src/assets/demo/SOURCES.md) that do
-// not show the story, so they carry no alt text.
-export const demoNewsPhotos: Photo[] = [
-	{ src: tallerPython, alt: '' },
-	{ src: torneoProgramacion, alt: '' },
-	{ src: charlaCiberseguridad, alt: '' },
-];
-
 // DEMO: the "contribute" call to action (invented copy; the Instagram DM channel is real). The board has no open
 // seats, so this never invites people to join the ASO: it invites ideas, feedback and community. No statistics, no
-// certificates. Replace with the board's own words, then drop `demo`.
+// certificates. The home hides the section while `demo` is true: once the board approves the words, set it to false.
 export const join = {
 	demo: true,
 	eyebrow: 'Participa',
@@ -270,69 +243,13 @@ export const join = {
 	],
 };
 
-// DEMO: extra stock photos used only by the Join collage (see src/assets/demo/SOURCES.md), on the fallback path.
-export const demoCollage: Photo[] = [
-	{ src: colectivoA, alt: '' },
-	{ src: colectivoB, alt: '' },
-	{ src: colectivoC, alt: '' },
-];
-
 // The forum section. The forum itself lives on the admin's origin (`/foro`, see ../lib/admin-content/forum.ts); this is
-// its door on the landing: the call as three lines, the categories as they exist there and a few example threads.
-export type ForumCategoryId = 'general' | 'materias' | 'propuestas';
-
-export interface ForumThread {
-	id: string;
-	title: string;
-	category: ForumCategoryId;
-}
-
-// DEMO: the example threads (invented titles; they are not read from the forum, which has no
-// public API for them yet) and the intro copy. The categories are the forum's real ones. Replace the threads with a real
-// feed, or with the board's own words, then drop `demo`.
+// its door on the landing: the call as three lines and the categories, named as the forum has them.
 export const forum = {
-	demo: true,
 	title: 'El foro de Computación',
 	// The heading, one line each; the second is the narrow, light counter-voice.
 	heading: ['Pregunta,', 'propón,', 'arma equipo'],
-	// Names as the forum has them.
-	categories: [
-		{ id: 'general', name: 'General' },
-		{ id: 'materias', name: 'Materias' },
-		{ id: 'propuestas', name: 'Propuestas' },
-	] as { id: ForumCategoryId; name: string }[],
-	threads: [
-		{
-			id: 'estructuras-de-datos',
-			title: '¿Cómo preparo el examen de Estructuras de Datos?',
-			category: 'materias',
-		},
-		{
-			id: 'postgres-docker',
-			title: 'Error al conectar Postgres desde Docker en el laboratorio',
-			category: 'materias',
-		},
-		{
-			id: 'taller-docker',
-			title: 'Propuesta: taller de Docker para primeros ciclos',
-			category: 'propuestas',
-		},
-		{
-			id: 'equipo-hackathon',
-			title: 'Busco equipo para el hackathon (backend con Node)',
-			category: 'general',
-		},
-		{
-			id: 'electivas',
-			title: '¿Qué electivas recomiendan para 7.º ciclo?',
-			category: 'general',
-		},
-		{
-			id: 'laboratorio-sabados',
-			title: 'Horario del laboratorio abierto los sábados',
-			category: 'general',
-		},
-	] as ForumThread[],
+	categories: ['General', 'Materias', 'Propuestas'],
 };
 
 // Section copy of the FAQ: the title as masked lines. The items come from the admin; `demoFaqItems` fills the section
@@ -469,8 +386,7 @@ const enCopy: LandingCopy = {
 			'#learn-by-doing',
 		],
 	},
-	// The categories keep the forum's own names (the forum is in Spanish) and so do the example threads; what is
-	// translated is the landing's words around them.
+	// The categories keep the forum's own names (the forum is in Spanish); what is translated is the words around them.
 	forum: {
 		...forum,
 		title: 'The Computer Science forum',

@@ -11,7 +11,7 @@ import {
 } from './support/admin-site';
 
 // The news list and the news posts in the 05 style (S10), on a real build against a mock admin with four posts: the
-// newest with the admin's cover, the others without one (they show a landing demo photo, S3). Serial: one build.
+// newest with the admin's cover, the others without one (text only). Serial: one build.
 test.describe.configure({ mode: 'serial' });
 test.use({ reducedMotion: 'reduce' });
 
@@ -37,7 +37,17 @@ const content = () =>
 				},
 			}),
 			newsItem({ slug: 'propone-un-taller', title: 'Propón un taller', publishedAt: '2026-10-20', cover: null }),
-			newsItem({ slug: 'siguenos-en-redes', title: 'Síguenos en redes', publishedAt: '2026-10-15', cover: null }),
+			newsItem({
+				slug: 'siguenos-en-redes',
+				title: 'Síguenos en redes',
+				publishedAt: '2026-10-15',
+				cover: {
+					url: 'https://res.cloudinary.com/demo/image/upload/v1/aso/redes.jpg',
+					width: 1200,
+					height: 800,
+					alt: 'Portada de redes',
+				},
+			}),
 			newsItem({ slug: 'bienvenida', title: 'Bienvenida al ciclo', publishedAt: '2026-10-01', cover: null }),
 		],
 	});
@@ -136,8 +146,8 @@ test.describe('news list', () => {
 		expect(first.width / row.width).toBeLessThan(0.5);
 		expect(second.x).toBeGreaterThan(first.x + first.width);
 		expect(first.y).toBeGreaterThan(row.y + row.height - 1);
-		// A 16:9 photo across each half column.
-		const cardPhoto = (await cards.nth(0).locator('figure').boundingBox())!;
+		// A 16:9 photo across the half column of a post that has a cover.
+		const cardPhoto = (await cards.nth(1).locator('figure').boundingBox())!;
 		expect(cardPhoto.width / cardPhoto.height).toBeCloseTo(16 / 9, 1);
 
 		// NUEVO only on the newest post.
@@ -145,15 +155,11 @@ test.describe('news list', () => {
 		await expect(lead.getByText('Nuevo', { exact: true })).toBeVisible();
 	});
 
-	test("every post shows a photo: the admin's cover, or a landing demo photo (S3)", async ({ page }) => {
+	test("a post shows the admin's cover, and no picture while it has none", async ({ page }) => {
 		await open(page, '/novedades/');
 		const cover = page.locator('[data-news-lead] figure');
-		await expect(cover).toHaveAttribute('data-photo', 'admin');
 		await expect(cover.locator('img')).toHaveAttribute('src', /res\.cloudinary\.com/);
-		const demo = page.locator('[data-news-cards] > li figure').first();
-		await expect(demo).toHaveAttribute('data-photo', 'demo');
-		await expect(demo.locator('img')).toHaveAttribute('src', /^\/_astro\//);
-		await expect(demo.locator('img')).toHaveAttribute('alt', '');
+		await expect(page.locator('[data-news-cards] > li').first().locator('figure, img')).toHaveCount(0);
 	});
 });
 
@@ -186,7 +192,6 @@ test.describe('news post', () => {
 		await page.setViewportSize({ width: 1440, height: 900 });
 		await open(page, NEWEST);
 		const figure = page.locator('main figure');
-		await expect(figure).toHaveAttribute('data-photo', 'admin');
 		await expect(figure.locator('img')).toHaveAttribute('alt', COVER_ALT);
 		const prose = (await page.locator('main .news-prose').boundingBox())!;
 		const related = page.locator('section[aria-labelledby="related-title"]');
@@ -218,14 +223,17 @@ test.describe('news post', () => {
 		await expect(page.getByRole('main').getByText('Nuevo', { exact: true })).toBeVisible();
 	});
 
-	test('an older post has no NUEVO tag and shows a landing demo photo', async ({ page }) => {
+	test('a post without a cover has no NUEVO tag and starts at its text', async ({ page }) => {
 		await open(page, OLDER);
 		await expect(page.getByRole('main').getByText('Nuevo', { exact: true })).toHaveCount(0);
 		// The strip keeps its two cells, with no empty tag cell at its end.
 		await expect(page.locator('main .page-strip > p')).toHaveCount(2);
-		const figure = page.locator('main figure');
-		await expect(figure).toHaveAttribute('data-photo', 'demo');
-		await expect(figure.locator('img')).toHaveAttribute('src', /^\/_astro\//);
+		await expect(page.locator('main figure')).toHaveCount(0);
+		// No empty photo row: the prose starts level with the side column.
+		await page.setViewportSize({ width: 1440, height: 900 });
+		const prose = (await page.locator('main .news-prose').boundingBox())!;
+		const aside = (await page.locator('main .post-aside').boundingBox())!;
+		expect(Math.abs(prose.y - aside.y)).toBeLessThan(2);
 	});
 
 	test('on a phone the share column comes right under the photo, before the prose', async ({ page }) => {

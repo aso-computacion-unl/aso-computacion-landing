@@ -13,12 +13,7 @@ import { shouldRetryLoad } from '../lib/admin-content/refresh';
 import { seatsUrl } from '../lib/registration/seats';
 import { chooseTickets } from '../lib/registration/tickets';
 import fallback from './fallback.json';
-import { demoCollage, demoEvents, demoFaqItems, demoPillars, copy } from './site';
-
-// Flip to true once the board approves the join copy and its `demo` flag is gone: production then fails if it returns.
-const STRICT_JOIN = false;
-// Same for the forum section's example threads: flip once they are real (or the board approves them) and `demo` is gone.
-const STRICT_FORUM = false;
+import { demoEvents, demoFaqItems, demoPillars, copy } from './site';
 
 // Bundled images the fallback snapshot can point at (`/src/assets/...`), as Astro image metadata.
 const bundled = import.meta.glob<ImageMetadata>('/src/assets/**/*.{jpg,jpeg,png,webp,avif}', {
@@ -62,7 +57,6 @@ function build(locale: Locale) {
 				events: demoEvents,
 				pillars: demoPillars,
 				faqItems: demoFaqItems,
-				collage: demoCollage,
 			},
 		},
 	});
@@ -126,10 +120,6 @@ function enforceContentGate() {
 		source: loaded.source === 'fallback' ? 'fallback' : 'api',
 		reason: loaded.source === 'fallback' ? loaded.reason : undefined,
 		demo: detectDemoContent(locales.map(getContent)),
-		joinDemo: locales.some((locale) => copy[locale].join.demo),
-		strictJoin: STRICT_JOIN,
-		forumDemo: locales.some((locale) => copy[locale].forum.demo),
-		strictForum: STRICT_FORUM,
 	});
 	if (result.status === 'fail') throw new Error(result.message);
 	if (result.status === 'warn') console.warn(result.message);

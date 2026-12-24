@@ -34,9 +34,7 @@ test.describe('the hero', () => {
 	test('has the headline, the photo and the shortcuts, and no mark, stem or pin', async ({ page }) => {
 		await page.goto('/');
 		await expect(page.getByRole('heading', { level: 1 })).toContainText('Computación');
-		await expect(
-			page.locator('#top').getByRole('img', { name: 'Tres estudiantes sonríen frente a sus laptops' }),
-		).toBeVisible();
+		await expect(page.locator('#top').getByRole('img', { name: /Estudiantes de Computación/ })).toBeVisible();
 		await expect(page.getByRole('navigation', { name: 'Atajos' }).getByRole('link')).not.toHaveCount(0);
 		await expect(page.locator('#top [data-opener-mark], #top svg.hero-mark-svg, #top [data-hero-stem]')).toHaveCount(0);
 	});

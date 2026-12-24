@@ -1,34 +1,32 @@
 ---
 // One news item, ink on paper (05). lead: the newest post as a row, its photo in 7/12 and the text in 5/12 (stacked up
 // to 1024px). half: a photo across its column over the text. text: no photo, for «Sigue leyendo». The whole card is one
-// link, the title's. The photo is the admin's cover or a landing demo photo (S3); the caller picks it with newsPhoto.
+// link, the title's. The photo is the admin's cover; a post without one is text only.
 import Photo from './Photo.astro';
 import { shortHash } from './shortHash';
 import { toLocale } from '../i18n/locales';
 import { useTranslations } from '../i18n/ui';
-import type { NewsItem, Photo as PhotoData } from '../lib/admin-content/model';
+import type { NewsItem } from '../lib/admin-content/model';
 
 interface Props {
 	item: NewsItem;
 	variant: 'lead' | 'half' | 'text';
-	photo?: { photo: PhotoData; demo: boolean };
 	// The newest post carries the NUEVO tag.
 	newest?: boolean;
 	// Heading level of the title, so the page outline stays right (h2 on the list, h3 under «Sigue leyendo»).
 	as?: 'h2' | 'h3';
 }
 
-const { item, variant, photo, newest = false, as: Heading = 'h2' } = Astro.props;
+const { item, variant, newest = false, as: Heading = 'h2' } = Astro.props;
 const t = useTranslations(toLocale(Astro.currentLocale));
 const lead = variant === 'lead';
 ---
 
 <article class:list={['nc', `nc-${variant}`]} data-news-lead={lead ? '' : undefined}>
-	{photo && variant !== 'text' && (
-		<figure class="nc-fig" data-photo={photo.demo ? 'demo' : 'admin'} aria-hidden={photo.demo ? 'true' : undefined}>
+	{item.cover && variant !== 'text' && (
+		<figure class="nc-fig">
 			<Photo
-				photo={photo.photo}
-				alt={photo.demo ? '' : photo.photo.alt}
+				photo={item.cover}
 				box={lead ? { width: 960, height: 640 } : { width: 960, height: 540 }}
 				widths={lead ? [640, 960, 1280] : [480, 720, 960]}
 				sizes={lead ? '(min-width: 64.0625rem) 54vw, 92vw' : '(min-width: 47.5rem) 44vw, 92vw'}
@@ -226,7 +224,7 @@ const lead = variant === 'lead';
 	}
 
 	@media (min-width: 64.0625rem) {
-		.nc-lead {
+		.nc-lead:has(.nc-fig) {
 			grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
 		}
 	}

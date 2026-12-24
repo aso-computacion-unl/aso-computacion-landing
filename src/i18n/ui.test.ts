@@ -29,11 +29,6 @@ describe('editorial sections copy', () => {
 		expect(useTranslations('es')('ticket.calendar')).toBe('Guardar en mi calendario');
 		expect(useTranslations('en')('ticket.calendar')).toBe('Save to my calendar');
 	});
-
-	it('fills the forum totals', () => {
-		expect(useTranslations('es')('forum.stats', { threads: 3, categories: 3 })).toBe('3 hilos · 3 categorías');
-		expect(useTranslations('en')('forum.stats', { threads: 3, categories: 3 })).toBe('3 threads · 3 categories');
-	});
 });
 
 describe('useTranslations', () => {

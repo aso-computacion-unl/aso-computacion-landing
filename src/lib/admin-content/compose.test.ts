@@ -62,7 +62,6 @@ const baseline: Baseline = {
 		],
 		pillars: [{ id: 'demo-pillar', word: 'VOZ', title: 'Demo pillar', text: 't', demo: true }],
 		faqItems: [{ topic: 'costo', q: 'Demo?', a: 'Sí.' }],
-		collage: [photo('stock.jpg')],
 	},
 };
 
@@ -307,9 +306,9 @@ describe('composeSiteContent: fallback path', () => {
 		expect(compose(api(payload({ faqs: [] }))).faqIsDemo).toBe(false);
 	});
 
-	it('appends the stock collage photos after the event photos', () => {
+	it('keeps the collage to event photos on the fallback path', () => {
 		const result = compose(fallback());
-		expect(result.collage.map((p) => p.alt)).toEqual(['future.jpg', 'past.jpg', 'stock.jpg']);
+		expect(result.collage.map((p) => p.alt)).toEqual(['future.jpg', 'past.jpg']);
 	});
 });
 
