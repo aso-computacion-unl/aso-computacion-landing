@@ -19,7 +19,7 @@ export interface PrivacyCopy {
 }
 
 // ISO date of the last review; bump it with every change of the text.
-export const privacyUpdated = '2026-11-05';
+export const privacyUpdated = '2026-12-23';
 
 export const privacy: Record<Locale, PrivacyCopy> = {
 	es: {
@@ -27,7 +27,7 @@ export const privacy: Record<Locale, PrivacyCopy> = {
 		description:
 			'Qué datos personales guarda ASO Computación en su sitio, su foro y sus inscripciones, para qué los usa, con quién los comparte y cómo pedir su acceso o eliminación.',
 		eyebrow: '$ cat PRIVACIDAD.md',
-		lead: 'Última actualización: 5 de noviembre de 2026.',
+		lead: 'Última actualización: 23 de diciembre de 2026.',
 		sections: [
 			{
 				id: 'responsable',
@@ -49,7 +49,7 @@ Esta política cubre este sitio público y los servicios de la asociación que f
 
 **Equipo de la asociación:** de quienes administran el sitio guardamos nombre, correo y rol, un registro de qué se cambió y quién lo hizo (sin el contenido de los cambios) y las invitaciones enviadas (correo y rol).
 
-**Contenido publicado:** la directiva (nombre, cargo y foto), los testimonios (nombre, cargo, cita y, si hay, foto) y las fotos de las actividades se publican en este sitio por decisión de la asociación. Si apareces y quieres que se retire, escríbenos.
+**Contenido publicado:** la directiva (nombre, cargo y foto) y las fotos de las actividades se publican en este sitio por decisión de la asociación. Si apareces y quieres que se retire, escríbenos.
 
 **Datos de sesión:** cada inicio de sesión guarda cuándo se creó, cuándo vence y cuándo se usó por última vez, el navegador (texto truncado) y una huella irreversible de la dirección IP, de la que no se puede recuperar la dirección.`,
 			},
@@ -57,7 +57,7 @@ Esta política cubre este sitio público y los servicios de la asociación que f
 				id: 'finalidad',
 				heading: 'Para qué los usamos',
 				body: `- Permitirte iniciar sesión y mantener tu sesión segura.
-- Gestionar las inscripciones y los cupos de las actividades.
+- Gestionar las inscripciones y los cupos de las actividades, y enviarte los correos sobre tu inscripción.
 - Operar y moderar el foro.
 - Proteger los servicios contra abusos, con límites de intentos, verificación anti-robots y un registro de cambios.
 - Publicar el contenido de la asociación.
@@ -71,7 +71,7 @@ El uso que hacemos de la información recibida de Google se limita a ofrecer el 
 				heading: 'Con quién los compartimos',
 				body: `No vendemos ni cedemos tus datos. Para funcionar usamos proveedores que los procesan por nuestra cuenta:
 
-- **Google:** inicio de sesión.
+- **Google:** inicio de sesión y envío, con Gmail, de los correos sobre tu inscripción.
 - **Vercel:** alojamiento del panel y del foro.
 - **Neon:** base de datos PostgreSQL donde se guardan los datos.
 - **Cloudinary:** almacenamiento y entrega de imágenes; tu navegador las pide directamente a sus servidores.
@@ -83,11 +83,11 @@ Estos proveedores pueden guardar datos fuera de Ecuador. Dentro de la asociació
 			{
 				id: 'cookies',
 				heading: 'Cookies y almacenamiento',
-				body: `Este sitio público no usa cookies. Guarda en tu dispositivo solo tu preferencia de tema (claro u oscuro), que no sale de tu navegador, y sirve sus tipografías desde el mismo sitio.
+				body: `Este sitio público no usa cookies. Guarda en tu dispositivo tu preferencia de tema (claro u oscuro) y, hasta que cierras la pestaña, una marca de que ya viste la animación de entrada; nada de eso sale de tu navegador. Además, sirve sus tipografías desde el mismo sitio.
 
 El foro y el panel usan cookies técnicas necesarias para mantener tu sesión. No usamos cookies de publicidad ni de seguimiento.
 
-- Sesión del foro: 7 días.
+- Sesión del foro: 30 días.
 - Sesión del panel (equipo): 24 horas.
 - Paso intermedio del inicio de sesión con Google: 10 minutos.
 - Recordatorio de dispositivo del panel (equipo), que solo reduce los límites de intentos: 180 días.`,
@@ -96,7 +96,7 @@ El foro y el panel usan cookies técnicas necesarias para mantener tu sesión. N
 				id: 'conservacion',
 				heading: 'Cuánto tiempo los conservamos',
 				body: `- **Inscripciones:** se eliminan automáticamente 90 días después de que termina la actividad. Si una actividad no tiene fecha, se conservan hasta que se eliminen a solicitud.
-- **Sesiones:** la del foro vence a los 7 días y la del panel a las 24 horas.
+- **Sesiones:** la del foro vence a los 30 días y la del panel a las 24 horas.
 - **Cuenta del foro, publicaciones y registro de cambios:** no tienen un plazo automático; se conservan mientras sean necesarios para las actividades de la asociación, y puedes pedir que se eliminen.
 - **Contenido retirado del panel:** pasa a una papelera hasta que el equipo lo elimina de forma definitiva. Las imágenes reemplazadas o retiradas no se borran solas del almacenamiento: el equipo las limpia a mano.`,
 			},
@@ -125,7 +125,7 @@ También puedes quitar el acceso de la aplicación desde la configuración de tu
 		description:
 			'What personal data ASO Computación keeps on its site, forum and sign-ups, what it uses it for, who it shares it with, and how to ask for access or deletion.',
 		eyebrow: '$ cat PRIVACY.md',
-		lead: 'Last updated: November 5, 2026.',
+		lead: 'Last updated: December 23, 2026.',
 		sections: [
 			{
 				id: 'responsable',
@@ -147,7 +147,7 @@ This policy covers this public site and the association's services that run on a
 
 **Association team:** for the people who run the site we keep name, email and role, a record of what was changed and by whom (without the content of the changes), and the invitations sent (email and role).
 
-**Published content:** the board (name, role and photo), testimonials (name, role, quote and, if any, photo) and photos of activities are published on this site at the association's decision. If you appear and want it removed, write to us.
+**Published content:** the board (name, role and photo) and photos of activities are published on this site at the association's decision. If you appear and want it removed, write to us.
 
 **Session data:** each sign-in stores when it was created, when it expires and when it was last used, the browser (truncated text) and an irreversible fingerprint of the IP address, from which the address cannot be recovered.`,
 			},
@@ -155,7 +155,7 @@ This policy covers this public site and the association's services that run on a
 				id: 'finalidad',
 				heading: 'What we use it for',
 				body: `- Letting you sign in and keeping your session secure.
-- Managing sign-ups and seats for activities.
+- Managing sign-ups and seats for activities, and sending you the emails about your sign-up.
 - Running and moderating the forum.
 - Protecting the services against abuse, with attempt limits, anti-bot verification and a record of changes.
 - Publishing the association's content.
@@ -169,7 +169,7 @@ Our use of information received from Google is limited to providing sign-in and 
 				heading: 'Who we share it with',
 				body: `We do not sell or give away your data. To operate we use providers that process it on our behalf:
 
-- **Google:** sign-in.
+- **Google:** sign-in and sending, through Gmail, the emails about your sign-up.
 - **Vercel:** hosting of the panel and the forum.
 - **Neon:** the PostgreSQL database where the data is stored.
 - **Cloudinary:** storage and delivery of images; your browser requests them directly from its servers.
@@ -181,11 +181,11 @@ These providers may store data outside Ecuador. Inside the association, only boa
 			{
 				id: 'cookies',
 				heading: 'Cookies and storage',
-				body: `This public site does not use cookies. It stores on your device only your theme preference (light or dark), which never leaves your browser, and it serves its fonts from the same site.
+				body: `This public site does not use cookies. It stores on your device your theme preference (light or dark) and, until you close the tab, a mark that you already saw the opening animation; neither leaves your browser. It also serves its fonts from the same site.
 
 The forum and the panel use technical cookies needed to keep your session. We use no advertising or tracking cookies.
 
-- Forum session: 7 days.
+- Forum session: 30 days.
 - Panel session (team): 24 hours.
 - Intermediate step of Google sign-in: 10 minutes.
 - Device reminder of the panel (team), which only eases attempt limits: 180 days.`,
@@ -194,7 +194,7 @@ The forum and the panel use technical cookies needed to keep your session. We us
 				id: 'conservacion',
 				heading: 'How long we keep it',
 				body: `- **Sign-ups:** deleted automatically 90 days after the activity ends. If an activity has no date, they are kept until deleted on request.
-- **Sessions:** the forum's expires after 7 days and the panel's after 24 hours.
+- **Sessions:** the forum's expires after 30 days and the panel's after 24 hours.
 - **Forum account, posts and record of changes:** there is no automatic deadline; they are kept while needed for the association's activities, and you can ask for them to be deleted.
 - **Content removed from the panel:** goes to a trash until the team deletes it for good. Replaced or removed images are not deleted from storage on their own: the team cleans them up by hand.`,
 			},
