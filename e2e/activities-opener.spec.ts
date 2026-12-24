@@ -53,8 +53,10 @@ test.describe('the hero', () => {
 			const photo = (await page.locator('#top .hero-frame').boundingBox())!;
 			expect(photo.y).toBeGreaterThanOrEqual(actions.y + actions.height);
 			expect(photo.y).toBeLessThan(844);
-			const mini = await page.locator('#top .hero-mini').boundingBox();
-			if (mini) expect(mini.y).toBeGreaterThanOrEqual(photo.y + photo.height);
+			// The mini ticket is there only while something is upcoming.
+			const mini = page.locator('#top .hero-mini');
+			if ((await mini.count()) > 0)
+				expect((await mini.boundingBox())!.y).toBeGreaterThanOrEqual(photo.y + photo.height);
 			for (const link of await page.getByRole('navigation', { name: 'Atajos' }).getByRole('link').all()) {
 				const box = await link.boundingBox();
 				expect(box?.height).toBeGreaterThanOrEqual(44);
