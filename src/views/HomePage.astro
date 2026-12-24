@@ -18,9 +18,12 @@ import SiteFooter from '../components/SiteFooter.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import Layout from '../layouts/Layout.astro';
 import { getContent } from '../data/content';
+import { copy } from '../data/site';
 import { toLocale } from '../i18n/locales';
 
-const { faq, latestNews, site, socials, sponsors, team, timeline } = getContent(toLocale(Astro.currentLocale));
+const locale = toLocale(Astro.currentLocale);
+const { faq, latestNews, site, socials, sponsors, team, timeline } = getContent(locale);
+const { join } = copy[locale];
 ---
 
 <Layout title={`${site.name} · ${site.tagline}`} description={site.description} events={timeline}>
@@ -37,7 +40,7 @@ const { faq, latestNews, site, socials, sponsors, team, timeline } = getContent(
 		<Forum />
 		{team.length > 0 && <Board />}
 		{faq.items.length > 0 && <Faq />}
-		<Join />
+		{!join.demo && <Join />}
 		{socials.length > 0 && <Socials />}
 		<Sponsors sponsors={sponsors} />
 	</main>

@@ -42,8 +42,6 @@ export interface Baseline {
 		events: Omit<TimelineEntry, 'kind'>[];
 		pillars: Pillar[];
 		faqItems: FaqItem[];
-		// Stock photos that only fill out the Join collage.
-		collage: Photo[];
 	};
 }
 
@@ -142,11 +140,10 @@ export function composeSiteContent(options: {
 	const socials = toSocials(content.socials);
 
 	const seen = new Set<Photo['src']>();
-	const eventPhotos = timeline
+	const collage = timeline
 		.flatMap((entry) => entry.gallery ?? (entry.image ? [entry.image] : []))
 		.filter((photo) => !seen.has(photo.src) && seen.add(photo.src))
 		.slice(0, COLLAGE_EVENT_PHOTOS);
-	const collage = [...eventPhotos, ...(withDemo ? baseline.demo.collage : [])];
 
 	const news = toNews(content.news, ctx);
 

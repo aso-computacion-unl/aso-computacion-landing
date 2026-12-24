@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-// The tickets and the forum's sign-in, count, threads and links wait for their entrance behind `html.motion`
+// The tickets and the forum's sign-in, label, categories and links wait for their entrance behind `html.motion`
 // (global.css) and come in by editorial-motion.ts as they scroll into view; the news, board and ideas photos wait closed
 // and open. Both halves are checked: the waiting state is real (it is what the entrance starts from) and every piece does
 // arrive; without motion nothing waits.

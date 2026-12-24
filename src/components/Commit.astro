@@ -1,14 +1,12 @@
 ---
 // One stop of the Actividades track (ActivityGraph.astro): a frame, when it happened, the activity and its links. The
-// frame says what kind of stop it is: the founding year, the photo of a past activity (the admin's, or a landing demo
-// photo while the admin has none: src/lib/admin-content/activity-photo.ts), HEAD (the current board), the date of an
-// upcoming activity on sky, or the dashed "what comes next" with the Instagram glyph.
+// frame says what kind of stop it is: the founding year, the admin's photo of a past activity (its date while it has
+// none), HEAD (the current board), the date of an upcoming activity on sky, or the dashed "what comes next" with the
+// Instagram glyph.
 import Photo from './Photo.astro';
-import { demoActivityPhotos } from '../data/site';
 import { getContent } from '../data/content';
 import { toLocale } from '../i18n/locales';
 import { useTranslations } from '../i18n/ui';
-import { activityPhoto } from '../lib/admin-content/activity-photo';
 import { platformIcon } from '../lib/admin-content/platform-icons';
 import { eventAnchor } from '../lib/seo/events';
 import { ticketAnchor, ticketDate, ticketMode } from '../lib/registration/tickets';
@@ -30,8 +28,8 @@ const { kind } = entry;
 
 const past = kind === 'commit' || kind === 'merge';
 const upcoming = kind === 'upcoming';
-const chosen = past ? activityPhoto(entry, demoActivityPhotos) : undefined;
-const date = upcoming ? ticketDate(entry, locale) : undefined;
+const photo = past ? entry.image : undefined;
+const date = past || upcoming ? ticketDate(entry, locale) : undefined;
 const nextWord = t('activities.next');
 
 const when =
@@ -57,15 +55,10 @@ const highlights = entry.branch?.commits ?? [];
 	<span class="trail-idx" aria-hidden="true">
 		{String(index).padStart(2, '0')}
 	</span>
-	{chosen ? (
-		<figure
-			class="trail-fig trail-photo"
-			data-photo={chosen.demo ? 'demo' : 'admin'}
-			aria-hidden={chosen.demo ? 'true' : undefined}
-		>
+	{photo ? (
+		<figure class="trail-fig trail-photo">
 			<Photo
-				photo={chosen.photo}
-				alt={chosen.demo ? '' : chosen.photo.alt}
+				photo={photo}
 				box={{ width: 640, height: 427 }}
 				widths={[320, 640]}
 				sizes="(min-width: 64rem) 26rem, 10rem"
@@ -83,7 +76,7 @@ const highlights = entry.branch?.commits ?? [];
 			class:list={['trail-fig', 'trail-fy', { 'trail-fy-date': upcoming, 'trail-fy-head': kind === 'head' }]}
 			aria-hidden="true"
 		>
-			{upcoming && date ? (
+			{date ? (
 				<>
 					{date.weekday ? `${date.day} ${date.month}` : date.day}
 					{next && <small>{nextWord}</small>}

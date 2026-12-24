@@ -2,9 +2,8 @@
 // Participa (05 · Blanco y tinta): the one sky band of the page, navy ink on the brand sky in both themes. At the left
 // the call «Tus ideas / también hacen / commit» (the middle line the narrow, light counter-voice), its lead and the way
 // to send an idea (Instagram, when the admin lists it); at the right the four ways to take part as a numbered list. Under
-// them a caption, a row of grayscale photos (event photos, then the landing's stock ones on the fallback path) and the
-// activity tags, all decoration. The copy is the landing's own (src/data/site.ts `join`), tagged demo until the board
-// approves it.
+// them a caption, a row of grayscale event photos and the activity tags, all decoration. The copy is the landing's own
+// (src/data/site.ts `join`); the home leaves the section out until the board approves it (`join.demo`).
 import Photo from './Photo.astro';
 import { getContent } from '../data/content';
 import { copy } from '../data/site';
@@ -28,11 +27,6 @@ const photos = collagePhotos.slice(0, PHOTOS);
 			<div class="ideas-main">
 				<p class="ideas-label">
 					<span>{join.eyebrow}</span>
-					{join.demo && (
-						<span class="demo-tag" title={t('demo.title')}>
-							demo
-						</span>
-					)}
 				</p>
 				<h2 class="h2-xl sh-lines join-title" id="ideas-title">
 					{join.headline.map((line, index) => (

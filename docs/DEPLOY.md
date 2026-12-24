@@ -86,10 +86,8 @@ continue, but print a multi-line warning:
   - Not a production build, so it continues. Production would fail here.
 ```
 
-Two blocks of landing-owned copy are still marked `demo` in `src/data/site.ts`: the join section (pending the board's
-approval) and the forum section's example threads. Each renders a "demo" tag on every build and is reported as a separate
-`[content-gate] Note` in the build log; neither fails production yet. Once the join copy is approved, drop its `demo` flag and
-set `STRICT_JOIN` to `true` in `src/data/content.ts`; for the forum threads, drop `forum.demo` and set `STRICT_FORUM`. Once the
+The join section («Participa», `join` in `src/data/site.ts`) is hidden on every build while its `demo` flag is true: once the
+board approves the copy, set the flag to `false` and the home shows it. Once the
 admin is back, the next build (hook or daily) restores the live content. Details: the "Content from the admin" section of the
 [reference](REFERENCIA.md#content-from-the-admin).
 
@@ -185,7 +183,7 @@ Turnstile widget and sends nothing a person types. It does two things:
 - **Links there.** The "Inscribirme" action of every ticket goes to that page; the hero's mini ticket, the ribbon, the
   next-activity bar and the upcoming stops of Actividades link to the ticket itself (`#inscripciones-<slug>`). An event
   without registration is a free pass ("Entrada libre"): it keeps its calendar link and no action, and a closed or full
-  ticket hides its action. The forum links (the Google sign-in, the threads, "+ Nuevo hilo", "Ver todos los hilos") go to
+  ticket hides its action. The forum links (the Google sign-in, the categories, "+ Nuevo hilo", "Ver todos los hilos") go to
   `<admin>/foro`.
 - **Reads the live seats.** When the page loads, the browser makes one `GET <admin>/api/public/events/seats` (no
   credentials, 4 s timeout) and the tickets show seats left, "Sin cupos" or "Inscripciones cerradas". The endpoint is

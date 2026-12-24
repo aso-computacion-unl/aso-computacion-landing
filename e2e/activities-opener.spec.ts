@@ -34,9 +34,7 @@ test.describe('the hero', () => {
 	test('has the headline, the photo and the shortcuts, and no mark, stem or pin', async ({ page }) => {
 		await page.goto('/');
 		await expect(page.getByRole('heading', { level: 1 })).toContainText('Computación');
-		await expect(
-			page.locator('#top').getByRole('img', { name: 'Tres estudiantes sonríen frente a sus laptops' }),
-		).toBeVisible();
+		await expect(page.locator('#top').getByRole('img', { name: /Estudiantes de Computación/ })).toBeVisible();
 		await expect(page.getByRole('navigation', { name: 'Atajos' }).getByRole('link')).not.toHaveCount(0);
 		await expect(page.locator('#top [data-opener-mark], #top svg.hero-mark-svg, #top [data-hero-stem]')).toHaveCount(0);
 	});
@@ -53,8 +51,10 @@ test.describe('the hero', () => {
 			const photo = (await page.locator('#top .hero-frame').boundingBox())!;
 			expect(photo.y).toBeGreaterThanOrEqual(actions.y + actions.height);
 			expect(photo.y).toBeLessThan(844);
-			const mini = await page.locator('#top .hero-mini').boundingBox();
-			if (mini) expect(mini.y).toBeGreaterThanOrEqual(photo.y + photo.height);
+			// The mini ticket is there only while something is upcoming.
+			const mini = page.locator('#top .hero-mini');
+			if ((await mini.count()) > 0)
+				expect((await mini.boundingBox())!.y).toBeGreaterThanOrEqual(photo.y + photo.height);
 			for (const link of await page.getByRole('navigation', { name: 'Atajos' }).getByRole('link').all()) {
 				const box = await link.boundingBox();
 				expect(box?.height).toBeGreaterThanOrEqual(44);

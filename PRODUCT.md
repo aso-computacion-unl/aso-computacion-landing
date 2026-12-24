@@ -49,7 +49,7 @@ Public site of ASO Computación, the student association of the Computer Science
 
 ## Evidence on Hand
 
-The repository holds the real logo, the seven board members (name, role, photo), the four social links and a snapshot of the real events. Real event photos, news and sponsors arrive through the admin. What is still placeholder is marked `demo` and shown with a tag: the join section copy (pending the board's approval), the forum section's example threads, and the stock photos in `src/assets/demo/` (Unsplash, see `SOURCES.md`), which the home shows for a past activity or a news story the admin gave no photo, and in the Ideas photo row on the fallback path. Never fabricate members, events, dates, or statistics, and never ship demo content to production.
+The repository holds the real logo, the seven board members (name, role, photo), the four social links and a snapshot of the real events. Real event photos, news and sponsors arrive through the admin. The join section copy is written but hidden until the board approves it. The stock photos in `src/assets/demo/` (Unsplash, see `SOURCES.md`) illustrate only the demo events and pillars of the fallback snapshot, marked `demo`; an activity or a news story without an admin photo shows none. Never fabricate members, events, dates, or statistics, and never ship demo content to production.
 
 ## Product Principles
 

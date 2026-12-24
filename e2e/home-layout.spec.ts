@@ -66,7 +66,7 @@ for (const width of [390, 768, 1440]) {
 	test.describe(`at ${width}px`, () => {
 		test.use({ viewport: { width, height: 900 } });
 
-		// The join title (the card that invites to propose), the forum's call and the FAQ title (05 · Blanco y tinta sets
+		// The forum's call and the FAQ title (05 · Blanco y tinta sets
 		// both smaller) share the smaller section role; every other section title, the Inscripciones one included, is giant.
 		// The hero headline is left out of the count: it fits its column.
 		test('every section title has the same size and the page uses at most nine text sizes', async ({ page }) => {
@@ -80,14 +80,14 @@ for (const width of [390, 768, 1440]) {
 					const hasText = [...element.childNodes].some((node) => node.nodeType === 3 && node.textContent?.trim());
 					if (hasText) sizes.add(getComputedStyle(element).fontSize);
 				});
-				const smaller = '.join-title, #foro-title, #faq-title';
+				const smaller = '#foro-title, #faq-title';
 				const size = (h2: Element) => getComputedStyle(h2).fontSize;
 				const titles = [...document.querySelectorAll(`main section[id] h2:not(${smaller})`)].map(size);
 				const small = [...document.querySelectorAll(`main section[id] h2:is(${smaller})`)].map(size);
 				return { sizes: [...sizes], titles, small };
 			});
 			expect(new Set(result.titles).size).toBe(1);
-			expect(result.small.length).toBe(3);
+			expect(result.small.length).toBe(2);
 			expect(new Set(result.small).size).toBe(1);
 			expect(parseFloat(result.small[0])).toBeLessThan(parseFloat(result.titles[0]));
 			expect(result.titles.length).toBeGreaterThan(3);
@@ -158,33 +158,13 @@ test.describe('polish', () => {
 		await expect(page.locator('#redes .social-sticker')).toHaveCount(0);
 	});
 
-	test('Ideas lists the four steps by title only', async ({ page }) => {
-		await page.goto('/');
-		const reasons = page.locator('#ideas [data-reason]');
-		await expect(reasons).toHaveCount(4);
-		for (const reason of await reasons.all()) await expect(reason.locator('p:not(.reason-num)')).toHaveCount(0);
+	test('Ideas stays out of the home until the board approves its copy', async ({ page }) => {
+		for (const path of ['/', '/en/']) {
+			await page.goto(path);
+			await expect(page.locator('#ideas')).toHaveCount(0);
+			await expect(page.locator('a[href="#ideas"]')).toHaveCount(0);
+		}
 	});
-
-	for (const theme of ['light', 'dark']) {
-		test(`Ideas is the sky band with navy ink in the ${theme} theme, its way in and at most six decorative photos`, async ({
-			page,
-		}) => {
-			await page.addInitScript((value) => localStorage.setItem('aso-theme', value), theme);
-			await page.goto('/');
-			const ideas = page.locator('#ideas');
-			await expect(ideas).toHaveCSS('background-color', 'rgb(43, 178, 228)');
-			await expect(ideas).toHaveCSS('color', 'rgb(3, 34, 74)');
-			await expect(ideas.getByRole('heading', { level: 2 })).toHaveText(/Tus ideas\s+también hacen\s+commit/);
-			const way = ideas.getByRole('link', { name: /Envíanos tu idea/ });
-			if ((await way.count()) > 0) {
-				await expect(way).toHaveAttribute('href', /instagram\.com/);
-				await expect(way).toHaveAttribute('target', '_blank');
-			}
-			// The caption, the photos and the tags are decoration.
-			await expect(ideas.locator('.ideas-more')).toHaveAttribute('aria-hidden', 'true');
-			expect(await ideas.locator('.ideas-fig').count()).toBeLessThanOrEqual(6);
-		});
-	}
 
 	for (const [width, oneLine] of [
 		[1440, true],

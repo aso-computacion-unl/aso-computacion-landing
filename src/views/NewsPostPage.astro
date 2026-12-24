@@ -8,14 +8,12 @@ import SiteFooter from '../components/SiteFooter.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import { shortHash } from '../components/shortHash';
 import { getContent } from '../data/content';
-import { demoNewsPhotos } from '../data/site';
 import { localizedPath, toLocale } from '../i18n/locales';
 import { useTranslations } from '../i18n/ui';
 import Layout from '../layouts/Layout.astro';
 import { deliveryUrl } from '../lib/admin-content/cloudinary';
 import { isRemote } from '../lib/admin-content/map';
 import type { NewsItem } from '../lib/admin-content/model';
-import { newsPhoto } from '../lib/admin-content/news-photo';
 import { canonicalUrl } from '../lib/seo/meta';
 
 // A news post (05): the way back, the strip and the title (8/12) with the summary (4/12); then three columns: the date,
@@ -31,12 +29,6 @@ const t = useTranslations(locale);
 const { news, site } = getContent(locale);
 const newsHref = localizedPath('/novedades', locale);
 const hash = shortHash(item.slug);
-// The same photo the list and the home give this post: the admin's cover, or its landing demo photo (S3).
-const chosen = newsPhoto(
-	item,
-	news.findIndex((other) => other.slug === item.slug),
-	demoNewsPhotos,
-);
 const newest = news[0]?.slug === item.slug;
 const [day, ...monthYear] = item.stamp.split(' ');
 // Cloudinary resizes the share image; a bundled cover (fallback only) has no public URL worth sharing.
@@ -88,21 +80,18 @@ const shareImage = item.cover && isRemote(item.cover) ? deliveryUrl(item.cover.s
 					</div>
 				</aside>
 
-				<figure
-					class="post-fig"
-					data-photo={chosen.demo ? 'demo' : 'admin'}
-					aria-hidden={chosen.demo ? 'true' : undefined}
-				>
-					<Photo
-						photo={chosen.photo}
-						alt={chosen.demo ? '' : chosen.photo.alt}
-						box={{ width: 1280, height: 720 }}
-						widths={[640, 960, 1280]}
-						sizes="(min-width: 64.0625rem) 66vw, 92vw"
-						fit="cover"
-						loading="eager"
-					/>
-				</figure>
+				{item.cover && (
+					<figure class="post-fig">
+						<Photo
+							photo={item.cover}
+							box={{ width: 1280, height: 720 }}
+							widths={[640, 960, 1280]}
+							sizes="(min-width: 64.0625rem) 66vw, 92vw"
+							fit="cover"
+							loading="eager"
+						/>
+					</figure>
+				)}
 
 				<div class="post-prose">
 					<NewsProse body={item.body} />
@@ -175,6 +164,17 @@ const shareImage = item.cover && isRemote(item.cover) ? deliveryUrl(item.cover.s
 		.post {
 			grid-template-columns: minmax(0, 3fr) minmax(0, 6fr) minmax(0, 3fr);
 			grid-template-areas: 'aside fig fig' 'aside prose rel' 'aside end end';
+		}
+	}
+
+	/* A post without a cover starts at its text: no empty photo row. */
+	.post:not(:has(.post-fig)) {
+		grid-template-areas: 'aside' 'prose' 'rel' 'end';
+	}
+
+	@media (min-width: 64.0625rem) {
+		.post:not(:has(.post-fig)) {
+			grid-template-areas: 'aside prose rel' 'aside end end';
 		}
 	}
 

@@ -510,7 +510,7 @@ test.describe('registration from the admin', () => {
 
 		test('every forum link goes to the admin forum', async ({ page }) => {
 			await open(page, `${site.url}/`);
-			// The threads, both links and the Google sign-in all lead to the forum home, and nowhere else on the admin.
+			// The categories, both links and the Google sign-in all lead to the forum home, and nowhere else on the admin.
 			const hrefs = await page
 				.locator(`#foro a[href^="${admin.url}"]`)
 				.evaluateAll((links) => links.map((link) => link.getAttribute('href')));

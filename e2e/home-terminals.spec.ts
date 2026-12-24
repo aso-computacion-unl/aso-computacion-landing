@@ -44,14 +44,10 @@ test.describe('news teaser', () => {
 });
 
 test.describe('forum teaser', () => {
-	test('shows at most three example threads beside its call, with no tabs and no feed', async ({ page }) => {
+	test('lists the forum categories beside its call, with no tabs and no feed', async ({ page }) => {
 		await page.goto('/');
 		const forum = page.locator('#foro');
-		const rows = forum.locator('.forum-list li');
-		const count = await rows.count();
-		expect(count).toBeGreaterThan(0);
-		expect(count).toBeLessThanOrEqual(3);
-		for (let i = 0; i < count; i++) await expect(rows.nth(i).locator('.forum-title')).not.toBeEmpty();
+		await expect(forum.locator('.forum-list .forum-title')).toHaveText(['General', 'Materias', 'Propuestas']);
 
 		await expect(forum.getByRole('heading', { level: 2, name: 'Pregunta, propón, arma equipo' })).toBeVisible();
 		await expect(forum.locator('.forum-note')).toContainText('@unl.edu.ec');
@@ -59,11 +55,10 @@ test.describe('forum teaser', () => {
 		await expect(forum.getByRole('tablist')).toHaveCount(0);
 		await expect(forum.getByText('$ git log --grep=')).toHaveCount(0);
 		await expect(forum.locator('[data-forum-feed], [data-forum-thread], .forum-steps, .forum-app')).toHaveCount(0);
-		// The example threads stay marked as demo content.
-		await expect(forum.locator('.demo-tag')).toHaveCount(1);
+		await expect(forum.locator('.demo-tag')).toHaveCount(0);
 	});
 
-	test('sends every thread, the sign-in and both links to the forum on the admin', async ({ page }) => {
+	test('sends every category, the sign-in and both links to the forum on the admin', async ({ page }) => {
 		await page.goto('/');
 		const forum = page.locator('#foro');
 		const links = forum.locator('a[href^="http"]');
@@ -83,14 +78,10 @@ test.describe('forum teaser', () => {
 		await expect(forum.getByRole('link', { name: /\+ Nuevo hilo/ })).toHaveAttribute('href', href);
 	});
 
-	test('on a phone a thread is its category over its title, the call over the threads', async ({ page }) => {
+	test('on a phone the call sits over the categories', async ({ page }) => {
 		await page.setViewportSize({ width: 390, height: 800 });
 		await page.goto('/');
 		const forum = page.locator('#foro');
-		const row = forum.locator('.forum-link').first();
-		const kind = (await row.locator('.forum-kind').boundingBox())!;
-		const title = (await row.locator('.forum-title').boundingBox())!;
-		expect(kind.y + kind.height).toBeLessThanOrEqual(title.y);
 		const heading = (await forum.getByRole('heading', { level: 2 }).boundingBox())!;
 		const list = (await forum.locator('.forum-list').boundingBox())!;
 		expect(heading.y + heading.height).toBeLessThanOrEqual(list.y);

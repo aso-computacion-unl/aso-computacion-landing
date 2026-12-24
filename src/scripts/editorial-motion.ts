@@ -140,7 +140,7 @@ function entrances({ gsap, reveal }: EditorialKit) {
 			{ clipPath: 'inset(0% 0% 0% 0%)', duration: 1.1, stagger: 0.08, ease: 'power3.inOut' },
 		),
 	);
-	// The forum's sign-in rises, then its count, threads and links stack in one after another.
+	// The forum's sign-in rises, then its label, categories and links stack in one after another.
 	reveal('.forum-in', 'top 92%', (batch) =>
 		gsap.fromTo(batch, { y: 32, opacity: 0 }, { y: 0, opacity: 1, duration: 0.9, ease: 'power3.out' }),
 	);

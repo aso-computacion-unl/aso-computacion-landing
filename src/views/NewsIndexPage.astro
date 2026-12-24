@@ -4,20 +4,18 @@ import PageHead from '../components/PageHead.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import { getContent } from '../data/content';
-import { demoNewsPhotos } from '../data/site';
 import { localizedPath, toLocale } from '../i18n/locales';
 import { useTranslations } from '../i18n/ui';
 import Layout from '../layouts/Layout.astro';
-import { newsPhoto } from '../lib/admin-content/news-photo';
 
 // The news as a front page (05): the strip and the title, then the newest post as a lead row and the rest in two half
-// columns. Every post shows its admin cover or a landing demo photo (S3), the same one the home gives it. With no news
+// columns. A post shows its admin cover, or only its text while it has none. With no news
 // the page stays as a small empty note (and is not indexed): a shared or bookmarked link, or a build that fell back to
 // the committed snapshot, never lands on a 404.
 const locale = toLocale(Astro.currentLocale);
 const t = useTranslations(locale);
 const { news, site } = getContent(locale);
-const [newest, ...rest] = news.map((item, index) => ({ item, photo: newsPhoto(item, index, demoNewsPhotos) }));
+const [newest, ...rest] = news;
 const count = t(news.length === 1 ? 'news.count.one' : 'news.count.other', { count: news.length });
 const home = localizedPath('/', locale);
 ---
@@ -37,19 +35,19 @@ const home = localizedPath('/', locale);
 			>
 				{newest && (
 					<Fragment slot="tab">
-						{t('news.latest')} · <time datetime={newest.item.date}>{newest.item.stamp}</time>
+						{t('news.latest')} · <time datetime={newest.date}>{newest.stamp}</time>
 					</Fragment>
 				)}
 			</PageHead>
 
 			{newest ? (
 				<>
-					<NewsCard item={newest.item} photo={newest.photo} variant="lead" newest />
+					<NewsCard item={newest} variant="lead" newest />
 					{rest.length > 0 && (
 						<ul class="news-cards" data-news-cards>
-							{rest.map(({ item, photo }) => (
+							{rest.map((item) => (
 								<li>
-									<NewsCard item={item} photo={photo} variant="half" />
+									<NewsCard item={item} variant="half" />
 								</li>
 							))}
 						</ul>

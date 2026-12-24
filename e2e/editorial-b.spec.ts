@@ -192,13 +192,19 @@ test.describe('news front page', () => {
 test.describe('forum band', () => {
 	test.use({ reducedMotion: 'reduce' });
 
-	test('puts the call and the Google sign-in at the left and the threads at the right', async ({ page }) => {
+	test('puts the call and the Google sign-in at the left and the categories at the right', async ({ page }) => {
 		await page.setViewportSize({ width: 1440, height: 900 });
 		await open(page);
 		const forum = page.locator('#foro');
 		await expect(forum.getByRole('heading', { level: 2 })).toHaveText(/Pregunta,\s*propón,\s*arma equipo/);
-		await expect(forum.locator('.forum-count')).toHaveText('3 hilos · 3 categorías');
-		await expect(forum.locator('.forum-link .forum-kind')).toHaveText(['Materias', 'Materias', 'Propuestas']);
+		await expect(forum.getByRole('list', { name: 'Categorías del foro' }).locator('.forum-title')).toHaveText([
+			'General',
+			'Materias',
+			'Propuestas',
+		]);
+		// Nothing invented is left: no example threads, no totals, no demo tag.
+		await expect(forum).not.toContainText(/hilos ·|Estructuras de Datos/);
+		await expect(forum.locator('.demo-tag')).toHaveCount(0);
 		await expect(forum.locator('.forum-note')).toHaveText(
 			'Sin registro: la primera vez se crea tu cuenta con tu correo @unl.edu.ec',
 		);
@@ -207,12 +213,12 @@ test.describe('forum band', () => {
 		// The app window, its chips and composer, and the sign-in ticket are gone.
 		await expect(forum.locator('.forum-app, [data-forum-chip], [data-forum-typed], .forum-door')).toHaveCount(0);
 		const google = (await forum.getByRole('link', { name: /Entrar con Google/ }).boundingBox())!;
-		const threads = (await forum.locator('.forum-list').boundingBox())!;
-		expect(google.x + google.width).toBeLessThan(threads.x);
+		const categories = (await forum.locator('.forum-list').boundingBox())!;
+		expect(google.x + google.width).toBeLessThan(categories.x);
 		expect(google.height).toBeGreaterThanOrEqual(44);
 	});
 
-	test('sends the sign-in, every thread and both links to the forum on the admin, in a new tab', async ({ page }) => {
+	test('sends the sign-in, every category and both links to the forum on the admin, in a new tab', async ({ page }) => {
 		await open(page);
 		const forum = page.locator('#foro');
 		const href = (await forum.getByRole('link', { name: /Entrar con Google/ }).getAttribute('href')) ?? '';
@@ -227,7 +233,7 @@ test.describe('forum band', () => {
 		}
 	});
 
-	test('a thread shows a white focus ring from the keyboard', async ({ page }) => {
+	test('a category shows a white focus ring from the keyboard', async ({ page }) => {
 		await open(page);
 		const link = page.locator('#foro a.forum-link').first();
 		await link.scrollIntoViewIfNeeded();
@@ -263,7 +269,7 @@ test.describe('forum band', () => {
 });
 
 test.describe('motion', () => {
-	test('the forum call slides in and the threads rise as the band scrolls in', async ({ page }) => {
+	test('the forum call slides in and the categories rise as the band scrolls in', async ({ page }) => {
 		await page.emulateMedia({ reducedMotion: 'no-preference' });
 		await page.setViewportSize({ width: 1440, height: 900 });
 		await open(page);

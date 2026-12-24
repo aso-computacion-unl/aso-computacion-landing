@@ -1,9 +1,8 @@
 ---
 // The forum's door on the landing, a navy band in two columns (05 · Blanco y tinta): at the left the call («Pregunta, /
-// propón, / arma equipo») over the Google sign-in, at the right the example threads as cards over a photo, then the ways
-// to start a thread and to see every one. The forum itself lives on the admin's origin (`forum.url`, built in
-// src/data/content.ts); without a known admin origin the ways in are left out and the titles are plain text. The threads
-// are demo content (src/data/site.ts), tagged as such next to the section's name.
+// propón, / arma equipo») over the Google sign-in, at the right the forum's categories as cards over a photo, then the
+// ways to start a thread and to see every one. The forum itself lives on the admin's origin (`forum.url`, built in
+// src/data/content.ts); without a known admin origin the ways in are left out and the categories are plain text.
 import { Image } from 'astro:assets';
 import photo from '../assets/forum/lab-atardecer.jpg';
 import { getContent } from '../data/content';
@@ -13,14 +12,6 @@ import { useTranslations } from '../i18n/ui';
 const locale = toLocale(Astro.currentLocale);
 const t = useTranslations(locale);
 const { forum } = getContent(locale);
-
-const THREADS = 3;
-const threads = forum.threads.slice(0, THREADS);
-const categoryName = (id: string) => forum.categories.find((category) => category.id === id)?.name ?? id;
-const stats = t(threads.length === 1 ? 'forum.statsOne' : 'forum.stats', {
-	threads: threads.length,
-	categories: forum.categories.length,
-});
 ---
 
 <section id="foro" class="forum-sec" aria-labelledby="foro-title" data-forum>
@@ -40,11 +31,6 @@ const stats = t(threads.length === 1 ? 'forum.statsOne' : 'forum.stats', {
 			<div>
 				<p class="forum-eyebrow">
 					<span>{forum.title}</span>
-					{forum.demo && (
-						<span class="demo-tag" title={t('demo.title')}>
-							demo
-						</span>
-					)}
 				</p>
 				<h2 class="forum-heading" id="foro-title">
 					{forum.heading.map((line, index) => (
@@ -91,31 +77,26 @@ const stats = t(threads.length === 1 ? 'forum.statsOne' : 'forum.stats', {
 		<div class="forum-side">
 			<p class="forum-count">
 				<i aria-hidden="true"></i>
-				{stats}
+				{t('forum.categories')}
 			</p>
-			<ul class="forum-list" aria-label={t('forum.threads')}>
-				{threads.map((thread) => {
-					const kind = categoryName(thread.category);
-					return forum.url ? (
-						<li>
+			<ul class="forum-list" aria-label={t('forum.categories')}>
+				{forum.categories.map((category) => (
+					<li>
+						{forum.url ? (
 							<a class="forum-link" href={forum.url} target="_blank" rel="me noopener">
-								<span class="forum-kind">{kind}</span>
-								<strong class="forum-title">{thread.title}</strong>
+								<strong class="forum-title">{category}</strong>
 								<span class="forum-arrow" aria-hidden="true">
 									→
 								</span>
 								<span class="sr-only">{t('newTab')}</span>
 							</a>
-						</li>
-					) : (
-						<li>
+						) : (
 							<div class="forum-link">
-								<span class="forum-kind">{kind}</span>
-								<strong class="forum-title">{thread.title}</strong>
+								<strong class="forum-title">{category}</strong>
 							</div>
-						</li>
-					);
-				})}
+						)}
+					</li>
+				))}
 			</ul>
 			{forum.url && (
 				<p class="forum-more">

@@ -203,25 +203,19 @@ test.describe('hostile content', () => {
 		await expect(section.getByRole('heading', { level: 3, name: word(TITLE) })).toHaveCount(1);
 	});
 
-	test("a news story shows the admin's cover, and a landing demo photo when the post has none (S3)", async ({
-		page,
-	}) => {
+	test("a news story shows the admin's cover, and only its text when the post has none", async ({ page }) => {
 		await open(page, `${site.url}/`);
-		const story = (slug: string) => page.locator(`#novedades a.news-story[href$="/novedades/${slug}"] .news-fig`);
-		// The admin's cover wins, with the alt text the admin wrote.
-		const cover = story('noticia-sin-cortes');
-		await expect(cover).toHaveAttribute('data-photo', 'admin');
+		const story = (slug: string) => page.locator(`#novedades a.news-story[href$="/novedades/${slug}"]`);
+		const cover = story('noticia-sin-cortes').locator('.news-fig');
 		await expect(cover.locator('img')).toHaveAttribute('src', /res\.cloudinary\.com/);
 		await expect(cover.locator('img')).toHaveAttribute('alt', 'Portada rota');
-		// Without one the story shows a landing demo photo, bundled and decorative (it is not a photo of the story).
-		const demo = story('noticia-sin-portada');
-		await expect(demo).toHaveAttribute('data-photo', 'demo');
-		await expect(demo).toHaveAttribute('aria-hidden', 'true');
-		await expect(demo.locator('img')).toHaveAttribute('src', /^\/_astro\//);
-		await expect(demo.locator('img')).toHaveAttribute('alt', '');
+		// Without one there is no picture at all: never a stock photo.
+		const plain = story('noticia-sin-portada');
+		await expect(plain).toBeVisible();
+		await expect(plain.locator('figure, img')).toHaveCount(0);
 	});
 
-	test("a past activity shows the admin's photo, and a landing demo photo when the admin has none (S3)", async ({
+	test("a past activity shows the admin's photo, and its date in the frame when the admin has none", async ({
 		page,
 	}) => {
 		await open(page, `${site.url}/`);
@@ -230,17 +224,14 @@ test.describe('hostile content', () => {
 			page
 				.locator('#actividades .trail-commit')
 				.filter({ has: page.getByRole('heading', { name: title, exact: true }) });
-		// The admin's photo wins, with the alt text the admin wrote.
 		const admin = stop(sentence(TITLE)).locator('.trail-fig');
-		await expect(admin).toHaveAttribute('data-photo', 'admin');
 		await expect(admin.locator('img')).toHaveAttribute('src', /res\.cloudinary\.com/);
 		await expect(admin.locator('img')).toHaveAttribute('alt', 'Foto rota');
-		// Without one the stop shows a landing demo photo, bundled, decorative (it is not a photo of the activity).
-		const demo = stop(word(TITLE)).locator('.trail-fig');
-		await expect(demo).toHaveAttribute('data-photo', 'demo');
-		await expect(demo).toHaveAttribute('aria-hidden', 'true');
-		await expect(demo.locator('img')).toHaveAttribute('src', /^\/_astro\//);
-		await expect(demo.locator('img')).toHaveAttribute('alt', '');
+		// Without one the frame says the day, decorative (the date is in the text beside it): never a stock photo.
+		const dated = stop(word(TITLE)).locator('.trail-fig');
+		await expect(dated).toHaveText(/^\s*\d{1,2} [a-z]{3,4}\s*$/);
+		await expect(dated).toHaveAttribute('aria-hidden', 'true');
+		await expect(dated.locator('img')).toHaveCount(0);
 	});
 
 	test('images that never load do not break the layout or the console contract', async ({ page }) => {
