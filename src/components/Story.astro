@@ -54,8 +54,9 @@ const image = { src: photo, alt: t('hero.photo.alt'), widths: [828, 1200, 1600],
 				<i class="free"></i>
 			</div>
 		</div>
+		{/* Pinned on the first screen, so the browser never waits for it: at least it goes after everything else. */}
 		<div class="story-photo">
-			<Image {...image} loading="lazy" />
+			<Image {...image} loading="lazy" fetchpriority="low" />
 		</div>
 	</div>
 

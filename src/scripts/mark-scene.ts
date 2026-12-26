@@ -150,7 +150,7 @@ export class MarkScene {
 	private readonly ground: Mesh<PlaneGeometry, ShadowMaterial>;
 	// Light grounds on screen, [from, to] in device px.
 	private readonly bright = { uBright: { value: [new Vector2(-1, -2), new Vector2(-1, -2)] } };
-	private readonly pieces: Record<Tone, Piece[]>;
+	private readonly pieces: Record<Tone, Piece[]> = { light: [], dark: [] };
 	private readonly pixelRatio: number;
 	private width = 1;
 	private height = 1;
@@ -163,10 +163,6 @@ export class MarkScene {
 		renderer.toneMapping = NoToneMapping;
 		renderer.shadowMap.enabled = true;
 		renderer.shadowMap.type = VSMShadowMap;
-		const environment = new PMREMGenerator(renderer);
-		this.scene.environment = environment.fromScene(daylight(), 0.035).texture;
-		this.scene.environmentIntensity = 0.55;
-		environment.dispose();
 		this.camera.position.z = 2000;
 
 		this.sun.castShadow = true;
@@ -194,13 +190,31 @@ export class MarkScene {
 		this.ground.receiveShadow = true;
 		this.ground.renderOrder = -1;
 		this.scene.add(this.ground);
-
-		// In the colour file the chevron and the cursor carry no stroke.
-		this.pieces = {
-			light: pathsOf(whiteFile).map((d) => piece(d, 0.5)),
-			dark: pathsOf(colorFile).map((d, i) => piece(d, i < 2 ? 0.5 : 0)),
-		};
 		this.resize();
+	}
+
+	// The heavy part, in small steps: `breathe` lets the browser attend to the visitor between them.
+	async prepare(breathe: () => Promise<void>) {
+		const environment = new PMREMGenerator(this.renderer);
+		this.scene.environment = environment.fromScene(daylight(), 0.035).texture;
+		this.scene.environmentIntensity = 0.55;
+		environment.dispose();
+		await breathe();
+		for (const d of pathsOf(whiteFile)) {
+			this.pieces.light.push(piece(d, 0.5));
+			await breathe();
+		}
+		// In the colour file the chevron and the cursor carry no stroke.
+		for (const [i, d] of pathsOf(colorFile).entries()) {
+			this.pieces.dark.push(piece(d, i < 2 ? 0.5 : 0));
+			await breathe();
+		}
+	}
+
+	// Compiles and uploads what is on the stage now, so nothing stalls the first time it is seen.
+	async warm() {
+		await this.renderer.compileAsync(this.scene, this.camera);
+		this.render({ x: 0, y: 0 }, []);
 	}
 
 	private material(uniforms: Uniforms) {

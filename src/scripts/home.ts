@@ -47,6 +47,16 @@ function still() {
 	settle();
 }
 
+// The browser may know WebGL and still have no graphics to run it: asked before downloading three.js, which then takes
+// this same context (a canvas only has one).
+const hasGraphics = () =>
+	one('#mark') instanceof HTMLCanvasElement &&
+	(one('#mark') as HTMLCanvasElement).getContext('webgl2', {
+		alpha: true,
+		antialias: true,
+		powerPreference: 'high-performance',
+	}) !== null;
+
 const plan = planMotion(readMotionEnv((query) => window.matchMedia(query)));
 if (plan.moves && root.classList.contains('moves')) {
 	const signs = ['scroll', 'pointermove', 'touchstart', 'keydown'];
@@ -55,6 +65,10 @@ if (plan.moves && root.classList.contains('moves')) {
 		if (asked) return;
 		asked = true;
 		signs.forEach((sign) => window.removeEventListener(sign, load));
+		if (!hasGraphics()) {
+			still();
+			return;
+		}
 		import('./home-motion')
 			.then(({ startMotion }) => startMotion(plan, still))
 			.then(() => watch.disconnect())
@@ -64,13 +78,19 @@ if (plan.moves && root.classList.contains('moves')) {
 			});
 	};
 	signs.forEach((sign) => window.addEventListener(sign, load, { passive: true }));
-	// With the first sign of life, or when the browser has nothing else to do.
-	const idle = () => {
+	// With the first sign of life, or once the hero has come in (home.css) and the browser has nothing else to do.
+	const idle = async () => {
+		await Promise.allSettled(
+			document
+				.getAnimations()
+				.filter((animation) => animation.effect?.getComputedTiming().endTime !== Infinity)
+				.map((animation) => animation.finished),
+		);
 		if ('requestIdleCallback' in window) window.requestIdleCallback(load, { timeout: 2000 });
 		else setTimeout(load, 200);
 	};
-	if (document.readyState === 'complete') idle();
-	else window.addEventListener('load', idle, { once: true });
+	if (document.readyState === 'complete') void idle();
+	else window.addEventListener('load', () => void idle(), { once: true });
 	// Someone who asks for less motion half way gets it.
 	window.matchMedia(MOTION_QUERIES.reducedMotion).addEventListener('change', () => window.location.reload());
 }

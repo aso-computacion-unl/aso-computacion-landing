@@ -41,8 +41,9 @@ export async function startMotion(plan: MotionPlan, still: () => void) {
 		import('./mark-scene'),
 		import('./story'),
 		plan.lenis ? import('lenis') : null,
-		document.fonts.load('80px "Alfa Slab One"'),
-		document.fonts.load('800 40px "Schibsted Grotesk Variable"'),
+		// With a letter: asked for nothing else, it also fetches every file that has the space.
+		document.fonts.load('80px "Alfa Slab One"', 'a'),
+		document.fonts.load('800 40px "Schibsted Grotesk Variable"', 'a'),
 	]);
 
 	const phone = () => window.innerWidth <= 760;
@@ -56,15 +57,10 @@ export async function startMotion(plan: MotionPlan, still: () => void) {
 	const heroMark = one('.mark-hero')!;
 	const endMark = one('.mark-end')!;
 	const chapters = { forum: one('.forum'), activities: one('.acts') };
-	// The canvas has a size only once it is shown. Without WebGL this throws and the page stays still.
-	root.classList.add('has-scene');
-	let scene: InstanceType<typeof MarkScene>;
-	try {
-		scene = new MarkScene(canvas, phone() ? { pixelRatio: 1.5, shadow: 1024 } : { pixelRatio: 2, shadow: 2048 });
-	} catch (error) {
-		root.classList.remove('has-scene');
-		throw error;
-	}
+	const breathe = () => new Promise<void>((resume) => setTimeout(resume));
+	const scene = new MarkScene(canvas, phone() ? { pixelRatio: 1.5, shadow: 1024 } : { pixelRatio: 2, shadow: 2048 });
+	await breathe();
+	await scene.prepare(breathe);
 	const painter = new StoryPainter(stage, one('.story-front')!);
 
 	/* ---------- the marks ---------- */
@@ -75,14 +71,13 @@ export async function startMotion(plan: MotionPlan, still: () => void) {
 		about: scene.mark('dark'),
 		end: scene.mark('light'),
 	};
-	// Upload every part now, in both tones of the one that changes, so nothing stalls while scrolling.
-	const upload = () => {
-		for (const mark of Object.values(marks)) for (const id of PARTS) scene.put(mark[id], { x: 0, y: 0, k: 1 }, 1, 1);
-		scene.render({ x: 0, y: 0 }, []);
-	};
-	upload();
+	// Every part goes to the graphics card now, both tones of the one that changes too: nothing stalls while scrolling.
+	for (const mark of Object.values(marks)) for (const id of PARTS) scene.put(mark[id], { x: 0, y: 0, k: 1 }, 1, 1);
+	await scene.warm();
+	await breathe();
 	scene.dress(marks.main, 'light');
-	upload();
+	await scene.warm();
+	await breathe();
 
 	/* ---------- measures, in document px ---------- */
 	const spanOf = (el: HTMLElement): Span => {
@@ -229,6 +224,9 @@ export async function startMotion(plan: MotionPlan, still: () => void) {
 	}
 
 	/* ---------- start ---------- */
+	// The 3D takes the place of the flat drawings in one step; the canvas has its real size only once it is shown.
+	root.classList.add('has-scene');
+	scene.resize();
 	remeasure();
 	motion.gsap = gsap;
 	if (lenisModule) {

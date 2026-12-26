@@ -1,6 +1,7 @@
 @import 'tailwindcss';
-@import '@fontsource/alfa-slab-one/latin.css';
+/* Latin last: both files have the space, and the last one wins. */
 @import '@fontsource/alfa-slab-one/latin-ext.css';
+@import '@fontsource/alfa-slab-one/latin.css';
 @import '@fontsource-variable/schibsted-grotesk/wght.css';
 @import 'lenis/dist/lenis.css';
 @import './home.css' layer(components);
