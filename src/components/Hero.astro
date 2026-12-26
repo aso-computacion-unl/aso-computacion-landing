@@ -1,120 +1,69 @@
 ---
-// The home's first screen, ink on paper: a meta strip (who, where, since when), the headline in three masked lines with
-// a blinking cursor, the two things a visitor most often came to do, the nearest activity as a mini ticket, and the
-// framed community photo on the right (below the actions on a phone).
-// "Ver inscripciones" is left out with its section (the tickets only render when there is something upcoming); the mini
-// ticket is left out when nothing is upcoming. The forum always renders.
-import { Image } from 'astro:assets';
-import photo from '../assets/hero/bienvenida-primer-ciclo.jpg';
+// The first screen: what the ASO is in three lines, the two things a visitor most often came to do and the mark, whole.
+// The nearest activity shows only when there is one, and the main button only invites to sign up when somebody can.
 import { getContent } from '../data/content';
-import { timelineAnchors } from '../data/site';
 import { toLocale } from '../i18n/locales';
 import { useTranslations } from '../i18n/ui';
-import { chooseTickets, ticketAnchor, ticketDate } from '../lib/registration/tickets';
+import { weekday } from '../lib/activities';
+import { chooseTickets, openSignups, ticketDate } from '../lib/registration/tickets';
 
 const locale = toLocale(Astro.currentLocale);
 const t = useTranslations(locale);
-const { navLinks, site, timeline } = getContent(locale);
+const { site, timeline } = getContent(locale);
 
-const shortcuts = [
-	navLinks.some((link) => link.href === '#inscripciones') && {
-		href: '#inscripciones',
-		label: t('hero.cta.registrations'),
-		primary: true,
-	},
-	{ href: '#foro', label: t('hero.cta.forum'), primary: false },
-].filter((shortcut) => shortcut !== false);
-
-// The mini ticket: the nearest upcoming activity, worded like its ticket in Inscripciones.
 const [next] = chooseTickets(timeline);
-const when = next && ticketDate(next.entry, locale);
-const said = when && [when.weekday, when.day, when.month].filter(Boolean).join(' ');
-const hour = next?.entry.meta?.hora;
-const access = next && (next.mode === 'free' ? t('ticket.freeEntry') : t(`ticket.mode.${next.mode}`));
+const date = next && ticketDate(next.entry);
+const note = next && [weekday(next.entry, locale), next.entry.meta?.hora].filter(Boolean).join(', ');
+const past = timeline.some((entry) => entry.kind !== 'upcoming');
+const forum = { href: '#foro', label: t('hero.cta.forum') };
+const actions = openSignups(timeline, Date.now())
+	? [{ href: '#inscripciones', label: t('hero.cta.signup') }, forum]
+	: next
+		? [{ href: '#inscripciones', label: t('hero.cta.upcoming') }, forum]
+		: [forum, ...(past ? [{ href: '#actividades', label: t('hero.cta.activities') }] : [])];
 ---
 
-<section id="top" class="hero" data-hero>
-	<div class="wrap">
-		<div class="hero-meta">
-			<p>
-				<i aria-hidden="true"></i>
-				{t('hero.meta.who')}
-			</p>
-			<p>{t('hero.meta.where')}</p>
-			<p class="hero-since">
-				{t('hero.meta.since')} <b>{timelineAnchors.initial.stamp}</b>
-			</p>
-		</div>
-
-		<div class="hero-title">
-			<h1>
-				<span class="sr-only">{site.name}: </span>
-				{site.headline.map((line, index) => (
-					<>
-						{index > 0 && ' '}
-						<span class:list={['hero-line', { 'hero-lite': index === 1 }]}>
-							<span>
-								{line}
-								{index === site.headline.length - 1 && <span class="hero-cursor" aria-hidden="true" />}
-							</span>
-						</span>
-					</>
-				))}
-			</h1>
-		</div>
-
-		<nav class="hero-cta" aria-label={t('hero.quick')}>
-			{shortcuts.map((shortcut) => (
-				<a href={shortcut.href} class:list={['hero-btn', { 'hero-btn-primary': shortcut.primary }]}>
-					{shortcut.label}
+<div class="hero">
+	<h1>
+		{site.headline.map((line, index) => (
+			<>
+				<span class="line">
+					<i style={`--i:${index}`}>{line}</i>
+				</span>{' '}
+			</>
+		))}
+	</h1>
+	<div class="hero-foot">
+		<p class="hero-intro">{t('hero.intro')}</p>
+		<div class="hero-actions">
+			{actions.map((action, index) => (
+				<a class:list={['btn', { 'btn-line': index > 0 }]} href={action.href}>
+					{action.label}
 				</a>
 			))}
-		</nav>
-
-		<figure class="hero-fig">
-			<div class="hero-frame">
-				{/* The frame is a portrait crop of a landscape photo (object-fit: cover), so the image is drawn about 1.5 times
-				    the frame's width: the sizes ask for that much. */}
-				<Image
-					src={photo}
-					alt={t('hero.photo.alt')}
-					widths={[640, 960, 1200]}
-					sizes="(min-width: 64rem) 820px, 120vw"
-					loading="eager"
-					fetchpriority="high"
-				/>
-			</div>
-			<figcaption class="hero-cap">{t('hero.photo.caption')}</figcaption>
-		</figure>
-
+		</div>
 		{next && (
-			<a class="hero-mini" href={`#${ticketAnchor(next.entry.id)}`}>
-				{when && (
-					<span class="hero-mini-date" aria-hidden="true">
-						<b>{when.day}</b>
-						<span>{when.month}</span>
+			<a class="next" href="#inscripciones" data-next={next.entry.registration ? next.entry.id : undefined}>
+				{date && (
+					<span class="date">
+						{date.day}
+						<small>{date.month}</small>
 					</span>
 				)}
-				<span class="hero-mini-body">
-					<span class="hero-mini-when">
-						{t('hero.next')}
-						{said && (
-							<>
-								{' · '}
-								<time datetime={next.entry.date}>{said}</time>
-							</>
-						)}
-						{hour && ` · ${hour}`}
-					</span>
-					<strong>{next.entry.title}</strong>
-					<span class="hero-mini-go">
-						<span>{access}</span>
-						<i>
-							{t('ticket.linkFree')} <span aria-hidden="true">→</span>
-						</i>
+				<span>
+					<b>{next.entry.title}</b>
+					<span class="next-note">
+						<span data-next-note>{next.mode === 'free' ? t('poster.free') : note}</span>
+						{next.entry.demo && <span class="tag">{t('example')}</span>}
 					</span>
 				</span>
 			</a>
 		)}
 	</div>
-</section>
+	<svg class="flat mark-hero" viewBox="278 165 186 209" aria-hidden="true" focusable="false">
+		<use class="open-l" href="#m-left-light"></use>
+		<use class="open-r" href="#m-right-light"></use>
+		<use href="#m-chevron-light"></use>
+		<use href="#m-slot-light"></use>
+	</svg>
+</div>

@@ -1,11 +1,9 @@
-import type { Locale } from '../../i18n/locales';
 import type { UiKey } from '../../i18n/ui';
 import type { TimelineEntry } from '../admin-content/model';
 import { registrationClosed } from './rules';
 
-// Which upcoming activities get a ticket in the "Inscripciones" section, in what order, and how each one signs up.
-// Pure: Registrations.astro renders what this returns. The seats left are not known (the site is static), so a
-// ticket only ever shows the capacity.
+// The upcoming activities as Inscripciones shows them: in what order, how each one signs up and how its date is said.
+// Pure: Signups.astro renders what this returns.
 
 // unl: the admin's event page, with the student's UNL account. open: the same page, with the open form. free: no
 // registration (the calendar link, if any).
@@ -14,12 +12,7 @@ export type TicketMode = 'unl' | 'open' | 'free';
 export interface Ticket {
 	entry: TimelineEntry;
 	mode: TicketMode;
-	// "Boleto 00N", in the order shown; a free pass is numbered like the rest.
-	number: number;
 }
-
-// The ticket's id on the home page. Prefixed so an activity called "faq" never takes the id of a section.
-export const ticketAnchor = (slug: string): string => `inscripciones-${slug}`;
 
 export const ticketMode = (entry: TimelineEntry): TicketMode => entry.registration?.mode ?? 'free';
 
@@ -35,30 +28,20 @@ export function chooseTickets(entries: readonly TimelineEntry[]): Ticket[] {
 	return entries
 		.filter((entry) => entry.kind === 'upcoming')
 		.sort(byDate)
-		.map((entry, index): Ticket => ({ entry, mode: ticketMode(entry), number: index + 1 }));
+		.map((entry): Ticket => ({ entry, mode: ticketMode(entry) }));
 }
 
-// What the date stub of a ticket prints: the big numeral, a caption and, when the day is known, its weekday for the
-// body. The stamp is "14 abr 2026"; a month-only one ("abr 2026") has no day, so the month takes the numeral's place.
+// The date of a poster: the big numeral and its caption. The stamp is "14 abr 2026"; a month-only one ("abr 2026") has no day, so the month takes the numeral's place.
 export interface TicketDate {
 	day: string;
 	month: string;
 	year?: string;
-	weekday?: string;
 }
 
-export function ticketDate(entry: TimelineEntry, locale: Locale): TicketDate | undefined {
+export function ticketDate(entry: TimelineEntry): TicketDate | undefined {
 	if (!entry.stamp) return undefined;
 	const [day, month = '', ...year] = entry.stamp.split(' ');
-	const parts: TicketDate = { day, month, ...(year.length > 0 ? { year: year.join(' ') } : {}) };
-	if (entry.datePrecision === 'month' || !entry.date) return parts;
-	// The calendar day as the admin wrote it, so the weekday does not move with the visitor's time zone.
-	const at = new Date(`${entry.date}T00:00:00Z`);
-	if (Number.isNaN(at.getTime())) return parts;
-	const weekday = new Intl.DateTimeFormat(locale === 'en' ? 'en-US' : 'es-EC', { weekday: 'short', timeZone: 'UTC' })
-		.format(at)
-		.replace('.', '');
-	return { ...parts, weekday };
+	return { day, month, ...(year.length > 0 ? { year: year.join(' ') } : {}) };
 }
 
 const DAY = 86_400_000;
@@ -74,7 +57,14 @@ export function closesIn(deadline: string | undefined, now: number): { days: num
 
 // The words for the days left, in the i18n dictionary's keys: "Cierra en 14 días", "Cierra en 1 día", "Cierra en menos de un día".
 export function closesInLabel(days: number): { key: UiKey; vars?: { days: number } } {
-	if (days === 0) return { key: 'ticket.closesSoon' };
-	if (days === 1) return { key: 'ticket.closesInOne' };
-	return { key: 'ticket.closesIn', vars: { days } };
+	if (days === 0) return { key: 'poster.closesSoon' };
+	if (days === 1) return { key: 'poster.closesInOne' };
+	return { key: 'poster.closesIn', vars: { days } };
 }
+
+// Whether some upcoming activity still takes sign-ups on the admin, as far as the build knows.
+export const openSignups = (entries: readonly TimelineEntry[], now: number): boolean =>
+	entries.some(
+		({ kind, registration }) =>
+			kind === 'upcoming' && registration !== undefined && !registrationClosed(registration.deadline, now),
+	);

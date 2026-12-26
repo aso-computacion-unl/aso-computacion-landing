@@ -3,7 +3,6 @@
 import type { Locale } from '../../i18n/locales';
 import type { LoadedContent } from './load';
 import {
-	countWord,
 	toBoard,
 	toFaqItems,
 	toFreeCommands,
@@ -20,7 +19,6 @@ import type {
 	FaqItem,
 	ImpactStat,
 	NewsItem,
-	Photo,
 	Pillar,
 	SiteCopy,
 	Social,
@@ -32,11 +30,10 @@ import type {
 import { latestNews, toNews } from './news';
 import { sortEvents, toTimelineEntry, todayInEcuador } from './timeline';
 
-// What the landing owns in code: its copy, the three structural timeline entries and the demo placeholders.
+// What the landing owns in code: its copy and the demo placeholders.
 export interface Baseline {
 	site: SiteCopy;
 	navLinks: { label: string; href: string }[];
-	anchors: { next: TimelineEntry; head: TimelineEntry; initial: TimelineEntry };
 	demo: {
 		// Dated placeholder events; their kind is derived from the date like any other event.
 		events: Omit<TimelineEntry, 'kind'>[];
@@ -50,7 +47,6 @@ export interface SiteContent {
 	site: SiteCopy;
 	navLinks: { label: string; href: string }[];
 	timeline: TimelineEntry[];
-	nextEvent: TimelineEntry | undefined;
 	pillars: Pillar[];
 	faqItems: FaqItem[];
 	// True while the FAQ shown is the demo placeholder set (drives the section's "demo" tag).
@@ -59,7 +55,6 @@ export interface SiteContent {
 	faqCommands: FaqCommand[];
 	team: TeamMember[];
 	socials: Social[];
-	collage: Photo[];
 	// Every news item, newest first, and the few the home shows.
 	news: NewsItem[];
 	latestNews: NewsItem[];
@@ -68,23 +63,6 @@ export interface SiteContent {
 	testimonials: Testimonial[];
 	sponsors: Sponsor[];
 }
-
-export const COLLAGE_EVENT_PHOTOS = 12;
-
-const headEntry = (base: TimelineEntry, members: number, locale: Locale): TimelineEntry => {
-	const { description: _description, href: _href, hrefLabel: _hrefLabel, ...rest } = base;
-	if (members === 0) return rest;
-	const count = countWord(members, locale).replace(/^./, (letter) => letter.toUpperCase());
-	const description =
-		locale === 'en'
-			? members === 1
-				? 'One person represents the students of the program today.'
-				: `${count} members represent the students of the program today.`
-			: members === 1
-				? 'Una persona representa hoy a los estudiantes de la carrera.'
-				: `${count} integrantes representan hoy a los estudiantes de la carrera.`;
-	return { ...rest, description, href: base.href, hrefLabel: base.hrefLabel };
-};
 
 export function composeSiteContent(options: {
 	loaded: LoadedContent;
@@ -110,25 +88,11 @@ export function composeSiteContent(options: {
 		...sortEvents(content.events).map((event) => toTimelineEntry(event, ctx)),
 		...demoEntries,
 	]);
-	const upcoming = entries.filter((entry) => entry.kind === 'upcoming');
-	const history = entries.filter((entry) => entry.kind !== 'upcoming');
-
-	const team = toBoard(content.board, ctx);
 	const timeline = [
-		baseline.anchors.next,
-		...upcoming,
-		headEntry(baseline.anchors.head, team.length, locale),
-		...history,
-		baseline.anchors.initial,
+		...entries.filter((entry) => entry.kind === 'upcoming'),
+		...entries.filter((entry) => entry.kind !== 'upcoming'),
 	];
-
-	// Nearest upcoming entry with a confirmed day: feeds the countdown panel and the "¡nuevo!" sticker. A month-only entry never claims a day.
-	const nextEvent = upcoming
-		.filter((entry) => entry.date && entry.datePrecision !== 'month')
-		.reduce<TimelineEntry | undefined>(
-			(nearest, entry) => (!nearest || (entry.date ?? '') < (nearest.date ?? '') ? entry : nearest),
-			undefined,
-		);
+	const team = toBoard(content.board, ctx);
 
 	const pillars = content.pillars.length > 0 || !withDemo ? toPillars(content.pillars, ctx) : baseline.demo.pillars;
 	const faqIsDemo = withDemo && content.faqs.length === 0 && baseline.demo.faqItems.length > 0;
@@ -138,12 +102,6 @@ export function composeSiteContent(options: {
 		faqItems.map((item) => item.topic),
 	);
 	const socials = toSocials(content.socials);
-
-	const seen = new Set<Photo['src']>();
-	const collage = timeline
-		.flatMap((entry) => entry.gallery ?? (entry.image ? [entry.image] : []))
-		.filter((photo) => !seen.has(photo.src) && seen.add(photo.src))
-		.slice(0, COLLAGE_EVENT_PHOTOS);
 
 	const news = toNews(content.news, ctx);
 
@@ -160,14 +118,12 @@ export function composeSiteContent(options: {
 		site: toSite(baseline.site, content.settings),
 		navLinks,
 		timeline,
-		nextEvent,
 		pillars,
 		faqItems,
 		faqIsDemo,
 		faqCommands,
 		team,
 		socials,
-		collage,
 		news,
 		latestNews: latestNews(news),
 		impact: toImpact(content.impact),

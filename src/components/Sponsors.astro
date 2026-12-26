@@ -1,7 +1,5 @@
 ---
-// Aliados (05 · Blanco y tinta): «Aliados», «Nos / apoyan» as masked lines, then every sponsor from the admin as a cell of
-// a hairline grid under an ink rule (two a row on a phone, four from 1025px). A logo sits on a white plate so any logo
-// reads in either theme; a sponsor with a link is a link, nothing more. Hidden while the admin lists no sponsor.
+// Aliados: the sponsors' logos from the admin. Hidden while there is none.
 import type { Sponsor } from '../lib/admin-content/model';
 import { toLocale } from '../i18n/locales';
 import { useTranslations } from '../i18n/ui';
@@ -17,39 +15,24 @@ const t = useTranslations(toLocale(Astro.currentLocale));
 ---
 
 {sponsors.length > 0 && (
-	<section id="aliados" class="allies-sec py-section" aria-labelledby="aliados-title">
-		<div class="wrap">
-			<SectionHead
-				eyebrow={t('sponsors.eyebrow')}
-				title={[t('sponsors.heading.1'), t('sponsors.heading.2')]}
-				id="aliados-title"
-			/>
-
-			<ul class="allies mt-head" aria-label={t('sponsors.list')}>
-				{sponsors.map((sponsor) => {
-					const logo = (
-						<Photo
-							photo={sponsor.logo}
-							box={{ width: 200, height: 64 }}
-							widths={[200, 400]}
-							sizes="12rem"
-							class="ally-logo"
-						/>
-					);
-					return (
-						<li class="ally">
-							{sponsor.href ? (
-								<a href={sponsor.href} target="_blank" rel="noopener noreferrer" class="ally-tile">
-									{logo}
-									<span class="sr-only">{t('newTab')}</span>
-								</a>
-							) : (
-								<div class="ally-tile">{logo}</div>
-							)}
-						</li>
-					);
-				})}
-			</ul>
-		</div>
+	<section class="chapter" id="aliados" data-ground="paper" aria-labelledby="aliados-title">
+		<SectionHead id="aliados-title" title={t('sponsors.title')} />
+		<ul class="allies" aria-label={t('sponsors.list')}>
+			{sponsors.map((sponsor) => {
+				const logo = <Photo photo={sponsor.logo} box={{ width: 200, height: 64 }} widths={[200, 400]} sizes="200px" />;
+				return (
+					<li>
+						{sponsor.href ? (
+							<a href={sponsor.href} target="_blank" rel="noopener noreferrer">
+								{logo}
+								<span class="sr-only">{t('newTab')}</span>
+							</a>
+						) : (
+							logo
+						)}
+					</li>
+				);
+			})}
+		</ul>
 	</section>
 )}

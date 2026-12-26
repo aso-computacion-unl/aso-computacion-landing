@@ -1,4 +1,5 @@
 ---
+import Chevron from '../components/Chevron.astro';
 import NewsProse from '../components/NewsProse.astro';
 import PageHead from '../components/PageHead.astro';
 import Photo from '../components/Photo.astro';
@@ -6,7 +7,6 @@ import RelatedNews from '../components/RelatedNews.astro';
 import ShareBar from '../components/ShareBar.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import SiteHeader from '../components/SiteHeader.astro';
-import { shortHash } from '../components/shortHash';
 import { getContent } from '../data/content';
 import { localizedPath, toLocale } from '../i18n/locales';
 import { useTranslations } from '../i18n/ui';
@@ -16,9 +16,8 @@ import { isRemote } from '../lib/admin-content/map';
 import type { NewsItem } from '../lib/admin-content/model';
 import { canonicalUrl } from '../lib/seo/meta';
 
-// A news post (05): the way back, the strip and the title (8/12) with the summary (4/12); then three columns: the date,
-// its hash and the share controls stay in view at the left while the prose (6/12) runs under the photo, with «Sigue
-// leyendo» at its right. Up to 1024px one column: photo, date and share, prose, related.
+// A news post: its title and date, the photo, the text at a readable measure with the share controls beside it, and what
+// to read next.
 interface Props {
 	item: NewsItem;
 }
@@ -26,11 +25,8 @@ interface Props {
 const { item } = Astro.props;
 const locale = toLocale(Astro.currentLocale);
 const t = useTranslations(locale);
-const { news, site } = getContent(locale);
+const { site } = getContent(locale);
 const newsHref = localizedPath('/novedades', locale);
-const hash = shortHash(item.slug);
-const newest = news[0]?.slug === item.slug;
-const [day, ...monthYear] = item.stamp.split(' ');
 // Cloudinary resizes the share image; a bundled cover (fallback only) has no public URL worth sharing.
 const canonical = canonicalUrl(Astro.site ?? new URL(Astro.url.origin), Astro.url.pathname);
 const shareImage = item.cover && isRemote(item.cover) ? deliveryUrl(item.cover.src, 1200) : undefined;
@@ -45,67 +41,39 @@ const shareImage = item.cover && isRemote(item.cover) ? deliveryUrl(item.cover.s
 >
 	<SiteHeader />
 	<main id="contenido" class="page">
-		<article class="wrap">
-			<PageHead
-				cells={[t('news.title'), `git show ${hash}`]}
-				hiddenCells={[1]}
-				title={item.title}
-				lead={item.summary}
-				size="post"
-			>
-				<a slot="before" href={newsHref} class="back" data-post-back>
-					<span aria-hidden="true">←</span>
+		<article>
+			<PageHead title={item.title} lead={item.summary} long>
+				<a slot="before" href={newsHref} class="text-link back" data-post-back>
+					<Chevron class="back-sign" />
 					{t('news.backAll')}
 				</a>
-				{newest && (
-					<span slot="end" class="news-new">
-						{t('news.new')}
-					</span>
-				)}
+				<time class="post-date" datetime={item.date}>
+					{item.stamp}
+				</time>
 			</PageHead>
-
-			<div class="post">
-				<aside class="post-aside" aria-label={t('news.postAside')}>
-					<div class="post-stick">
-						<div class="post-when">
-							<time datetime={item.date}>
-								{day}
-								<span>{monthYear.join(' ')}</span>
-							</time>
-							<p class="post-git" aria-hidden="true">
-								<b>git show</b> {hash}
-							</p>
-						</div>
-						<ShareBar url={canonical} title={item.title} />
-					</div>
-				</aside>
-
+			<div class="page-body post" data-ground="paper">
 				{item.cover && (
-					<figure class="post-fig">
+					<div class="post-photo">
 						<Photo
 							photo={item.cover}
 							box={{ width: 1280, height: 720 }}
 							widths={[640, 960, 1280]}
-							sizes="(min-width: 64.0625rem) 66vw, 92vw"
+							sizes="(min-width: 1100px) 1000px, 92vw"
 							fit="cover"
 							loading="eager"
 						/>
-					</figure>
+					</div>
 				)}
-
-				<div class="post-prose">
+				<div class="post-text">
 					<NewsProse body={item.body} />
+					<ShareBar url={canonical} title={item.title} />
 				</div>
-
-				<div class="post-rel">
-					<RelatedNews slug={item.slug} />
-				</div>
-
-				<div class="post-end" data-post-end>
-					<a class="ink-btn ink-btn-line" href={newsHref}>
-						{t('news.seeAll')} <span aria-hidden="true">→</span>
+				<RelatedNews slug={item.slug} />
+				<p data-post-end>
+					<a class="btn" href={newsHref}>
+						{t('news.seeAll')}
 					</a>
-				</div>
+				</p>
 			</div>
 		</article>
 	</main>
@@ -113,199 +81,48 @@ const shareImage = item.cover && isRemote(item.cover) ? deliveryUrl(item.cover.s
 </Layout>
 
 <style>
-	/* The way back: an outlined button, smaller than the actions; its arrow leans back on hover. */
 	.back {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.75rem;
-		min-height: 3rem;
-		margin-bottom: 0.875rem;
-		padding: 0 1.25rem 0 0.875rem;
-		border: 2px solid var(--color-ink);
-		background: var(--color-navy);
-		color: var(--color-ink);
-		font-size: var(--text-secondary);
-		font-weight: 600;
-		line-height: 1;
-		letter-spacing: -0.01em;
-		text-decoration: none;
+		gap: 12px;
 	}
 
-	.back:hover {
-		background: var(--color-navy-deep);
+	.back :global(.back-sign) {
+		rotate: 180deg;
 	}
 
-	.back span {
-		font-size: var(--text-lead);
-	}
-
-	.back:hover span {
-		transform: translateX(-6px);
-	}
-
-	@media (prefers-reduced-motion: no-preference) {
-		.back {
-			transition: background-color 0.25s;
-		}
-
-		.back span {
-			transition: transform 0.35s var(--ease-expo);
-		}
+	.post-date {
+		font-weight: 700;
 	}
 
 	.post {
 		display: grid;
-		grid-template-columns: minmax(0, 1fr);
-		grid-template-areas: 'fig' 'aside' 'prose' 'rel' 'end';
-		gap: clamp(2.25rem, 4vw, 3.5rem) clamp(1.25rem, 4.4vw, 4rem);
-	}
-
-	@media (min-width: 64.0625rem) {
-		.post {
-			grid-template-columns: minmax(0, 3fr) minmax(0, 6fr) minmax(0, 3fr);
-			grid-template-areas: 'aside fig fig' 'aside prose rel' 'aside end end';
-		}
-	}
-
-	/* A post without a cover starts at its text: no empty photo row. */
-	.post:not(:has(.post-fig)) {
-		grid-template-areas: 'aside' 'prose' 'rel' 'end';
-	}
-
-	@media (min-width: 64.0625rem) {
-		.post:not(:has(.post-fig)) {
-			grid-template-areas: 'aside prose rel' 'aside end end';
-		}
-	}
-
-	.post-aside {
-		grid-area: aside;
-		min-width: 0;
-	}
-
-	.post-stick {
-		display: grid;
-		gap: 1.75rem;
-	}
-
-	@media (min-width: 47.5rem) and (max-width: 64rem) {
-		.post-stick {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-		}
-	}
-
-	/* On a wide screen the column stays below the header while the prose scrolls. */
-	@media (min-width: 64.0625rem) {
-		.post-stick {
-			position: sticky;
-			top: 6.5rem;
-		}
-	}
-
-	.post-when {
-		display: flex;
-		flex-direction: column;
-		gap: 0.625rem;
-		padding-top: 1rem;
-		border-top: 2px solid var(--color-ink);
-	}
-
-	.post-when time {
-		font-family: var(--font-mono);
-		font-size: var(--text-section);
-		font-weight: 300;
-		line-height: 0.9;
-		letter-spacing: -0.06em;
-	}
-
-	.post-when time span {
-		display: block;
-		margin-top: 0.625rem;
-		font-family: var(--font-display);
-		font-size: var(--text-lead);
-		font-stretch: 125%;
-		font-weight: 860;
-		line-height: 1;
-		letter-spacing: -0.02em;
-		text-transform: uppercase;
-	}
-
-	@media (max-width: 47.4375rem) {
-		.post-when {
-			flex-direction: row;
-			flex-wrap: wrap;
-			justify-content: space-between;
-			align-items: baseline;
-		}
-	}
-
-	.post-git {
-		font-family: var(--font-mono);
-		font-size: var(--text-label);
-		font-weight: 500;
-		letter-spacing: 0.02em;
-		color: var(--color-mist);
-	}
-
-	.post-git b {
-		font-weight: 600;
-		color: var(--color-ink);
-	}
-
-	.post-fig {
-		grid-area: fig;
-		position: relative;
-		overflow: hidden;
-		aspect-ratio: 3 / 2;
-		background: var(--color-navy-deep);
-	}
-
-	@media (min-width: 47.5rem) {
-		.post-fig {
-			aspect-ratio: 16 / 9;
-		}
-	}
-
-	.post-fig :global(img) {
-		position: absolute;
-		inset: 0;
-		width: 100%;
-		height: 100%;
-		object-fit: cover;
-		filter: grayscale(1) contrast(1.06);
-	}
-
-	.post-prose {
-		grid-area: prose;
-		min-width: 0;
+		gap: clamp(32px, 4vw, 56px);
 		overflow-wrap: anywhere;
 	}
 
-	.post-prose :global(.news-prose > p:first-child) {
-		font-size: var(--text-lead);
-		line-height: 1.45;
+	.post-photo {
+		overflow: hidden;
+		aspect-ratio: 16 / 9;
+		width: 100%;
+		max-width: 1000px;
+		border-radius: 4px;
+		background: var(--color-pale);
 	}
 
-	.post-rel {
-		grid-area: rel;
-		min-width: 0;
+	.post-photo :global(img) {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
 	}
 
-	.post-end {
-		grid-area: end;
-		display: flex;
-		padding-top: 1.75rem;
-		border-top: 1px solid var(--hair);
+	.post-text {
+		display: grid;
+		gap: 32px clamp(32px, 6vw, 96px);
+		align-items: start;
 	}
 
-	.post-end .ink-btn {
-		gap: 0.75rem;
-	}
-
-	@media (max-width: 47.4375rem) {
-		.post-end .ink-btn {
-			width: 100%;
-			justify-content: space-between;
+	@media (min-width: 1000px) {
+		.post-text {
+			grid-template-columns: minmax(0, 38em) minmax(0, 1fr);
 		}
 	}
 </style>

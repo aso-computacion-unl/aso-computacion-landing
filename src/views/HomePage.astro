@@ -1,49 +1,44 @@
 ---
 // The landing home in the language of the route that renders it (src/pages/index.astro, src/pages/en/index.astro).
 import About from '../components/About.astro';
-import ActivityGraph from '../components/ActivityGraph.astro';
+import Activities from '../components/Activities.astro';
 import Board from '../components/Board.astro';
-import Hero from '../components/Hero.astro';
-import Intro from '../components/Intro.astro';
-import Join from '../components/Join.astro';
-import NextBar from '../components/NextBar.astro';
-import News from '../components/News.astro';
-import Registrations from '../components/Registrations.astro';
+import Contact from '../components/Contact.astro';
 import Faq from '../components/Faq.astro';
 import Forum from '../components/Forum.astro';
-import Socials from '../components/Socials.astro';
-import Sponsors from '../components/Sponsors.astro';
-import Ribbon from '../components/Ribbon.astro';
+import News from '../components/News.astro';
+import Signups from '../components/Signups.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import SiteHeader from '../components/SiteHeader.astro';
+import Sponsors from '../components/Sponsors.astro';
+import Story from '../components/Story.astro';
 import Layout from '../layouts/Layout.astro';
 import { getContent } from '../data/content';
-import { copy } from '../data/site';
 import { toLocale } from '../i18n/locales';
 
 const locale = toLocale(Astro.currentLocale);
-const { faq, latestNews, site, socials, sponsors, team, timeline } = getContent(locale);
-const { join } = copy[locale];
+const { faq, latestNews, site, sponsors, team, timeline } = getContent(locale);
 ---
 
-<Layout title={`${site.name} · ${site.tagline}`} description={site.description} events={timeline}>
-	<Intro />
+<Layout title={`${site.name} · ${site.tagline}`} description={site.description} events={timeline} story>
+	{/* The 3D mark: one canvas over the grounds and under every word (src/scripts/mark-scene.ts). */}
+	<canvas id="mark" aria-hidden="true"></canvas>
 	<SiteHeader />
 	<main id="contenido">
-		{/* Story first: who we are right after the hero, then the agenda (sign up, activities, news), then ask and meet us. */}
-		<Hero />
-		<Ribbon />
-		<About />
-		<Registrations />
-		<ActivityGraph />
-		{latestNews.length > 0 && <News />}
+		<Story />
+		<Signups />
 		<Forum />
+		<Activities />
+		{latestNews.length > 0 && <News />}
+		<About />
 		{team.length > 0 && <Board />}
 		{faq.items.length > 0 && <Faq />}
-		{!join.demo && <Join />}
-		{socials.length > 0 && <Socials />}
+		<Contact />
 		<Sponsors sponsors={sponsors} />
 	</main>
-	<NextBar />
 	<SiteFooter />
 </Layout>
+
+<script>
+	import '../scripts/home';
+</script>

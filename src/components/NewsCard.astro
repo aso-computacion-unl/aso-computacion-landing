@@ -1,79 +1,55 @@
 ---
-// One news item, ink on paper (05). lead: the newest post as a row, its photo in 7/12 and the text in 5/12 (stacked up
-// to 1024px). half: a photo across its column over the text. text: no photo, for «Sigue leyendo». The whole card is one
-// link, the title's. The photo is the admin's cover; a post without one is text only.
+// One news item. lead: the newest post, its photo beside its text. half: the photo over the text. text: no photo, for
+// what to read next. The whole card is one link, the title's. A post without a cover is text only.
 import Photo from './Photo.astro';
-import { shortHash } from './shortHash';
-import { toLocale } from '../i18n/locales';
-import { useTranslations } from '../i18n/ui';
 import type { NewsItem } from '../lib/admin-content/model';
 
 interface Props {
 	item: NewsItem;
 	variant: 'lead' | 'half' | 'text';
-	// The newest post carries the NUEVO tag.
-	newest?: boolean;
-	// Heading level of the title, so the page outline stays right (h2 on the list, h3 under «Sigue leyendo»).
+	// Heading level of the title, so the page outline stays right (h2 on the list, h3 under what to read next).
 	as?: 'h2' | 'h3';
 }
 
-const { item, variant, newest = false, as: Heading = 'h2' } = Astro.props;
-const t = useTranslations(toLocale(Astro.currentLocale));
+const { item, variant, as: Heading = 'h2' } = Astro.props;
 const lead = variant === 'lead';
 ---
 
 <article class:list={['nc', `nc-${variant}`]} data-news-lead={lead ? '' : undefined}>
 	{item.cover && variant !== 'text' && (
-		<figure class="nc-fig">
+		<div class="nc-photo">
 			<Photo
 				photo={item.cover}
-				box={lead ? { width: 960, height: 640 } : { width: 960, height: 540 }}
+				box={{ width: 960, height: 540 }}
 				widths={lead ? [640, 960, 1280] : [480, 720, 960]}
-				sizes={lead ? '(min-width: 64.0625rem) 54vw, 92vw' : '(min-width: 47.5rem) 44vw, 92vw'}
+				sizes={lead ? '(min-width: 761px) 54vw, 92vw' : '(min-width: 761px) 46vw, 92vw'}
 				fit="cover"
 				loading={lead ? 'eager' : 'lazy'}
 			/>
-		</figure>
+		</div>
 	)}
 	<div class="nc-body">
-		<p class="nc-meta">
-			<time datetime={item.date}>{item.stamp}</time>
-			<span class="nc-hash" aria-hidden="true">
-				{shortHash(item.slug)}
-			</span>
-			{newest && <span class="news-new">{t('news.new')}</span>}
-		</p>
+		<time datetime={item.date}>{item.stamp}</time>
 		<Heading class="nc-title">
 			<a href={item.href}>{item.title}</a>
 		</Heading>
-		<p class="nc-sum">{item.summary}</p>
-		<p class="nc-go" aria-hidden="true">
-			<span class="nc-git">
-				<b>git show</b> {item.slug}
-			</span>
-			{variant !== 'text' && (
-				<span class="nc-read">
-					{t('news.read')} <span>→</span>
-				</span>
-			)}
-		</p>
+		<p>{item.summary}</p>
 	</div>
 </article>
 
 <style>
 	.nc {
 		position: relative;
-		display: flex;
-		flex-direction: column;
-		gap: 1.125rem;
-		height: 100%;
+		display: grid;
+		gap: 16px;
+		align-content: start;
 		min-width: 0;
 		overflow-wrap: anywhere;
 	}
 
 	/* The stretched link is the card; keyboard focus shows on the card. */
 	.nc:has(a:focus-visible) {
-		outline: 2px solid var(--color-sky);
+		outline: 3px solid var(--focus, var(--color-blue));
 		outline-offset: 6px;
 	}
 
@@ -91,193 +67,66 @@ const lead = variant === 'lead';
 		inset: 0;
 	}
 
-	.nc:hover .nc-title a,
-	.nc:has(a:focus-visible) .nc-title a {
-		text-decoration: underline 3px var(--color-stub);
-		text-underline-offset: 8px;
+	.nc:hover .nc-title a {
+		text-decoration: underline 3px;
+		text-underline-offset: 5px;
 	}
 
-	/* The crop is done here: the admin keeps the full picture. */
-	.nc-fig {
-		position: relative;
+	.nc-photo {
 		overflow: hidden;
-		aspect-ratio: 3 / 2;
-		background: var(--color-navy-deep);
+		aspect-ratio: 16 / 9;
+		border-radius: 4px;
+		background: var(--color-pale);
 	}
 
-	.nc-fig :global(img) {
-		position: absolute;
-		inset: 0;
+	.nc-photo :global(img) {
 		width: 100%;
 		height: 100%;
 		object-fit: cover;
-		filter: grayscale(1) contrast(1.06);
-	}
-
-	.nc:hover .nc-fig :global(img) {
-		transform: scale(1.04);
 	}
 
 	.nc-body {
-		display: flex;
-		flex: 1;
-		flex-direction: column;
-		gap: 1.125rem;
-		min-width: 0;
+		display: grid;
+		gap: 8px;
+		align-content: start;
 	}
 
-	.nc-meta {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.625rem 1.125rem;
-		font-family: var(--font-mono);
-		font-size: var(--text-label);
-		font-weight: 500;
-		line-height: 1;
-		letter-spacing: 0.06em;
-		text-transform: uppercase;
-		color: var(--color-mist);
-	}
-
-	.nc-hash {
-		padding-left: 1.125rem;
-		border-left: 1px solid var(--hair);
-		letter-spacing: 0.02em;
-		text-transform: none;
-	}
-
-	.nc-meta .news-new {
-		margin-left: 0;
+	time {
+		font-size: var(--text-secondary);
+		font-weight: 600;
 	}
 
 	.nc-title {
-		font-family: var(--font-display);
+		font-family: var(--font-sans);
 		font-size: var(--text-title);
-		font-stretch: 118%;
 		font-weight: 800;
-		line-height: 1.04;
-		letter-spacing: -0.035em;
-	}
-
-	.nc-sum {
-		max-width: 46ch;
-	}
-
-	.nc-go {
-		display: flex;
-		flex-wrap: wrap;
-		justify-content: space-between;
-		align-items: center;
-		gap: 0.75rem 1rem;
-		margin-top: auto;
-		padding-top: 1.125rem;
-		border-top: 1px solid var(--hair);
-	}
-
-	.nc-git {
-		font-family: var(--font-mono);
-		font-size: var(--text-label);
-		font-weight: 500;
-		line-height: 1.4;
-		letter-spacing: 0.02em;
-		color: var(--color-mist);
-	}
-
-	.nc-git b {
-		font-weight: 600;
-		color: var(--color-ink);
-	}
-
-	.nc-read {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.625rem;
-		font-weight: 600;
-	}
-
-	.nc-read span {
-		font-size: var(--text-lead);
-	}
-
-	.nc:hover .nc-read span {
-		transform: translateX(8px);
-	}
-
-	@media (prefers-reduced-motion: no-preference) {
-		.nc-fig :global(img) {
-			transition: transform 0.8s var(--ease-expo);
-		}
-
-		.nc-read span {
-			transition: transform 0.35s var(--ease-expo);
-		}
-	}
-
-	/* Lead: the newest post as a row, closed by a hairline. */
-	.nc-lead {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr);
-		gap: clamp(1.25rem, 4.4vw, 4rem);
-		padding-bottom: clamp(2.5rem, 4.4vw, 4rem);
-		border-bottom: 1px solid var(--hair);
-	}
-
-	@media (min-width: 64.0625rem) {
-		.nc-lead:has(.nc-fig) {
-			grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-		}
-	}
-
-	.nc-lead .nc-body {
-		gap: 1.375rem;
-		container-type: inline-size;
-	}
-
-	/* A title word stays whole: «ESTRENAMOS» measures about 8.5em, so 11cqi keeps a word that long inside the column. */
-	.nc-lead .nc-title {
-		font-size: min(var(--text-section), 11cqi);
-		font-stretch: 125%;
-		font-weight: 860;
-		line-height: 0.95;
-		letter-spacing: -0.045em;
-		text-transform: uppercase;
-	}
-
-	.nc-lead .nc-sum {
-		max-width: 34ch;
-		font-size: var(--text-lead);
-		line-height: 1.4;
-	}
-
-	/* Half: a wide photo across the column. */
-	@media (min-width: 47.5rem) {
-		.nc-half .nc-fig {
-			aspect-ratio: 16 / 9;
-		}
-	}
-
-	/* Text: «Sigue leyendo», one entry per row between hairlines. */
-	.nc-text .nc-body {
-		gap: 0.625rem;
-	}
-
-	.nc-text .nc-title {
-		font-size: var(--text-lead);
-		font-stretch: 115%;
-		font-weight: 780;
-		line-height: 1.08;
+		line-height: 1.1;
 		letter-spacing: -0.03em;
 	}
 
-	.nc-text .nc-sum {
-		font-size: var(--text-secondary);
-		color: var(--color-mist);
+	.nc-body p {
+		max-width: 38em;
+		font-size: var(--text-fact);
+		line-height: 1.45;
 	}
 
-	.nc-text .nc-go {
-		margin-top: 0;
-		padding-top: 0;
-		border-top: 0;
+	.nc-lead .nc-title {
+		font-size: var(--text-reply);
+	}
+
+	.nc-text .nc-title {
+		font-size: var(--text-name);
+	}
+
+	.nc-text .nc-body p {
+		font-size: var(--text-secondary);
+	}
+
+	@media (min-width: 761px) {
+		.nc-lead:has(.nc-photo) {
+			grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+			gap: clamp(24px, 4vw, 64px);
+			align-items: center;
+		}
 	}
 </style>

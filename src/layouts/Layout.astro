@@ -1,9 +1,9 @@
 ---
 import '../styles/global.css';
-// The Latin files of the three faces every page sets above the fold (global.css imports their @font-face rules).
-import monaLatin from '@fontsource-variable/mona-sans/files/mona-sans-latin-wdth-normal.woff2?url';
-import interLatin from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
-import geistLatin from '@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2?url';
+// The Latin files of the two faces every page sets above the fold (global.css imports their @font-face rules).
+import alfaLatin from '@fontsource/alfa-slab-one/files/alfa-slab-one-latin-400-normal.woff2?url';
+import schibstedLatin from '@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-wght-normal.woff2?url';
+import MarkDefs from '../components/MarkDefs.astro';
 import { getContent } from '../data/content';
 import { contactEmail } from '../data/site';
 import { alternatePath, defaultLocale, htmlLang, locales, toLocale } from '../i18n/locales';
@@ -30,6 +30,8 @@ interface Props {
 	standalone?: boolean;
 	// The activities shown on the page: each upcoming one with schema values adds its Event structured data.
 	events?: readonly TimelineEntry[];
+	// The home: its story may be pinned and played with the scroll.
+	story?: boolean;
 }
 
 const {
@@ -41,6 +43,7 @@ const {
 	article,
 	standalone = false,
 	events = [],
+	story = false,
 } = Astro.props;
 
 const locale = toLocale(Astro.currentLocale);
@@ -101,11 +104,10 @@ const alternates = locales.map((code) => ({ code, href: alternateHref(alternateP
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<!-- Fetched with the stylesheet instead of after it: the fonts are what the first paint waits on. -->
-		<link rel="preload" href={monaLatin} as="font" type="font/woff2" crossorigin />
-		<link rel="preload" href={interLatin} as="font" type="font/woff2" crossorigin />
-		<link rel="preload" href={geistLatin} as="font" type="font/woff2" crossorigin />
+		<link rel="preload" href={alfaLatin} as="font" type="font/woff2" crossorigin />
+		<link rel="preload" href={schibstedLatin} as="font" type="font/woff2" crossorigin />
 		<meta name="description" content={description} />
-		<meta name="theme-color" content="#053066" />
+		<meta name="theme-color" content="#1440c8" />
 		{preview ? <meta name="robots" content="noindex, nofollow" /> : noindex && <meta name="robots" content="noindex" />}
 		{!standalone && <link rel="canonical" href={meta.canonical} />}
 		<meta property="og:type" content={meta.type} />
@@ -145,41 +147,24 @@ const alternates = locales.map((code) => ({ code, href: alternateHref(alternateP
 		<meta name="generator" content={Astro.generator} />
 		<title>{title}</title>
 		<script is:inline>
-			// Theme before the first paint, so there is no flash of the other one. Same rule as resolveTheme in
-			// src/scripts/theme.ts: a stored choice wins, otherwise the system preference.
-			(function () {
-				let stored = null;
-				try {
-					stored = localStorage.getItem('aso-theme');
-				} catch {
-					// Storage blocked (private mode, policy): fall back to the system preference.
-				}
-				const theme =
-					stored === 'light' || stored === 'dark'
-						? stored
-						: window.matchMedia('(prefers-color-scheme: light)').matches
-							? 'light'
-							: 'dark';
-				document.documentElement.dataset.theme = theme;
-				if (theme === 'light') document.querySelector('meta[name="theme-color"]').setAttribute('content', '#ffffff');
-			})();
+			document.documentElement.classList.add('js');
 		</script>
-		<script is:inline>
-			// Opt in to the pre-motion state only when motion is allowed; fall back to visible if the motion script has not
-			// started after three seconds (a slow connection must not leave the hero invisible). motion.ts checks the class
-			// before it starts, so a late start finds the page revealed and leaves it alone.
+		{story && <script is:inline>
+			// The story is pinned before the first paint, so nothing jumps; not under reduced motion, on a landscape phone
+			// or without WebGL. If the page's script has not started after four seconds, the story goes back to its stills.
 			(function () {
 				const root = document.documentElement;
-				root.classList.add('js');
-				if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-				root.classList.add('motion');
+				const still = '(prefers-reduced-motion: reduce), (max-height: 559px) and (min-width: 561px)';
+				if (window.matchMedia(still).matches || !('WebGL2RenderingContext' in window)) return;
+				root.classList.add('moves');
 				setTimeout(function () {
-					if (!root.dataset.motionReady) root.classList.remove('motion');
-				}, 3000);
+					if (!root.dataset.homeReady) root.classList.remove('moves');
+				}, 4000);
 			})();
-		</script>
+		</script>}
 	</head>
-	<body class:list={['bg-navy font-sans text-ink antialiased', { 'has-preview-banner': preview }]}>
+	<body class:list={{ 'has-preview-banner': preview }}>
+		<MarkDefs />
 		<slot />
 		{preview && (
 			<div class="preview-banner" role="note" data-preview-banner>
@@ -187,13 +172,6 @@ const alternates = locales.map((code) => ({ code, href: alternateHref(alternateP
 				<span>{t('preview.detail')}</span>
 			</div>
 		)}
-		<script>
-			import { initThemeToggle } from '../scripts/theme';
-			import '../scripts/ui';
-
-			initThemeToggle();
-			import '../scripts/motion';
-		</script>
 		{beacon && !preview && <script is:inline defer src={beacon.src} data-cf-beacon={beacon.config} />}
 	</body>
 </html>

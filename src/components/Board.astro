@@ -1,45 +1,55 @@
 ---
-// The board (05 · Blanco y tinta): «Directiva», «Quienes te / representan» as masked lines, then every member from the
-// admin as a grayscale portrait with the name and the role under it, and how many they are in the cell after the last
-// one. Hidden by the page when the admin lists nobody.
-import Photo from './Photo.astro';
-import SectionHead from './SectionHead.astro';
+// Directiva: every member the admin lists, in its order. The portraits step down both diagonals of the mark from the
+// first one (src/lib/board.ts), or stand in a plain grid when the board is too large for that.
 import { getContent } from '../data/content';
 import { toLocale } from '../i18n/locales';
 import { useTranslations } from '../i18n/ui';
-import { isRemote } from '../lib/admin-content/map';
+import { boardPlaces, DIAGONAL_MAX, portraitCrop } from '../lib/board';
+import Photo from './Photo.astro';
 
 const locale = toLocale(Astro.currentLocale);
 const t = useTranslations(locale);
 const { team } = getContent(locale);
+const places = boardPlaces(team.length);
+// On a phone: three in the first row, then four a row stepping up one diagonal.
+const small = [
+	{ row: 1, column: 5, step: 0 },
+	{ row: 1, column: 1, step: 1 },
+	{ row: 1, column: 9, step: 1 },
+];
+const style = (index: number) => {
+	const { zoom, faceX, top } = portraitCrop(team[index]);
+	const below = index - small.length;
+	const phone = small[index] ?? { row: 2 + Math.floor(below / 4), column: 1 + (below % 4) * 3, step: 3 - (below % 4) };
+	return [
+		`--column:${places[index].column};--step:${places[index].step}`,
+		`--small-row:${phone.row};--small-column:${phone.column};--small-step:${phone.step};--small-span:${below < 0 ? 4 : 3}`,
+		`--zoom:${zoom};--face:${faceX};--top:${top}`,
+	].join(';');
+};
 ---
 
-<section id="directiva" class="board-sec py-section" aria-labelledby="directiva-title">
-	<div class="wrap">
-		<SectionHead eyebrow={t('board.title')} title={[t('board.heading.1'), t('board.heading.2')]} id="directiva-title" />
-
-		<ul class="board-grid mt-head">
-			{team.map((member) => (
-				<li>
-					<figure class="board-fig">
-						<Photo
-							photo={member.photo}
-							box={{ width: 600, height: 750 }}
-							widths={isRemote(member.photo) ? [320, 640] : [300, 600]}
-							sizes="(min-width: 64.0625rem) 22vw, (min-width: 47.5rem) 30vw, 46vw"
-							fit="cover"
-							position="top"
-						/>
-					</figure>
-					<strong class="board-name">{member.name}</strong>
-					<span class="board-role">{member.role}</span>
-				</li>
-			))}
-			{/* How many they are, in the cell after the last portrait. The heading already says who they are. */}
-			<li class="board-total" aria-hidden="true">
-				<b>{team.length}</b>
-				{t('board.count')}
+<section class="chapter board" id="directiva" data-ground="paper" aria-labelledby="directiva-title">
+	<h2 id="directiva-title">{t('board.title')}</h2>
+	<ul
+		class:list={['band', { 'is-small': team.length < 5, 'is-plain': team.length > DIAGONAL_MAX }]}
+		style={`--count:${team.length}`}
+	>
+		{team.map((member, index) => (
+			<li class:list={{ 'is-below': index >= small.length }} style={style(index)}>
+				<div class="portrait">
+					<Photo
+						photo={member.photo}
+						box={{ width: 600, height: 800 }}
+						widths={[320, 480, 720]}
+						sizes="(min-width: 761px) 22vw, 48vw"
+					/>
+				</div>
+				<p>
+					<b>{member.name}</b>
+					{member.role}
+				</p>
 			</li>
-		</ul>
-	</div>
+		))}
+	</ul>
 </section>

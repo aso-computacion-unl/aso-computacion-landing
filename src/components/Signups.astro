@@ -1,0 +1,78 @@
+---
+// Inscripciones: the three nearest activities as posters, the leading one full width, and the rest named in one line; the
+// admin's list has them all. With nothing coming, the mark's prompt asks for the next idea and the forum takes it.
+import { getContent } from '../data/content';
+import { toLocale } from '../i18n/locales';
+import { useTranslations } from '../i18n/ui';
+import { choosePosters } from '../lib/registration/posters';
+import { chooseTickets } from '../lib/registration/tickets';
+import { eventAnchor } from '../lib/seo/events';
+import Arms from './Arms.astro';
+import Chevron from './Chevron.astro';
+import Poster from './Poster.astro';
+import SectionHead from './SectionHead.astro';
+
+const locale = toLocale(Astro.currentLocale);
+const t = useTranslations(locale);
+const { eventsUrl, forum, seatsUrl, timeline } = getContent(locale);
+const { posters, later } = choosePosters(chooseTickets(timeline));
+const none = posters.length === 0;
+const live = seatsUrl && posters.some(({ entry }) => entry.registration) ? seatsUrl : undefined;
+---
+
+<section class="chapter signups" id="inscripciones" data-ground="gold" aria-labelledby="inscripciones-title">
+	<SectionHead
+		id="inscripciones-title"
+		title={t(none ? 'signups.none.title' : 'signups.title')}
+		lead={t(none ? 'signups.none.lead' : 'signups.lead')}
+		go={eventsUrl && !none ? { href: eventsUrl, label: t('signups.go') } : undefined}
+	/>
+	{none ? (
+		<div class="wall">
+			<div class="nothing" data-ground="blue" data-nothing>
+				<p class="nothing-prompt">
+					<Chevron />
+					<span>
+						{t('signups.none.prompt')}
+						<span class="slot-end">
+							<span class="slot" aria-hidden="true" />?
+						</span>
+					</span>
+				</p>
+				<div class="nothing-do">
+					<a class="btn" href={forum.url ?? '#foro'}>
+						{t('signups.none.action')}
+					</a>
+					<p>{t('signups.none.note')}</p>
+				</div>
+			</div>
+		</div>
+	) : (
+		<ul
+			class="wall"
+			aria-label={t('signups.list')}
+			data-count={posters.length}
+			data-seats={live ? 'pending' : 'none'}
+			data-seats-url={live}
+			data-wall
+		>
+			{posters.map((ticket, index) => (
+				<Poster ticket={ticket} lead={index === 0} />
+			))}
+		</ul>
+	)}
+	{later.length > 0 && (
+		<p class="later">
+			{t('signups.later')}{' '}
+			{later.map(({ entry }, index) => (
+				<span id={eventAnchor(entry.id)}>
+					<b>{entry.title}</b>, {entry.stamp}
+					{index < later.length - 1 ? '; ' : '.'}
+				</span>
+			))}
+		</p>
+	)}
+	<div class="pair" data-pair="signups" aria-hidden="true">
+		<Arms tone="dark" />
+	</div>
+</section>

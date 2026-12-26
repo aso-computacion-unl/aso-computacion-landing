@@ -52,13 +52,14 @@ describe('parseSeats', () => {
 
 describe('seatView', () => {
 	it('reads the free seats and fills the meter with the taken ones', () => {
-		expect(seatView(seat())).toEqual({ state: 'open', free: 8, total: 120, taken: 112, percent: 93 });
+		expect(seatView(seat())).toEqual({ state: 'open', registered: 112, free: 8, total: 120, taken: 112, percent: 93 });
 		expect(seatView(seat({ capacity: 60, registered: 42, seatsLeft: 18 }))).toMatchObject({ free: 18, percent: 70 });
 	});
 
 	it('carries the status as the admin decided it, with the numbers it has', () => {
 		expect(seatView(seat({ registered: 120, seatsLeft: 0, status: 'full' }))).toEqual({
 			state: 'full',
+			registered: 120,
 			free: 0,
 			total: 120,
 			taken: 120,
@@ -68,11 +69,17 @@ describe('seatView', () => {
 	});
 
 	it('has no free-seat count once registration closed: the seats left no longer mean anything', () => {
-		expect(seatView(seat({ registered: 93, seatsLeft: 27, status: 'closed' }))).toEqual({ state: 'closed' });
+		expect(seatView(seat({ registered: 93, seatsLeft: 27, status: 'closed' }))).toEqual({
+			state: 'closed',
+			registered: 93,
+		});
 	});
 
 	it('has no numbers when the event has no capacity: nothing is invented', () => {
-		expect(seatView(seat({ capacity: null, registered: 5, seatsLeft: null }))).toEqual({ state: 'open' });
+		expect(seatView(seat({ capacity: null, registered: 5, seatsLeft: null }))).toEqual({
+			state: 'open',
+			registered: 5,
+		});
 	});
 
 	it('never shows a negative or overfull meter', () => {

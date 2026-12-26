@@ -1,0 +1,114 @@
+---
+// One upcoming activity. Everything is read in the same order and place: date, name, sentence, day and place, seats and
+// the way in. The way in is the admin's event page; nothing is asked here. What can change after the build carries a data
+// hook: src/scripts/posters.ts closes a passed deadline and paints the live seats.
+import { toLocale } from '../i18n/locales';
+import { useTranslations } from '../i18n/ui';
+import { longDate, weekday } from '../lib/activities';
+import { capacityWords } from '../lib/registration/posters';
+import { registrationClosed } from '../lib/registration/rules';
+import { closesIn, closesInLabel, ticketDate, type Ticket } from '../lib/registration/tickets';
+import { eventAnchor } from '../lib/seo/events';
+import Photo from './Photo.astro';
+
+interface Props {
+	ticket: Ticket;
+	// The nearest one: full width, with its photo.
+	lead: boolean;
+}
+
+const { ticket, lead } = Astro.props;
+const { entry, mode } = ticket;
+const { registration, calendarHref, meta, image } = entry;
+const locale = toLocale(Astro.currentLocale);
+const t = useTranslations(locale);
+const now = Date.now();
+
+const heading = `poster-${entry.id}`;
+const closed = registration ? registrationClosed(registration.deadline, now) : false;
+const left = registration && !closed ? closesIn(registration.deadline, now) : undefined;
+const closes = left && closesInLabel(left.days);
+const date = ticketDate(entry);
+const day = [weekday(entry, locale), meta?.hora].filter(Boolean).join(', ');
+const capacity = registration?.capacity ? capacityWords(registration.capacity) : undefined;
+// The colour comes from the type: workshops are pale, talks blue, the rest navy. The leading one is always blue.
+const ground = entry.type === 'taller' ? 'pale' : entry.type === 'charla' ? 'blue' : 'navy';
+---
+
+<li
+	class:list={['poster', { 'is-lead': lead, 'is-done': closed }]}
+	id={eventAnchor(entry.id)}
+	data-ground={lead ? 'blue' : ground}
+	data-own-ground={ground}
+	data-poster={registration ? entry.id : ''}
+	data-deadline={registration?.deadline}
+>
+	<article class="poster-facts" aria-labelledby={heading}>
+		{date && (
+			<p class="date">
+				<span class="sr-only">{longDate(entry, locale)}</span>
+				<span aria-hidden="true">{date.day}</span>
+				<small aria-hidden="true">{date.month}</small>
+			</p>
+		)}
+		<h3 class="poster-name" id={heading}>
+			{entry.title}
+		</h3>
+		{entry.description && <p class="poster-why">{entry.description}</p>}
+		{(day || meta?.lugar || meta?.para) && (
+			<p class="poster-where">
+				{day && <b>{day}.</b>} {meta?.lugar && `${meta.lugar}.`} {meta?.para && t('poster.for', { who: meta.para })}
+			</p>
+		)}
+		<div class="poster-step">
+			{registration && !closed && (
+				<div class="people" data-people>
+					<p class="people-left" data-left hidden={!capacity}>
+						{capacity && t(capacity.key, { n: capacity.n })}
+					</p>
+					<p class="people-in" data-in data-wait={capacity ? '' : undefined} hidden>
+						<b>0</b> <span>{t('seats.in.many')}</span>
+					</p>
+					<span class="people-bar" data-bar data-wait={capacity ? '' : undefined} aria-hidden="true" hidden>
+						<i></i>
+					</span>
+				</div>
+			)}
+			<div class="poster-do">
+				<p class="poster-end" data-end hidden={Boolean(registration) && !closed}>
+					{registration ? closed && t('poster.closed') : t('poster.free')}
+				</p>
+				{registration && !closed && (
+					<>
+						<a class="btn" href={registration.href} data-enroll>
+							{t('poster.enroll')}
+							<span class="sr-only">: {entry.title}</span>
+						</a>
+						<p class="poster-takes" data-takes>
+							{t(mode === 'unl' ? 'poster.takes.unl' : 'poster.takes.open')}{' '}
+							<span data-closes>{closes && t(closes.key, closes.vars)}</span>
+						</p>
+					</>
+				)}
+				{entry.demo && <span class="tag">{t('example')}</span>}
+				{calendarHref && (
+					<a class="text-link" href={calendarHref} title={t('poster.calendarTitle')}>
+						{t('poster.calendar')}
+						<span class="sr-only">: {entry.title}</span>
+					</a>
+				)}
+			</div>
+		</div>
+	</article>
+	{image && (
+		<div class="poster-photo">
+			<Photo
+				photo={image}
+				box={{ width: 1200, height: 800 }}
+				widths={[640, 960, 1200]}
+				sizes="(min-width: 761px) 50vw, 92vw"
+				fit="cover"
+			/>
+		</div>
+	)}
+</li>

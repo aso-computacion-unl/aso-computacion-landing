@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { composeSiteContent, type Baseline } from './compose';
 import type { LoadedContent } from './load';
 import type { Photo } from './model';
-import { image, impactStat, newsItem, payload, sponsor, testimonial } from './test-fixtures';
+import { impactStat, newsItem, payload, sponsor, testimonial } from './test-fixtures';
 
 const NOW = new Date('2026-10-22T15:00:00Z');
 const local = (path: string) => ({ src: path, width: 10, height: 10, format: 'jpg' }) as unknown as ImageMetadata;
@@ -15,8 +15,6 @@ const baseline: Baseline = {
 		name: 'ASO',
 		tagline: 'base tagline',
 		headline: ['a'],
-		headlineAccent: 0,
-		heroCue: 'cue',
 		description: 'base desc',
 		about: 'base about',
 	},
@@ -28,19 +26,6 @@ const baseline: Baseline = {
 		{ label: 'FAQ', href: '#faq' },
 		{ label: 'Redes', href: '#redes' },
 	],
-	anchors: {
-		next: { id: 'proxima-actividad', kind: 'next', stamp: 'Lo que sigue', title: 'next' },
-		head: {
-			id: 'directiva-actual',
-			kind: 'head',
-			stamp: 'HEAD',
-			title: 'Directiva actual',
-			description: 'old',
-			href: '#directiva',
-			hrefLabel: 'Conocer',
-		},
-		initial: { id: 'fundacion', kind: 'initial', stamp: '2020', title: 'Nace' },
-	},
 	demo: {
 		events: [
 			{
@@ -89,30 +74,17 @@ describe('composeSiteContent: month-only dates', () => {
 			'month',
 		]);
 	});
-
-	it('never feeds the countdown with a month-only event, even when it is the nearest upcoming one', () => {
-		const events = [
-			{ ...e, slug: 'month', date: '2026-11-01', datePrecision: 'month' as const },
-			{ ...e, slug: 'dated', date: '2026-12-12', datePrecision: 'day' as const },
-		];
-		const result = compose(api(payload({ events })));
-		expect(result.nextEvent?.id).toBe('dated');
-		expect(result.timeline.find((entry) => entry.id === 'month')?.kind).toBe('upcoming');
-		expect(compose(api(payload({ events: [events[0]] }))).nextEvent).toBeUndefined();
-	});
 });
 
 describe('composeSiteContent: API path', () => {
 	it('never adds demo content', () => {
 		const result = compose(api(payload({ events: [], faqs: [], pillars: [] })));
-		expect(result.timeline.map((e) => e.id)).toEqual(['proxima-actividad', 'directiva-actual', 'fundacion']);
-		expect(result.timeline.some((e) => e.demo)).toBe(false);
+		expect(result.timeline).toEqual([]);
 		expect(result.faqItems).toEqual([]);
 		expect(result.pillars).toEqual([]);
-		expect(result.collage).toEqual([]);
 	});
 
-	it('lays out the timeline as next, upcoming, HEAD, past, initial', () => {
+	it('lays out the timeline as upcoming, then past, undated last', () => {
 		const e = payload().events[0];
 		const events = [
 			{ ...e, slug: 'later', date: '2026-12-01' },
@@ -122,30 +94,11 @@ describe('composeSiteContent: API path', () => {
 		];
 		const result = compose(api(payload({ events })));
 		expect(result.timeline.map((x) => `${x.id}:${x.kind}`)).toEqual([
-			'proxima-actividad:next',
 			'later:upcoming',
 			'sooner:upcoming',
-			'directiva-actual:head',
 			'last-month:commit',
 			'undated:commit',
-			'fundacion:initial',
 		]);
-	});
-
-	it('feeds the countdown with the nearest upcoming dated event', () => {
-		const e = payload().events[0];
-		const result = compose(
-			api(
-				payload({
-					events: [
-						{ ...e, slug: 'later', date: '2026-12-01' },
-						{ ...e, slug: 'sooner', date: '2026-11-01' },
-					],
-				}),
-			),
-		);
-		expect(result.nextEvent?.id).toBe('sooner');
-		expect(compose(api(payload({ events: [] }))).nextEvent).toBeUndefined();
 	});
 
 	it('moves an event from upcoming to history as the build date passes it', () => {
@@ -170,31 +123,7 @@ describe('composeSiteContent: API path', () => {
 		expect(result.pillars).toHaveLength(content.pillars.length);
 		expect(result.socials).toHaveLength(content.socials.length);
 		expect(result.team).toHaveLength(content.board.length);
-		expect(result.timeline.filter((t) => !['next', 'head', 'initial'].includes(t.kind))).toHaveLength(
-			content.events.length,
-		);
-	});
-
-	it('describes the board in the HEAD entry from the real count', () => {
-		const member = payload().board[0];
-		const seven = Array.from({ length: 7 }, (_, i) => ({ ...member, name: `M${i}` }));
-		expect(compose(api(payload({ board: seven }))).timeline.find((t) => t.kind === 'head')?.description).toBe(
-			'Siete integrantes representan hoy a los estudiantes de la carrera.',
-		);
-		expect(compose(api(payload({ board: [member] }))).timeline.find((t) => t.kind === 'head')?.description).toBe(
-			'Una persona representa hoy a los estudiantes de la carrera.',
-		);
-		const empty = compose(api(payload({ board: [] }))).timeline.find((t) => t.kind === 'head');
-		expect(empty?.description).toBeUndefined();
-		expect(empty?.href).toBeUndefined();
-	});
-
-	it('builds the collage from event photos only, deduplicated and capped', () => {
-		const e = payload().events[0];
-		const many = Array.from({ length: 15 }, (_, i) => image({ url: `https://res.cloudinary.com/x/${i % 13}.jpg` }));
-		const result = compose(api(payload({ events: [{ ...e, photos: many }] })));
-		expect(result.collage).toHaveLength(12);
-		expect(new Set(result.collage.map((p) => p.src)).size).toBe(12);
+		expect(result.timeline).toHaveLength(content.events.length);
 	});
 
 	it('hides nav links of sections with nothing to show', () => {
@@ -242,13 +171,7 @@ describe('composeSiteContent: API path', () => {
 describe('composeSiteContent: fallback path', () => {
 	it('merges the demo events by date, keeping real ones, and derives their kind', () => {
 		const result = compose(fallback());
-		expect(result.timeline.map((t) => `${t.id}:${t.kind}`)).toEqual([
-			'proxima-actividad:next',
-			'demo-future:upcoming',
-			'directiva-actual:head',
-			'demo-past:commit',
-			'fundacion:initial',
-		]);
+		expect(result.timeline.map((t) => `${t.id}:${t.kind}`)).toEqual(['demo-future:upcoming', 'demo-past:commit']);
 		expect(result.timeline.filter((t) => t.demo)).toHaveLength(2);
 	});
 
@@ -264,19 +187,12 @@ describe('composeSiteContent: fallback path', () => {
 			pillars: [],
 		});
 		const ids = compose(fallback(content)).timeline.map((t) => t.id);
-		expect(ids.slice(ids.indexOf('directiva-actual') + 1)).toEqual([
-			'real-june',
-			'demo-past',
-			'real-april',
-			'real-undated',
-			'fundacion',
-		]);
+		expect(ids.filter((id) => id !== 'demo-future')).toEqual(['real-june', 'demo-past', 'real-april', 'real-undated']);
 	});
 
 	it('turns a demo event into history once its date passes', () => {
 		const result = compose(fallback(), new Date('2027-01-05T12:00:00Z'));
 		expect(result.timeline.find((t) => t.id === 'demo-future')?.kind).toBe('commit');
-		expect(result.nextEvent).toBeUndefined();
 	});
 
 	it('fills empty FAQ and pillars with the demo ones, but not when the snapshot has real ones', () => {
@@ -304,11 +220,6 @@ describe('composeSiteContent: fallback path', () => {
 		expect(compose(fallback()).faqIsDemo).toBe(true);
 		expect(compose(fallback(payload({ events: [] }))).faqIsDemo).toBe(false);
 		expect(compose(api(payload({ faqs: [] }))).faqIsDemo).toBe(false);
-	});
-
-	it('keeps the collage to event photos on the fallback path', () => {
-		const result = compose(fallback());
-		expect(result.collage.map((p) => p.alt)).toEqual(['future.jpg', 'past.jpg']);
 	});
 });
 

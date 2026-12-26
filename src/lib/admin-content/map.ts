@@ -14,7 +14,6 @@ import type {
 	TeamMember,
 	Testimonial,
 } from './model';
-import { platformIcon } from './platform-icons';
 import type {
 	PublicBoardMember,
 	PublicCommand,
@@ -105,13 +104,12 @@ export const toPillars = (pillars: readonly PublicPillar[], ctx: MapContext): Pi
 		word: pillar.word,
 		title: pillar.title,
 		text: pillar.text,
-		...(pillar.image ? { image: toPhoto(pillar.image, ctx) } : { faces: true }),
+		...(pillar.image ? { image: toPhoto(pillar.image, ctx) } : {}),
 	}));
 
 export const toSocials = (socials: readonly PublicSocial[]): Social[] =>
 	socials.map((social) => ({
 		remote: slugify(social.platform) || 'link',
-		icon: platformIcon(social.platform),
 		label: social.label,
 		handle: social.handle,
 		href: social.url,
@@ -155,10 +153,3 @@ export const toSponsors = (sponsors: readonly PublicSponsor[], ctx: MapContext):
 		logo: toPhoto(sponsor.logo, ctx),
 		...(sponsor.url ? { href: sponsor.url } : {}),
 	}));
-
-const COUNT_WORDS: Record<Locale, string[]> = {
-	es: ['cero', 'una', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez', 'once', 'doce'],
-	en: ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'],
-};
-
-export const countWord = (count: number, locale: Locale = 'es'): string => COUNT_WORDS[locale][count] ?? String(count);

@@ -1,6 +1,6 @@
-// Live seats of the tickets (S5). The page is static, so how many seats are left is asked once to the admin's public
-// endpoint when the page loads. Pure and DOM-free: src/scripts/seats.ts paints what this returns. When the admin cannot
-// be reached nothing here invents a number: the tickets keep the capacity they were built with.
+// Live seats of the posters (S5). The page is static, so how many seats are left is asked once to the admin's public
+// endpoint when the page loads. Pure and DOM-free: src/scripts/posters.ts paints what this returns. When the admin cannot
+// be reached nothing here invents a number: the posters keep the capacity they were built with.
 
 export const SEATS_PATH = '/api/public/events/seats';
 
@@ -39,7 +39,7 @@ function toSeat(value: unknown): Seat | undefined {
 	};
 }
 
-// The events of an answer by slug. An event that does not match the contract is skipped (its ticket keeps its static
+// The events of an answer by slug. An event that does not match the contract is skipped (its poster keeps its static
 // capacity); an answer that is not the contract at all gives an empty map.
 export function parseSeats(body: unknown): Map<string, Seat> {
 	const events = typeof body === 'object' && body !== null ? (body as { events?: unknown }).events : undefined;
@@ -52,10 +52,11 @@ export function parseSeats(body: unknown): Map<string, Seat> {
 	return seats;
 }
 
-// What a ticket shows. `state` is the admin's decision (the server stays the authority on submit); the numbers are
+// What a poster shows. `state` is the admin's decision (the server stays the authority on submit); the numbers are
 // there only when the event has a capacity.
 export interface SeatView {
 	state: SeatStatus;
+	registered: number;
 	free?: number;
 	total?: number;
 	taken?: number;
@@ -64,12 +65,14 @@ export interface SeatView {
 }
 
 export function seatView(seat: Seat): SeatView {
-	// Closed: the seats left no longer mean anything, so the ticket shows the state alone.
-	if (seat.capacity === null || seat.status === 'closed') return { state: seat.status };
+	const { status: state, registered } = seat;
+	// Closed: the seats left no longer mean anything, so the poster shows the state alone.
+	if (seat.capacity === null || state === 'closed') return { state, registered };
 	const total = seat.capacity;
 	const taken = Math.min(seat.registered, total);
 	return {
-		state: seat.status,
+		state,
+		registered,
 		free: seat.seatsLeft ?? total - taken,
 		total,
 		taken,
@@ -80,7 +83,7 @@ export function seatView(seat: Seat): SeatView {
 const TIMEOUT_MS = 4000;
 
 // One GET, no credentials, short timeout. Undefined on any failure (network, status, body, or no usable event): the
-// caller then leaves the tickets as they were built.
+// caller then leaves the posters as they were built.
 export async function fetchSeats(
 	url: string,
 	{ fetcher = fetch, timeoutMs = TIMEOUT_MS }: { fetcher?: typeof fetch; timeoutMs?: number } = {},

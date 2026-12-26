@@ -20,14 +20,10 @@ export type { ActivityType, TimelineKind } from '../lib/admin-content/model';
 export const site: SiteCopy = {
 	name: 'ASO Computación',
 	tagline: 'Asociación Estudiantil de la carrera de Computación',
-	// The hero headline, one entry per line. `headlineAccent` is the line drawn with the red underline.
-	headline: ['Entérate de', 'lo que pasa en', 'Computación.'],
-	headlineAccent: 2,
-	// Caption that appears at the end of the Actividades opener, beside the branch.
-	heroCue: 'Baja por la rama: este es nuestro historial.',
+	// The hero headline, one entry per line.
+	headline: ['Computación', 'se arma', 'contigo.'],
 	description:
 		'Somos la asociación de estudiantes de Computación de la UNL: talleres, charlas y eventos, y tu voz ante la facultad.',
-	// Nosotros' statement when the admin sends no about text of its own (the admin's text always wins).
 	about: 'Representamos a quienes estudian Computación en la Universidad Nacional de Loja.',
 };
 
@@ -35,26 +31,7 @@ export const site: SiteCopy = {
 // data: change it here only.
 export const contactEmail = 'aso.computacion@gmail.com';
 
-// Nosotros statement: the about text (the admin's `about`, or the short fallback in `site.about`) set as a statement,
-// with the `accents` phrases in sky blue, plus a mono line of facts.
-export interface AboutStatement {
-	// Phrases of the about text painted in sky, wherever they appear (the admin's text included).
-	accents: string[];
-	facts: string;
-}
-
-export const aboutStatement: AboutStatement = {
-	accents: ['Computación', 'Universidad Nacional de Loja'],
-	facts: 'Organización estudiantil · ASO Computación – UNL',
-};
-
-// Nosotros: the title as two lines (the second the light counter-voice) and the line that opens the pillars.
-export const manifesto = {
-	lines: ['Somos la ASO', 'de Computación'],
-	intro: 'Estudiantes, comunidad y tu voz.',
-};
-
-// DEMO: the three pillars of the Nosotros stage (invented copy and demo photos). Shown only while the fallback snapshot has
+// DEMO: the three pillars of Nosotros (invented copy). Shown only while the fallback snapshot has
 // no pillars. Replace with the board's own words in the admin.
 export const demoPillars: Pillar[] = [
 	{
@@ -81,48 +58,52 @@ export const demoPillars: Pillar[] = [
 		word: 'APOYO',
 		title: 'Acompañamos',
 		text: 'Desde primer ciclo: que te sientas escuchado y apoyado desde el primer día.',
-		// Draws the isotype outline on the tile (a decorative layer, not a photo).
-		faces: true,
 		demo: true,
 	},
 ];
 
+// The links of the header. The home also has Actividades, FAQ and the socials, which the footer lists.
 export const navLinks = [
 	{ label: 'Inscripciones', href: '#inscripciones' },
-	{ label: 'Actividades', href: '#actividades' },
-	{ label: 'Novedades', href: '/novedades' },
 	{ label: 'Foro', href: '#foro' },
+	{ label: 'Novedades', href: '/novedades' },
 	{ label: 'Directiva', href: '#directiva' },
 ];
 
-// The three entries of the activity graph that are not events: they belong to the landing, not to the admin.
-export const timelineAnchors: { next: TimelineEntry; head: TimelineEntry; initial: TimelineEntry } = {
-	next: {
-		id: 'proxima-actividad',
-		kind: 'next',
-		stamp: 'Lo que sigue',
-		title: 'La próxima actividad se anuncia primero en Instagram',
-		description: 'Síguenos para enterarte en cuanto se publique.',
-		href: 'https://www.instagram.com/aso_computacion/',
-		hrefLabel: 'Abrir Instagram',
-	},
-	// The description is rewritten from the real board size (see compose.ts).
-	head: {
-		id: 'directiva-actual',
-		kind: 'head',
-		stamp: 'HEAD',
-		title: 'Directiva actual',
-		description: 'Siete integrantes representan hoy a los estudiantes de la carrera.',
-		href: '#directiva',
-		hrefLabel: 'Conocer a la directiva',
-	},
-	initial: {
-		id: 'fundacion',
-		kind: 'initial',
-		stamp: '2020',
-		title: 'Nace ASO Computación',
-		description: 'Se funda la asociación estudiantil de la carrera de Computación.',
-	},
+export const footerLinks = [
+	{ label: 'Inscripciones', href: '#inscripciones' },
+	{ label: 'Foro', href: '#foro' },
+	{ label: 'Actividades', href: '#actividades' },
+	{ label: 'Novedades', href: '/novedades' },
+	{ label: 'Preguntas', href: '#faq' },
+];
+
+// The story of the home: an idea becomes an activity. Illustrative, shown with the "Ejemplo" tag and without names.
+export interface StoryCopy {
+	// The idea as it is typed, one entry per line.
+	idea: string[];
+	// What others answer; the last one is the ASO's.
+	replies: string[];
+	// The date as its two big words, and the activity.
+	date: [string, string];
+	activity: string;
+	// The seats taken, in words, for who cannot see them.
+	seats: string;
+	// The short line of each beat.
+	beats: string[];
+}
+
+export const story: StoryCopy = {
+	idea: ['¿Y si', 'hacemos un', 'taller de Git?'],
+	replies: [
+		'Yo voy. Y si es en laboratorio, mejor.',
+		'Me sumo. Puedo ayudar con la parte de ramas.',
+		'Nos gusta. Buscamos laboratorio y abrimos inscripciones.',
+	],
+	date: ['18', 'feb'],
+	activity: 'Taller de Git y GitHub',
+	seats: '24 de 25 cupos ocupados.',
+	beats: ['Alguien lo propone.', 'Otros se suman.', 'Ya tiene fecha.', 'Solo faltas tú.', 'Aquí cabemos todos.'],
 };
 
 // DEMO: placeholder events (invented titles, dates and photos), shown only on the fallback path so the prototype looks
@@ -205,57 +186,44 @@ export const demoEvents: Omit<TimelineEntry, 'kind'>[] = [
 	},
 ];
 
-// DEMO: the "contribute" call to action (invented copy; the Instagram DM channel is real). The board has no open
-// seats, so this never invites people to join the ASO: it invites ideas, feedback and community. No statistics, no
-// certificates. The home hides the section while `demo` is true: once the board approves the words, set it to false.
-export const join = {
-	demo: true,
-	eyebrow: 'Participa',
-	headline: ['Tus ideas', 'también hacen', 'commit'],
-	lead: 'Cuéntanos qué cambiarías y ayúdanos a mejorar la carrera.',
-	// The caption over the photos of the band.
-	caption: '¡propón! ideas de todos los ciclos',
-	reasons: [
+// The forum section: what a student could say, one sentence per kind of thread the forum has, and the exchange it opens.
+// Illustrative, shown with the "Ejemplo" tag and without names. The forum itself lives on the admin's origin
+// (`/foro`, see ../lib/admin-content/forum.ts).
+export interface ForumVoice {
+	say: string;
+	ask: { title: string; text: string };
+	// Without an answer yet, the exchange invites the visitor to give it.
+	reply: { text: string; fromAso?: boolean } | { invite: string };
+}
+
+export const forum: { title: string; voices: ForumVoice[] } = {
+	title: 'Alguien ya pasó esa materia.',
+	voices: [
 		{
-			title: 'Propón un taller o una charla',
+			say: 'No entiendo un tema.',
+			ask: {
+				title: '¿Cómo practican recursividad?',
+				text: 'Entiendo los ejemplos de clase, pero cuando empiezo uno desde cero me pierdo. ¿Por dónde siguieron ustedes?',
+			},
+			reply: { text: 'Dibuja el árbol de llamadas en papel antes de escribir. A mí me cambió todo.' },
 		},
 		{
-			title: 'Cuéntanos qué mejorar en la carrera',
+			say: 'Busco equipo.',
+			ask: {
+				title: 'Busco equipo para la hackatón',
+				text: 'Somos dos y nos falta alguien que quiera encargarse de la interfaz.',
+			},
+			reply: { invite: '¿Te sumas?' },
 		},
 		{
-			title: 'Ayúdanos a difundir y participa',
-		},
-		{
-			title: 'Comparte lo que sabes con otros ciclos',
+			say: 'Tengo una idea.',
+			ask: {
+				title: '¿Y si hacemos un taller de Git?',
+				text: 'En el proyecto de grupo perdimos una tarde por un conflicto que nadie supo resolver. ¿Alguien más quiere aprenderlo bien?',
+			},
+			reply: { text: 'Nos gusta. Buscamos laboratorio y abrimos inscripciones.', fromAso: true },
 		},
 	],
-	cta: 'Envíanos tu idea',
-	// The activity tags under the photos (no photos of people here; board photos live only in Directiva).
-	tags: [
-		'#talleres',
-		'#charlas',
-		'#hackatones',
-		'#comunidad',
-		'#primer-ciclo',
-		'#todos-los-ciclos',
-		'#voz-estudiantil',
-		'#aprender-haciendo',
-	],
-};
-
-// The forum section. The forum itself lives on the admin's origin (`/foro`, see ../lib/admin-content/forum.ts); this is
-// its door on the landing: the call as three lines and the categories, named as the forum has them.
-export const forum = {
-	title: 'El foro de Computación',
-	// The heading, one line each; the second is the narrow, light counter-voice.
-	heading: ['Pregunta,', 'propón,', 'arma equipo'],
-	categories: ['General', 'Materias', 'Propuestas'],
-};
-
-// Section copy of the FAQ: the title as masked lines. The items come from the admin; `demoFaqItems` fills the section
-// while the fallback has none.
-export const faqCopy = {
-	title: ['Preguntas', 'frecuentes'],
 };
 
 // DEMO: frequently asked questions (invented answers; the Instagram DM channel is real).
@@ -294,110 +262,86 @@ export const demoFaqItems: FaqItem[] = [
 
 // English versions of the landing's own copy. Content from the admin (and the demo placeholders standing in for it)
 // stays in Spanish: only the landing's fixed words are translated.
-type Anchors = typeof timelineAnchors;
-
 export interface LandingCopy {
 	site: SiteCopy;
-	aboutStatement: AboutStatement;
-	manifesto: typeof manifesto;
 	navLinks: typeof navLinks;
-	timelineAnchors: Anchors;
-	join: typeof join;
+	footerLinks: typeof footerLinks;
+	story: StoryCopy;
 	forum: typeof forum;
-	faqCopy: typeof faqCopy;
 }
 
 const enCopy: LandingCopy = {
 	site: {
 		name: 'ASO Computación',
 		tagline: 'Student association of the Computer Science program',
-		headline: ['Keep up with', 'what is going on in', 'Computer Science.'],
-		headlineAccent: 2,
-		heroCue: 'Scroll down the branch: this is our history.',
+		headline: ['Computing', 'is built', 'with you.'],
 		description:
 			'We are the Computer Science student association at the UNL: workshops, talks and events, and your voice before the faculty.',
 		about: 'We represent the students of Computer Science at the Universidad Nacional de Loja.',
 	},
-	aboutStatement: {
-		// The admin's about text stays in Spanish, so its phrases are painted too.
-		accents: ['Computer Science', 'Computación', 'Universidad Nacional de Loja'],
-		facts: 'Student organization · ASO Computación – UNL',
-	},
-	manifesto: {
-		lines: ['We are the ASO', 'of Computer Science'],
-		intro: 'Students, community and your voice.',
-	},
 	navLinks: [
 		{ label: 'Sign-ups', href: '#inscripciones' },
-		{ label: 'Activities', href: '#actividades' },
-		{ label: 'News', href: '/novedades' },
 		{ label: 'Forum', href: '#foro' },
+		{ label: 'News', href: '/novedades' },
 		{ label: 'Board', href: '#directiva' },
 	],
-	timelineAnchors: {
-		next: {
-			...timelineAnchors.next,
-			stamp: 'Up next',
-			title: 'The next activity is announced first on Instagram',
-			description: 'Follow us to hear about it as soon as it is posted.',
-			hrefLabel: 'Open Instagram',
-		},
-		head: {
-			...timelineAnchors.head,
-			title: 'Current board',
-			description: 'Seven members represent the students of the program today.',
-			hrefLabel: 'Meet the board',
-		},
-		initial: {
-			...timelineAnchors.initial,
-			title: 'ASO Computación is born',
-			description: 'The student association of the Computer Science program is founded.',
-		},
-	},
-	join: {
-		...join,
-		headline: ['Your ideas', 'make a', 'commit too'],
-		eyebrow: 'Get involved',
-		lead: 'Tell us what you would change and help us improve the program.',
-		caption: 'pitch it! ideas from every semester',
-		reasons: [
-			{
-				title: 'Pitch a workshop or a talk',
-			},
-			{
-				title: 'Tell us what to improve in the program',
-			},
-			{
-				title: 'Help spread the word and take part',
-			},
-			{
-				title: 'Share what you know with other semesters',
-			},
+	footerLinks: [
+		{ label: 'Sign-ups', href: '#inscripciones' },
+		{ label: 'Forum', href: '#foro' },
+		{ label: 'Activities', href: '#actividades' },
+		{ label: 'News', href: '/novedades' },
+		{ label: 'Questions', href: '#faq' },
+	],
+	story: {
+		idea: ['What if', 'we ran a', 'Git workshop?'],
+		replies: [
+			"I'm in. A lab would be even better.",
+			'Count me in. I can help with the branches part.',
+			"We like it. We'll find a lab and open sign-ups.",
 		],
-		cta: 'Send us your idea',
-		tags: [
-			'#workshops',
-			'#talks',
-			'#hackathons',
-			'#community',
-			'#first-semester',
-			'#every-semester',
-			'#student-voice',
-			'#learn-by-doing',
+		date: ['Feb', '18'],
+		activity: 'Git and GitHub workshop',
+		seats: '24 of 25 spots taken.',
+		beats: [
+			'Someone has an idea.',
+			'Others join in.',
+			'Now it has a date.',
+			'All we need is you.',
+			'There is room for everyone.',
 		],
 	},
-	// The categories keep the forum's own names (the forum is in Spanish); what is translated is the words around them.
 	forum: {
-		...forum,
-		title: 'The Computer Science forum',
-		heading: ['Ask,', 'propose,', 'build a team'],
-	},
-	faqCopy: {
-		title: ['Common', 'questions'],
+		title: 'Someone already passed that class.',
+		voices: [
+			{
+				say: "I don't get a topic.",
+				ask: {
+					title: 'How do you practice recursion?',
+					text: 'I follow the examples in class, but when I start one from scratch I get lost. Where did you go from there?',
+				},
+				reply: { text: 'Draw the call tree on paper before you write anything. It changed everything for me.' },
+			},
+			{
+				say: 'I need a team.',
+				ask: {
+					title: 'Looking for a hackathon team',
+					text: 'There are two of us and we need someone who wants to take on the interface.',
+				},
+				reply: { invite: 'Are you in?' },
+			},
+			{
+				say: 'I have an idea.',
+				ask: {
+					title: 'What if we ran a Git workshop?',
+					text: 'On our group project we lost an afternoon to a conflict nobody knew how to solve. Anyone else want to learn it properly?',
+				},
+				reply: { text: "We like it. We'll find a lab and open sign-ups.", fromAso: true },
+			},
+		],
 	},
 };
 
 export const copy: Record<Locale, LandingCopy> = {
-	es: { site, aboutStatement, manifesto, navLinks, timelineAnchors, join, forum, faqCopy },
+	es: { site, navLinks, footerLinks, story, forum },
 	en: enCopy,
 };

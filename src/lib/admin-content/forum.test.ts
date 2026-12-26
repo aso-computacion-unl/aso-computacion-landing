@@ -35,8 +35,8 @@ describe('forumUrl', () => {
 });
 
 describe('eventsUrl', () => {
-	it('puts the list of events under the forum, on the admin origin', () => {
-		expect(eventsUrl('https://admin.example.test')).toBe('https://admin.example.test/foro/eventos');
+	it('puts the list of events at the registration route, on the admin origin', () => {
+		expect(eventsUrl('https://admin.example.test')).toBe('https://admin.example.test/inscripciones');
 	});
 
 	it('leaves the link out when the origin is unknown', () => {

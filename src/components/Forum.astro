@@ -1,117 +1,75 @@
 ---
-// The forum's door on the landing, a navy band in two columns (05 · Blanco y tinta): at the left the call («Pregunta, /
-// propón, / arma equipo») over the Google sign-in, at the right the forum's categories as cards over a photo, then the
-// ways to start a thread and to see every one. The forum itself lives on the admin's origin (`forum.url`, built in
-// src/data/content.ts); without a known admin origin the ways in are left out and the categories are plain text.
-import { Image } from 'astro:assets';
-import photo from '../assets/forum/lab-atardecer.jpg';
+// Foro: three sentences a student could say, one per kind of thread the forum has. Each opens an example of the exchange
+// it starts. The forum itself is on the admin's origin (`forum.url`, built in src/data/content.ts); without a known origin
+// the ways in are left out. Without JavaScript the three are open.
+import IsotypeWhite from '../assets/brand/isotype-white.svg';
 import { getContent } from '../data/content';
 import { toLocale } from '../i18n/locales';
 import { useTranslations } from '../i18n/ui';
+import Arms from './Arms.astro';
+import SectionHead from './SectionHead.astro';
 
 const locale = toLocale(Astro.currentLocale);
 const t = useTranslations(locale);
-const { forum } = getContent(locale);
+const { forum, site } = getContent(locale);
 ---
 
-<section id="foro" class="forum-sec" aria-labelledby="foro-title" data-forum>
-	<figure class="forum-photo" aria-hidden="true">
-		<Image src={photo} alt="" widths={[640, 960, 1344]} sizes="(min-width: 64rem) 50vw, 100vw" loading="lazy" />
-		<svg focusable="false">
-			<filter id="forum-grain">
-				<feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"></feTurbulence>
-				<feColorMatrix type="saturate" values="0"></feColorMatrix>
-			</filter>
-			<rect width="100%" height="100%" filter="url(#forum-grain)"></rect>
-		</svg>
-	</figure>
-
-	<div class="wrap forum-grid py-section">
-		<div class="forum-cta">
-			<div>
-				<p class="forum-eyebrow">
-					<span>{forum.title}</span>
-				</p>
-				<h2 class="forum-heading" id="foro-title">
-					{forum.heading.map((line, index) => (
-						<>
-							<span class:list={['forum-sl', { 'forum-lite': index === 1 }]}>{line}</span>{' '}
-						</>
-					))}
-				</h2>
-			</div>
-			<div class="forum-in">
-				{forum.url && (
-					<a class="forum-google" href={forum.url} target="_blank" rel="me noopener">
-						<svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
-							<path
-								fill="#EA4335"
-								d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"
-							></path>
-							<path
-								fill="#4285F4"
-								d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"
-							></path>
-							<path
-								fill="#FBBC05"
-								d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"
-							></path>
-							<path
-								fill="#34A853"
-								d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"
-							></path>
-						</svg>
-						{t('forum.signin.button')}
-						<span class="go" aria-hidden="true">
-							→
-						</span>
-						<span class="sr-only">{t('newTab')}</span>
-					</a>
-				)}
-				<p class="forum-note">
-					<b>{t('forum.signin.free')}</b> {t('forum.signin.note')}
-				</p>
-			</div>
-		</div>
-
-		<div class="forum-side">
-			<p class="forum-count">
-				<i aria-hidden="true"></i>
-				{t('forum.categories')}
-			</p>
-			<ul class="forum-list" aria-label={t('forum.categories')}>
-				{forum.categories.map((category) => (
-					<li>
-						{forum.url ? (
-							<a class="forum-link" href={forum.url} target="_blank" rel="me noopener">
-								<strong class="forum-title">{category}</strong>
-								<span class="forum-arrow" aria-hidden="true">
-									→
-								</span>
-								<span class="sr-only">{t('newTab')}</span>
-							</a>
-						) : (
-							<div class="forum-link">
-								<strong class="forum-title">{category}</strong>
-							</div>
-						)}
-					</li>
-				))}
-			</ul>
-			{forum.url && (
-				<p class="forum-more">
-					<a href={forum.url} target="_blank" rel="me noopener">
-						<span class="forum-more-text">{t('forum.new')}</span>
-						<span class="sr-only">{t('newTab')}</span>
-					</a>
-					<a href={forum.url} target="_blank" rel="me noopener">
-						<span class="forum-more-text">
-							{t('forum.seeAll')} <span aria-hidden="true">→</span>
-						</span>
-						<span class="sr-only">{t('newTab')}</span>
-					</a>
-				</p>
-			)}
-		</div>
+<section class="chapter forum" id="foro" data-ground="blue" aria-labelledby="foro-title">
+	<SectionHead
+		id="foro-title"
+		title={forum.title}
+		go={forum.url ? { href: forum.url, label: t('forum.go') } : undefined}
+	/>
+	<ul class="voices" data-voices>
+		{forum.voices.map(({ say, ask, reply }, index) => (
+			<li>
+				<div class="voice">
+					<h3 class="voice-say">{say}</h3>
+					<div class="voice-open" id={`voice-${index}`}>
+						<div class="exchange">
+							<article class="ask" data-ground="navy">
+								<p class="big">{ask.title}</p>
+								<p>{ask.text}</p>
+								<span class="tag">{t('example')}</span>
+							</article>
+							{'invite' in reply ? (
+								<div class="reply is-invite">
+									<p class="big">{reply.invite}</p>
+									{forum.url && (
+										<a class="btn" href={forum.url}>
+											{t('forum.reply')}
+										</a>
+									)}
+								</div>
+							) : (
+								<article class="reply" data-ground="paper">
+									<p class="reply-label">{t('forum.answer')}</p>
+									<p class="big">{reply.text}</p>
+									{reply.fromAso && (
+										<p class="reply-by">
+											<span class="avatar avatar-aso" aria-hidden="true">
+												<IsotypeWhite />
+											</span>
+											{site.name}
+										</p>
+									)}
+								</article>
+							)}
+							{forum.url && (
+								<div class="yours">
+									<a class="btn" href={forum.url}>
+										{t('forum.ask')}
+									</a>
+									<p>{t('forum.account')}</p>
+								</div>
+							)}
+						</div>
+					</div>
+				</div>
+			</li>
+		))}
+	</ul>
+	<div class="pair" data-pair="forum" aria-hidden="true">
+		<Arms tone="light" />
 	</div>
 </section>

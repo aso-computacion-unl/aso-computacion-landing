@@ -11,7 +11,6 @@ import { loadPublicContent } from '../lib/admin-content/load';
 import { loadPreviewContent, readPreviewConfig } from '../lib/admin-content/preview';
 import { shouldRetryLoad } from '../lib/admin-content/refresh';
 import { seatsUrl } from '../lib/registration/seats';
-import { chooseTickets } from '../lib/registration/tickets';
 import fallback from './fallback.json';
 import { demoEvents, demoFaqItems, demoPillars, copy } from './site';
 
@@ -52,7 +51,6 @@ function build(locale: Locale) {
 		baseline: {
 			site: landing.site,
 			navLinks: landing.navLinks,
-			anchors: landing.timelineAnchors,
 			demo: {
 				events: demoEvents,
 				pillars: demoPillars,
@@ -65,22 +63,24 @@ function build(locale: Locale) {
 		// True on a preview build: the layout adds the banner and noindex, and the site is never meant to be public.
 		preview: resolved.source === 'preview',
 		site: resolved.site,
-		// No ticket to show (nothing upcoming): no link to the section either.
-		navLinks: resolved.navLinks.filter(
-			(link) => link.href !== '#inscripciones' || chooseTickets(resolved.timeline).length > 0,
+		navLinks: resolved.navLinks,
+		// The footer lists the sections that are on the page.
+		footerLinks: landing.footerLinks.filter(
+			({ href }) =>
+				(href !== '#actividades' || resolved.timeline.some((entry) => entry.kind !== 'upcoming')) &&
+				(href !== '#faq' || resolved.faqItems.length > 0),
 		),
+		story: landing.story,
 		timeline: resolved.timeline,
-		nextEvent: resolved.nextEvent,
 		pillars: resolved.pillars,
 		forum: { ...landing.forum, url: forumLink },
 		// The admin's public seats endpoint, when its origin is known.
 		seatsUrl: seatsLink,
-		// The admin's list of every event and its sign-up: where the section's one button goes.
+		// The admin's list of every event and its sign-up: where the section's link goes.
 		eventsUrl: eventsLink,
-		faq: { ...landing.faqCopy, demo: resolved.faqIsDemo, items: resolved.faqItems, commands: resolved.faqCommands },
+		faq: { demo: resolved.faqIsDemo, items: resolved.faqItems, commands: resolved.faqCommands },
 		team: resolved.team,
 		socials: resolved.socials,
-		collagePhotos: resolved.collage,
 		news: resolved.news,
 		latestNews: resolved.latestNews,
 		impact: resolved.impact,
