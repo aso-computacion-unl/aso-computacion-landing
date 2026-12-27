@@ -7,10 +7,10 @@ Gracias por ayudar con el sitio de ASO Computación. Esta guía es para la direc
 | Quiero… | Dónde se hace | ¿Necesito Git? |
 |---|---|---|
 | Publicar un evento y abrir sus inscripciones, subir fotos, publicar una noticia, editar la FAQ (y sus comandos), la directiva, los pilares, los aliados o las redes | En el **panel de administración** (repo `aso-computacion-admin`). El sitio se reconstruye solo unos segundos después de guardar. | No |
-| Cambiar textos fijos (hero, manifiesto, menú, foro, sección de ideas), el diseño o el código | En **este repositorio**, con un Pull Request | Sí |
+| Cambiar textos fijos (portada, historia, menú, foro), el diseño o el código | En **este repositorio**, con un Pull Request | Sí |
 | Reportar un error o proponer una idea | Abriendo un **issue** en este repositorio | No |
 
-Las inscripciones y el foro se atienden en el panel, no en este sitio: aquí solo se muestran los boletos y se enlaza. Para entender cómo encajan las dos piezas, consulte la [arquitectura del sistema](https://github.com/aso-computacion-unl/aso-computacion-admin/blob/main/docs/ARQUITECTURA.md) y la [referencia técnica del sitio](docs/REFERENCIA.md).
+Las inscripciones y el foro se atienden en el panel, no en este sitio: aquí solo se muestran los afiches y se enlaza. Para entender cómo encajan las dos piezas, consulte la [arquitectura del sistema](https://github.com/aso-computacion-unl/aso-computacion-admin/blob/main/docs/ARQUITECTURA.md) y la [referencia técnica del sitio](docs/REFERENCIA.md).
 
 Si no sabe por dónde empezar, abra un issue y lo revisamos juntos.
 
@@ -89,24 +89,26 @@ Un mismo PR puede tocar varios roles; lea las secciones que le correspondan.
 
 ### Frontend
 
-Es el rol principal de este repositorio. El sitio usa **Astro**, **Tailwind 4** y TypeScript; el movimiento (GSAP y Lenis) se carga solo cuando hace falta.
+Es el rol principal de este repositorio. El sitio usa **Astro**, **Tailwind 4** y TypeScript; el movimiento (GSAP, three.js y Lenis) se carga solo cuando hace falta.
 
 | Dónde | Qué hay |
 |---|---|
 | `src/pages/` | Las rutas: inicio, novedades, la versión en inglés (`en/`) y el 404 |
 | `src/views/` | El armado de cada página (inicio, lista de novedades, noticia) |
-| `src/components/` | Las secciones y piezas de la página (`Hero`, `Faq`, `Board`, `Ticket`…) |
+| `src/components/` | Las secciones y piezas de la página (`Hero`, `Story`, `Poster`, `Board`…) |
 | `src/i18n/` | Los textos fijos en español e inglés (`ui.ts`) |
-| `src/styles/global.css` | Los tokens de diseño (colores y escala tipográfica) en el bloque `@theme` |
+| `src/styles/global.css` | Los tokens de diseño (colores y escala tipográfica) en el bloque `@theme`; los estilos de la portada están en `home.css` |
+| `src/lib/isotype/` | La geometría del isotipo y la historia de la portada, como funciones puras |
 | `src/lib/admin-content/` | La lectura y validación del contenido del panel |
 
 **Reglas prácticas:**
 
-- Use los tokens del tema (`text-body`, `text-ink`…) en lugar de tamaños o colores sueltos: hay tests que fijan la escala tipográfica.
+- Lea [DESIGN.md](DESIGN.md) antes de cambiar algo que se ve.
+- Use los tokens (`--text-body`, `--color-ink`…) y los fondos (`data-ground`) en lugar de tamaños o colores sueltos.
 - Un texto fijo nuevo va en español **y** en inglés, en `src/i18n/ui.ts`.
 - El contenido que edita la directiva (eventos, noticias, FAQ…) no se escribe aquí: llega del panel.
 - Las imágenes del contenido vienen de Cloudinary; no agregue imágenes de internet sin licencia.
-- Revise cada cambio en **390 px** y en escritorio, con movimiento reducido, en el tema claro y con el teclado (Tab).
+- Revise cada cambio en **390 px** y en escritorio, con movimiento reducido y con el teclado (Tab).
 - Si su cambio se ve, agregue capturas de antes y después en el PR.
 
 ### QA
@@ -115,7 +117,7 @@ QA no necesita escribir código para aportar: probar, reproducir y reportar bien
 
 **Probar y reportar:**
 
-- Pruebe el sitio publicado o su copia local, en celular y escritorio, en español e inglés y en los dos temas.
+- Pruebe el sitio publicado o su copia local, en celular y escritorio, en español e inglés.
 - Reporte cada error con la plantilla **Bug** de los issues: qué pasó, cómo se reproduce paso a paso, dispositivo y navegador, y capturas.
 - Si el error está en un dato (una fecha, una foto, un texto de evento), no es de este repositorio: avísele a la directiva para que lo corrija en el panel.
 - Para revisar un PR, bájelo (`gh pr checkout <número>`), pruébelo y comente lo que encontró.
