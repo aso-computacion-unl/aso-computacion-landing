@@ -765,14 +765,9 @@
 	background: var(--fill);
 }
 
-/* While the answer about the seats is on its way its room is kept, so nothing moves when it arrives. */
-.people [hidden] {
-	display: none;
-}
-
-.js .wall[data-seats='pending'] .people [data-wait] {
-	display: block;
-	visibility: hidden;
+/* While the answer about the seats is on its way the room of the bar is kept, so nothing moves when it arrives. */
+.js .wall[data-seats='pending'] .people[data-wait] {
+	padding-bottom: 16px;
 }
 
 .poster-do {

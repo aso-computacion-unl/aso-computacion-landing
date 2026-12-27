@@ -62,14 +62,14 @@ const ground = entry.type === 'taller' ? 'pale' : entry.type === 'charla' ? 'blu
 		)}
 		<div class="poster-step">
 			{registration && !closed && (
-				<div class="people" data-people>
+				<div class="people" data-people data-wait={capacity ? '' : undefined}>
 					<p class="people-left" data-left hidden={!capacity}>
 						{capacity && t(capacity.key, { n: capacity.n })}
 					</p>
-					<p class="people-in" data-in data-wait={capacity ? '' : undefined} hidden>
+					<p class="people-in" data-in hidden>
 						<b>0</b> <span>{t('seats.in.many')}</span>
 					</p>
-					<span class="people-bar" data-bar data-wait={capacity ? '' : undefined} aria-hidden="true" hidden>
+					<span class="people-bar" data-bar aria-hidden="true" hidden>
 						<i></i>
 					</span>
 				</div>

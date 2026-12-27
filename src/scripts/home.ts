@@ -47,15 +47,19 @@ function still() {
 	settle();
 }
 
-// The browser may know WebGL and still have no graphics to run it: asked before downloading three.js, which then takes
-// this same context (a canvas only has one).
-const hasGraphics = () =>
-	one('#mark') instanceof HTMLCanvasElement &&
-	(one('#mark') as HTMLCanvasElement).getContext('webgl2', {
+// The browser may have no WebGL, or draw it with the processor: about 3 frames per second, worse than the still page.
+// Asked before downloading three.js, which then takes this same context (a canvas only has one).
+function hasGraphics() {
+	const context = (one('#mark') as HTMLCanvasElement).getContext('webgl2', {
 		alpha: true,
 		antialias: true,
 		powerPreference: 'high-performance',
-	}) !== null;
+	});
+	if (!context) return false;
+	const info = context.getExtension('WEBGL_debug_renderer_info');
+	const renderer = String(context.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : context.RENDERER));
+	return !/swiftshader|llvmpipe|softpipe|basic render/i.test(renderer);
+}
 
 const plan = planMotion(readMotionEnv((query) => window.matchMedia(query)));
 if (plan.moves && root.classList.contains('moves')) {
