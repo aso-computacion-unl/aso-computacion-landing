@@ -89,6 +89,22 @@ for (const [width, height, step] of [
 	});
 }
 
+test('every line of the story fits a small phone, in both languages', async ({ page }) => {
+	await withGraphics(page);
+	await page.setViewportSize({ width: 320, height: 568 });
+	for (const path of ['/', '/en/']) {
+		await page.goto(path);
+		await moving(page);
+		const cut = await page.locator('.beat i').evaluateAll((lines) =>
+			lines
+				.map((line) => ({ text: line.textContent, box: line.getBoundingClientRect() }))
+				.filter(({ box }) => box.width === 0 || box.left < 0 || box.right > window.innerWidth)
+				.map(({ text }) => text),
+		);
+		expect(cut, path).toEqual([]);
+	}
+});
+
 test('the hero yields to someone who scrolls before the motion is ready', async ({ page }) => {
 	await withGraphics(page);
 	await page.goto('/');

@@ -642,7 +642,8 @@
    the same places: date, name, sentence, day and place, seats, button. The colour comes from the type. */
 .signups {
 	--u: clamp(0.46px, 0.036vw, 0.62px);
-	padding-block: clamp(20px, 1.7vw, 32px) clamp(28px, 2.4vw, 46px);
+	/* The right bracket ends inside the section: 73u under what it holds, and its volume. */
+	padding-block: clamp(20px, 1.7vw, 32px) max(28px, 84 * var(--u));
 }
 
 .signups .head {
@@ -1447,6 +1448,11 @@ li:first-child > .news-story .news-name {
 }
 
 /* ---- Directiva ---- The portraits step along both diagonals of the mark and meet at the president. */
+.board {
+	/* A role such as "Vicepresidente" may pass its narrow column on a phone, never the page. */
+	overflow-x: clip;
+}
+
 .board h2 {
 	position: absolute;
 	max-width: 5em;
@@ -1465,7 +1471,6 @@ li:first-child > .news-story .news-name {
 	grid-row: 1;
 	grid-column: var(--column);
 	padding-top: calc(var(--step) * (var(--w) + var(--gap)) / 2);
-	overflow-wrap: anywhere;
 }
 
 .portrait {
@@ -1831,7 +1836,7 @@ li:first-child > .news-story .news-name {
 
 	.signups {
 		--u: 0.37px;
-		padding: 12px 20px 28px;
+		padding: 12px 20px 32px;
 	}
 
 	.signups .head {

@@ -307,7 +307,7 @@ const enCopy: LandingCopy = {
 			'Others join in.',
 			'Now it has a date.',
 			'All we need is you.',
-			'There is room for everyone.',
+			'Room for everyone.',
 		],
 	},
 	forum: {
