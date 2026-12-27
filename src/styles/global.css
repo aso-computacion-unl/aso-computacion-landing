@@ -32,7 +32,7 @@
 	--color-mark: #062e5f;
 	--color-sky: #2bb2e4;
 	--color-signal: #a61b1b;
-	/* The lighter blue of what is not chosen, on blue (4.6:1). */
+	/* The lighter blue of what is not chosen, on blue (4.4:1): only for the large sentences of the forum. */
 	--color-blue-soft: #a9bffa;
 	/* Text on light grounds. */
 	--color-ink: #0b2a6f;

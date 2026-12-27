@@ -84,6 +84,8 @@ if (plan.moves && root.classList.contains('moves')) {
 	signs.forEach((sign) => window.addEventListener(sign, load, { passive: true }));
 	// With the first sign of life, or once the hero has come in (home.css) and the browser has nothing else to do.
 	const idle = async () => {
+		// The page may finish loading before its first paint, when nothing has started to come in yet.
+		await new Promise((painted) => requestAnimationFrame(() => requestAnimationFrame(painted)));
 		await Promise.allSettled(
 			document
 				.getAnimations()

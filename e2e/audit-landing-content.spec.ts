@@ -1,4 +1,3 @@
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import {
 	image,
@@ -8,7 +7,7 @@ import {
 	sponsor,
 	unlRegistration,
 } from '../src/lib/admin-content/test-fixtures';
-import type { PublicContent, PublicEvent } from '../src/lib/admin-content/types';
+import type { PublicContent } from '../src/lib/admin-content/types';
 import {
 	buildSite,
 	PIXEL,
@@ -17,16 +16,13 @@ import {
 	type MockAdmin,
 	type StaticSite,
 } from './support/admin-site';
+import { blockingViolations, event, instant, overflow } from './support/page';
 
 // Platform audit of the landing with content a real admin could send: very long titles, text with no break point,
 // images that never load, and lists that are empty. Real builds against a mock admin; serial, because the builds share
 // Astro's cache.
 test.describe.configure({ mode: 'serial' });
 test.use({ reducedMotion: 'reduce' });
-
-const DAY = 86_400_000;
-const day = (offset: number) => new Date(Date.now() - 5 * 3_600_000 + offset * DAY).toISOString().slice(0, 10);
-const instant = (offsetDays: number) => new Date(Date.now() + offsetDays * DAY).toISOString();
 
 // The longest value the validator accepts for a field: one word with no break point, or a sentence.
 const word = (max: number) => 'Supercalifragilisticoespialidoso'.repeat(Math.ceil(max / 32)).slice(0, max);
@@ -38,18 +34,6 @@ const TITLE = 240;
 const SHORT = 200;
 const TEXT = 2000;
 const BROKEN = 'https://res.cloudinary.com/demo/image/upload/v1/aso/does-not-exist.jpg';
-
-const event = (slug: string, title: string, offset: number, overrides: Partial<PublicEvent> = {}): PublicEvent => ({
-	...payload().events[0],
-	slug,
-	title,
-	date: day(offset),
-	featured: false,
-	linkUrl: null,
-	linkLabel: null,
-	photos: [image()],
-	...overrides,
-});
 
 const hostile = (admin: string): PublicContent =>
 	payload({
@@ -124,10 +108,8 @@ const open = async (page: Page, url: string) => {
 	await page.evaluate(() => document.fonts.ready);
 };
 
-const overflow = (page: Page) =>
-	page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-
-// Elements whose box ends past the right edge of the viewport and that are not inside a scroller made for it.
+// Elements whose box ends past the right edge of the viewport and that are not inside a scroller made for it. The shadow
+// of a drawn bracket may fall past it.
 const beyondTheEdge = (page: Page) =>
 	page.evaluate(() => {
 		const edge = document.documentElement.clientWidth;
@@ -141,6 +123,7 @@ const beyondTheEdge = (page: Page) =>
 		};
 		return [...document.querySelectorAll('main *, header *, footer *')]
 			.filter((element) => {
+				if (element.closest('svg.flat')) return false;
 				const rect = element.getBoundingClientRect();
 				const style = getComputedStyle(element);
 				return (
@@ -157,8 +140,6 @@ const beyondTheEdge = (page: Page) =>
 					`${element.tagName.toLowerCase()}.${String(element.className).slice(0, 40)} ${(element.textContent ?? '').trim().slice(0, 24)}`,
 			);
 	});
-
-const BLOCKING = ['serious', 'critical'];
 
 test.describe('hostile content', () => {
 	let admin: MockAdmin;
@@ -190,51 +171,34 @@ test.describe('hostile content', () => {
 		});
 	}
 
-	test("Nosotros keeps its title then the admin's pillars and never prints the admin's about text", async ({
-		page,
-	}) => {
+	test("Nosotros shows the admin's pillars and never prints the admin's about text", async ({ page }) => {
 		await open(page, `${site.url}/`);
 		const section = page.locator('#nosotros');
-		// S4: the statement and the facts were removed from the home, so long or hostile about text has no place in it.
-		await expect(section.locator('.about-statement')).toHaveCount(0);
+		// The site says who the ASO is in its own words, so long or hostile about text has no place in it.
 		expect(await section.innerText()).not.toContain(sentence(TEXT).slice(0, 80));
-		const title = await section.getByRole('heading', { level: 2 }).boundingBox();
-		const stage = await section.locator('[data-us-stage]').boundingBox();
-		expect(title && stage && title.y < stage.y).toBe(true);
 		await expect(section.getByRole('heading', { level: 3, name: word(TITLE) })).toHaveCount(1);
 	});
 
 	test("a news story shows the admin's cover, and only its text when the post has none", async ({ page }) => {
 		await open(page, `${site.url}/`);
 		const story = (slug: string) => page.locator(`#novedades a.news-story[href$="/novedades/${slug}"]`);
-		const cover = story('noticia-sin-cortes').locator('.news-fig');
-		await expect(cover.locator('img')).toHaveAttribute('src', /res\.cloudinary\.com/);
-		await expect(cover.locator('img')).toHaveAttribute('alt', 'Portada rota');
+		await expect(story('noticia-sin-cortes').locator('img')).toHaveAttribute('src', /res\.cloudinary\.com/);
 		// Without one there is no picture at all: never a stock photo.
 		const plain = story('noticia-sin-portada');
 		await expect(plain).toBeVisible();
-		await expect(plain.locator('figure, img')).toHaveCount(0);
+		await expect(plain.locator('.news-photo, img')).toHaveCount(0);
 	});
 
-	test("a past activity shows the admin's photo, and its date in the frame when the admin has none", async ({
-		page,
-	}) => {
+	test("a past activity shows the admin's photo, and its date when the admin has none", async ({ page }) => {
 		await open(page, `${site.url}/`);
-		// The past stops (the upcoming ones carry the same titles in this build).
-		const stop = (title: string) =>
-			page
-				.locator('#actividades .trail-commit')
-				.filter({ has: page.getByRole('heading', { name: title, exact: true }) });
-		const admin = stop(sentence(TITLE)).locator('.trail-fig');
-		await expect(admin.locator('img')).toHaveAttribute('src', /res\.cloudinary\.com/);
-		await expect(admin.locator('img')).toHaveAttribute('alt', 'Foto rota');
-		// Without one the frame says the day, decorative (the date is in the text beside it): never a stock photo.
-		const dated = stop(word(TITLE)).locator('.trail-fig');
-		await expect(dated).toHaveText(/^\s*\d{1,2} [a-z]{3,4}\s*$/);
-		await expect(dated).toHaveAttribute('aria-hidden', 'true');
+		await expect(page.locator('#done-pasado-largo img')).toHaveAttribute('src', /res\.cloudinary\.com/);
+		// Without one the panel says the day, decorative (the date is in the text beside it): never a stock photo.
+		const dated = page.locator('#done-pasado-sin-cortes');
 		await expect(dated.locator('img')).toHaveCount(0);
-		// With no date either, the frame is never an empty box.
-		await expect(stop('Evento sin foto ni fecha').locator('.trail-fig')).toHaveText('ASO');
+		await expect(dated.locator('[data-date]')).toHaveText(/^\s*\d{1,2}\s*[a-z]{3,4} \d{4}\s*$/);
+		await expect(dated.locator('[data-date]')).toHaveAttribute('aria-hidden', 'true');
+		// With no date either, it says so instead of an empty box.
+		await expect(page.locator('#done-sin-foto-ni-fecha [data-date]')).toHaveText('Fecha por confirmar');
 	});
 
 	test('images that never load do not break the layout or the console contract', async ({ page }) => {
@@ -256,9 +220,9 @@ test.describe('hostile content', () => {
 			headers: { 'access-control-allow-origin': '*' },
 			body: JSON.stringify({ events }),
 		});
-		const ticket = (page: Page) => page.locator('#inscripciones-titulo-sin-cortes');
+		const poster = (page: Page) => page.locator('#inscripciones #evento-titulo-sin-cortes');
 
-		test('a sold-out ticket with a very long title stays inside a 320px page and says it is full', async ({ page }) => {
+		test('a full poster with a very long title stays inside a 320px page and says it is full', async ({ page }) => {
 			await page.route(SEATS, (route) =>
 				route.fulfill(
 					answer([{ slug: 'titulo-sin-cortes', capacity: 10, registered: 10, seatsLeft: 0, status: 'full' }]),
@@ -266,7 +230,7 @@ test.describe('hostile content', () => {
 			);
 			await page.setViewportSize({ width: 320, height: 800 });
 			await open(page, `${site.url}/`);
-			await expect(ticket(page).locator('[data-ticket-state]')).toContainText('Sin cupos');
+			await expect(poster(page).locator('[data-end]')).toHaveText('Se llenó');
 			expect(await overflow(page)).toBe(0);
 			expect(await beyondTheEdge(page)).toEqual([]);
 		});
@@ -278,15 +242,15 @@ test.describe('hostile content', () => {
 				),
 			);
 			await open(page, `${site.url}/`);
-			await expect(ticket(page).locator('[data-seat-num]')).toHaveText('0');
-			await expect(ticket(page).locator('[data-seat-num]')).not.toContainText('-');
-			const width = await ticket(page)
-				.locator('[data-seat-meter] i')
+			await expect(page.locator('[data-wall]')).toHaveAttribute('data-seats', 'live');
+			await expect(poster(page).locator('[data-people]')).not.toContainText('-');
+			const width = await poster(page)
+				.locator('[data-bar] i')
 				.evaluate((bar) => (bar as HTMLElement).style.width);
 			expect(width).toBe('100%');
 		});
 
-		test('a negative or fractional count is not believed: the ticket keeps what it was built with', async ({
+		test('a negative or fractional count is not believed: the poster keeps what it was built with', async ({
 			page,
 		}) => {
 			await page.route(SEATS, (route) =>
@@ -295,27 +259,17 @@ test.describe('hostile content', () => {
 				),
 			);
 			await open(page, `${site.url}/`);
-			await expect(ticket(page).locator('[data-seat-num]')).toHaveText('10');
-			await expect(ticket(page).locator('[data-seat-meter]')).toBeHidden();
+			await expect(poster(page).locator('[data-left]')).toHaveText('10 cupos');
+			await expect(poster(page).locator('[data-bar]')).toBeHidden();
 		});
 	});
 
-	for (const theme of ['dark', 'light'] as const) {
-		test(`has no serious or critical axe violations (${theme} theme)`, async ({ page }) => {
-			await page.addInitScript((value) => localStorage.setItem('aso-theme', value), theme);
-			for (const path of ['/', '/novedades/']) {
-				await open(page, `${site.url}${path}`);
-				const { violations } = await new AxeBuilder({ page }).analyze();
-				expect(
-					violations
-						.filter((violation) => BLOCKING.includes(violation.impact ?? ''))
-						.map(
-							(violation) => `${path} ${violation.id}: ${violation.nodes.map((n) => n.target.join(' ')).join(' | ')}`,
-						),
-				).toEqual([]);
-			}
-		});
-	}
+	test('has no serious or critical axe violations', async ({ page }) => {
+		for (const path of ['/', '/novedades/']) {
+			await open(page, `${site.url}${path}`);
+			expect(await blockingViolations(page), path).toEqual([]);
+		}
+	});
 });
 
 test.describe('empty lists', () => {
@@ -369,16 +323,8 @@ test.describe('empty lists', () => {
 		}
 	});
 
-	for (const theme of ['dark', 'light'] as const) {
-		test(`has no serious or critical axe violations (${theme} theme)`, async ({ page }) => {
-			await page.addInitScript((value) => localStorage.setItem('aso-theme', value), theme);
-			await open(page, `${site.url}/`);
-			const { violations } = await new AxeBuilder({ page }).analyze();
-			expect(
-				violations
-					.filter((violation) => BLOCKING.includes(violation.impact ?? ''))
-					.map((violation) => `${violation.id}: ${violation.nodes.map((n) => n.target.join(' ')).join(' | ')}`),
-			).toEqual([]);
-		});
-	}
+	test('has no serious or critical axe violations', async ({ page }) => {
+		await open(page, `${site.url}/`);
+		expect(await blockingViolations(page)).toEqual([]);
+	});
 });

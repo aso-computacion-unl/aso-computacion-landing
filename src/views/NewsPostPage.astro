@@ -124,5 +124,11 @@ const shareImage = item.cover && isRemote(item.cover) ? deliveryUrl(item.cover.s
 		.post-text {
 			grid-template-columns: minmax(0, 38em) minmax(0, 1fr);
 		}
+
+		/* The way to share stays beside the text while it is read. */
+		.post-text > :global([data-share]) {
+			position: sticky;
+			top: calc(var(--nav) + 24px);
+		}
 	}
 </style>

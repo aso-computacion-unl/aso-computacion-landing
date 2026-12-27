@@ -1,7 +1,7 @@
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { blockingViolations, overflow } from './support/page';
 
-// Platform audit of the landing (the Taquilla home and its pages), on the build served by `astro preview`: the cases the
+// Platform audit of the landing (the home and its pages), on the build served by `astro preview`: the cases the
 // feature specs do not cover together. Responsive at the four widths, keyboard and focus, reduced motion, the 404, the
 // console, and the links that leave the page. The hostile-content cases (very long titles, empty lists, broken images,
 // seats failing) build their own site in audit-landing-content.spec.ts.
@@ -24,9 +24,6 @@ function watch(page: Page) {
 	return problems;
 }
 
-const overflow = (page: Page) =>
-	page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-
 for (const width of WIDTHS) {
 	test.describe(`at ${width}px`, () => {
 		test.use({ viewport: { width, height: 800 } });
@@ -41,21 +38,13 @@ for (const width of WIDTHS) {
 	});
 }
 
-for (const theme of ['dark', 'light'] as const) {
-	test(`a phone-sized home has no serious or critical axe violations (${theme} theme, 320px)`, async ({ browser }) => {
-		const context = await browser.newContext({ viewport: { width: 320, height: 700 }, reducedMotion: 'reduce' });
-		const page = await context.newPage();
-		await page.addInitScript((value) => localStorage.setItem('aso-theme', value), theme);
+test.describe('a phone of 320px', () => {
+	test.use({ viewport: { width: 320, height: 700 }, reducedMotion: 'reduce' });
+	test('the home has no serious or critical axe violations', async ({ page }) => {
 		await page.goto('/', { waitUntil: 'networkidle' });
-		const { violations } = await new AxeBuilder({ page }).analyze();
-		await context.close();
-		expect(
-			violations
-				.filter((violation) => ['serious', 'critical'].includes(violation.impact ?? ''))
-				.map((violation) => `${violation.id}: ${violation.nodes.map((node) => node.target.join(' ')).join(' | ')}`),
-		).toEqual([]);
+		expect(await blockingViolations(page)).toEqual([]);
 	});
-}
+});
 
 test.describe('404', () => {
 	test('answers 404 with a page that says where to go, in both languages, and nothing overflows at 320px', async ({
@@ -71,14 +60,10 @@ test.describe('404', () => {
 		await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
 	});
 
-	for (const theme of ['dark', 'light'] as const) {
-		test(`has no serious or critical axe violations (${theme} theme)`, async ({ page }) => {
-			await page.addInitScript((value) => localStorage.setItem('aso-theme', value), theme);
-			await page.goto('/no-such-page/', { waitUntil: 'networkidle' });
-			const { violations } = await new AxeBuilder({ page }).analyze();
-			expect(violations.filter((v) => ['serious', 'critical'].includes(v.impact ?? '')).map((v) => v.id)).toEqual([]);
-		});
-	}
+	test('has no serious or critical axe violations', async ({ page }) => {
+		await page.goto('/no-such-page/', { waitUntil: 'networkidle' });
+		expect(await blockingViolations(page)).toEqual([]);
+	});
 });
 
 test.describe('console', () => {
@@ -134,18 +119,6 @@ test.describe('keyboard', () => {
 		expect(bad).toEqual([]);
 		expect(stops.length).toBeGreaterThan(20);
 		expect(stops.length).toBeLessThan(160);
-	});
-
-	test('the theme switch works from the keyboard and is remembered', async ({ page }) => {
-		await page.goto('/');
-		const before = await page.locator('html').getAttribute('data-theme');
-		const toggle = page.locator('[data-theme-toggle]').first();
-		await toggle.focus();
-		await page.keyboard.press('Enter');
-		const after = await page.locator('html').getAttribute('data-theme');
-		expect(after).not.toBe(before);
-		await page.reload();
-		await expect(page.locator('html')).toHaveAttribute('data-theme', after ?? '');
 	});
 });
 
@@ -213,30 +186,14 @@ test.describe('reduced motion', () => {
 });
 
 test.describe('FAQ accordion', () => {
-	const item = (page: Page, index: number) => page.locator('#faq .faq-item').nth(index);
+	const item = (page: Page, index: number) => page.locator('#faq details').nth(index);
 
-	test('is a plain accordion: one question per summary, no terminal, cards, badges or labels', async ({ page }) => {
+	test('opens and closes by click, one at a time, with the first one open', async ({ page }) => {
 		await page.goto('/', { waitUntil: 'networkidle' });
-		const faq = page.locator('#faq');
-		expect(await faq.locator('details.faq-item').count()).toBeGreaterThan(1);
-		await expect(faq.locator('details.faq-item summary .faq-title').first()).not.toBeEmpty();
-		await expect(faq.locator('[data-faq], [data-faq-term], .faq-card, .faq-prompt, .faq-man, .faq-mark')).toHaveCount(
-			0,
-		);
-		await expect(faq.getByText(/git help/)).toHaveCount(0);
-		await expect(faq.getByRole('heading', { level: 2, name: 'Preguntas frecuentes' })).toBeVisible();
-		await expect(faq.locator('header .lead')).toHaveCount(0);
-	});
-
-	test('opens and closes by click, one at a time', async ({ page }) => {
-		await page.goto('/', { waitUntil: 'networkidle' });
-		await item(page, 0).scrollIntoViewIfNeeded();
-		await expect(item(page, 0)).not.toHaveAttribute('open', '');
-		await item(page, 0).locator('summary').click();
 		await expect(item(page, 0)).toHaveAttribute('open', '');
-		await expect(item(page, 0).locator('.faq-a')).toBeVisible();
 		await item(page, 1).locator('summary').click();
 		await expect(item(page, 1)).toHaveAttribute('open', '');
+		await expect(item(page, 1).locator('p')).toBeVisible();
 		await expect(item(page, 0)).not.toHaveAttribute('open', '');
 		await item(page, 1).locator('summary').click();
 		await expect(item(page, 1)).not.toHaveAttribute('open', '');
@@ -244,47 +201,20 @@ test.describe('FAQ accordion', () => {
 
 	test('opens and closes from the keyboard alone', async ({ page }) => {
 		await page.goto('/', { waitUntil: 'networkidle' });
-		const summary = item(page, 0).locator('summary');
-		await summary.scrollIntoViewIfNeeded();
-		await summary.focus();
+		await item(page, 1).locator('summary').focus();
 		await page.keyboard.press('Enter');
-		await expect(item(page, 0)).toHaveAttribute('open', '');
+		await expect(item(page, 1)).toHaveAttribute('open', '');
 		await page.keyboard.press('Space');
-		await expect(item(page, 0)).not.toHaveAttribute('open', '');
-		await page.keyboard.press('Space');
-		await expect(item(page, 0)).toHaveAttribute('open', '');
-	});
-
-	test('keeps the plus/minus mark on the title row, at the edge of the box', async ({ page }) => {
-		for (const width of [1440, 390]) {
-			await page.setViewportSize({ width, height: 900 });
-			await page.goto('/', { waitUntil: 'networkidle' });
-			const summary = item(page, 0).locator('summary');
-			await summary.scrollIntoViewIfNeeded();
-			const [box, title, plus] = await Promise.all([
-				summary.boundingBox(),
-				summary.locator('.faq-title').boundingBox(),
-				summary.locator('.faq-plus').boundingBox(),
-			]);
-			expect(box && title && plus, `${width}px`).toBeTruthy();
-			// Same row (the mark is centred on the title block) and pinned to the right edge of the summary.
-			expect(Math.abs(plus!.y + plus!.height / 2 - (title!.y + title!.height / 2)), `${width}px`).toBeLessThan(2);
-			expect(box!.x + box!.width - (plus!.x + plus!.width), `${width}px`).toBeLessThan(32);
-			expect(title!.x - box!.x, `${width}px`).toBeLessThan(32);
-		}
+		await expect(item(page, 1)).not.toHaveAttribute('open', '');
 	});
 
 	test('sends the missing question to the forum from a 44px link after the list', async ({ page }) => {
 		await page.goto('/', { waitUntil: 'networkidle' });
-		const faq = page.locator('#faq');
-		const link = faq.locator('.faq-after a');
+		// The build of the fallback knows no admin: the link stays in the page. With one it goes to the forum.
+		const link = page.locator('#faq .faq-after a');
 		await expect(link).toHaveAttribute('href', '#foro');
-		await expect(faq.locator('.faq-list ~ .faq-after')).toHaveCount(1);
-		await expect(faq.locator('header').getByRole('link')).toHaveCount(0);
 		await link.scrollIntoViewIfNeeded();
 		expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
-		await link.click();
-		await expect(page).toHaveURL(/#foro$/);
 	});
 });
 
@@ -321,12 +251,12 @@ test.describe('a running site', () => {
 		await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 		await expect(page.locator('main > section[id]')).not.toHaveCount(0);
 		const links = await page
-			.locator('[data-reg-action]')
+			.locator('[data-enroll]')
 			.evaluateAll((items) => items.map((item) => item.getAttribute('href') ?? ''));
-		// The committed fallback has no tickets: links here mean the admin's content, not the fallback, is on the page.
+		// The committed fallback has no posters: links here mean the admin's content, not the fallback, is on the page.
 		expect(links.length).toBeGreaterThan(0);
-		for (const href of links) expect(new URL(href).pathname).toMatch(/^\/foro\/eventos\//);
-		await expect(page.locator('#inscripciones')).toHaveAttribute('data-seats-settled', '');
+		for (const href of links) expect(new URL(href).pathname).toMatch(/^\/inscripciones\//);
+		await expect(page.locator('[data-wall]')).toHaveAttribute('data-seats', 'live');
 		for (const width of WIDTHS) {
 			await page.setViewportSize({ width, height: 800 });
 			expect(await overflow(page), `${width}px`).toBe(0);

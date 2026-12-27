@@ -6,7 +6,7 @@ import { expect, test } from '@playwright/test';
 import { image, payload } from '../src/lib/admin-content/test-fixtures';
 
 // The dev server from a cold start. "The landing does not work" was a dev server that started while the admin answered
-// 404: it kept the committed fallback (demo cards, no tickets, no news) for as long as it ran, even after the admin was
+// 404: it kept the committed fallback (demo cards, no posters, no news) for as long as it ran, even after the admin was
 // back. Here the admin is down when the server starts and comes up afterwards.
 test.describe.configure({ mode: 'serial' });
 
@@ -88,6 +88,6 @@ test.describe('dev server started while the admin is down', () => {
 				{ timeout: 30_000, intervals: [1000] },
 			)
 			.toBeGreaterThan(0);
-		await expect(page.locator('[data-reg-action], .tk').first()).toBeVisible();
+		await expect(page.locator('#inscripciones .poster').first()).toBeVisible();
 	});
 });
