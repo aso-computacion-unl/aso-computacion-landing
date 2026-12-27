@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { activityTypes } from '../lib/admin-content/model';
-import { dictionaries, typeLabel, useTranslations } from './ui';
+import { dictionaries, useTranslations } from './ui';
 
 describe('ui dictionaries', () => {
 	it('has the same keys in Spanish and English, with no empty value', () => {
@@ -22,35 +21,17 @@ describe('editorial sections copy', () => {
 	it('names the calendar link for what it does and keeps ".ics" for the title', () => {
 		for (const locale of ['es', 'en'] as const) {
 			const t = useTranslations(locale);
-			expect(t('ticket.calendar')).not.toMatch(/ics/i);
-			expect(t('ticket.calendarApps')).toBe('Google · Apple · Outlook');
-			expect(t('ticket.calendarTitle')).toContain('.ics');
+			expect(t('poster.calendar')).not.toMatch(/ics/i);
+			expect(t('poster.calendarTitle')).toContain('.ics');
 		}
-		expect(useTranslations('es')('ticket.calendar')).toBe('Guardar en mi calendario');
-		expect(useTranslations('en')('ticket.calendar')).toBe('Save to my calendar');
+		expect(useTranslations('es')('poster.calendar')).toBe('Guardar en mi calendario');
+		expect(useTranslations('en')('poster.calendar')).toBe('Save to my calendar');
 	});
 });
 
 describe('useTranslations', () => {
 	it('looks a key up in the locale and fills the placeholders', () => {
-		expect(useTranslations('es')('activities.branch', { title: 'Hackatón' })).toBe('Actividades de Hackatón');
-		expect(useTranslations('en')('activities.branch', { title: 'Hackatón' })).toBe('Activities of Hackatón');
-	});
-});
-
-describe('typeLabel', () => {
-	it('keeps the Spanish slug and translates it for English', () => {
-		expect(typeLabel('es', 'taller')).toBe('taller');
-		expect(typeLabel('en', 'taller')).toBe('workshop');
-		expect(typeLabel('en', 'charla')).toBe('talk');
-		expect(typeLabel('en', 'evento')).toBe('event');
-	});
-
-	it('knows every activity type', () => {
-		for (const type of activityTypes) expect(Object.keys(dictionaries.en)).toContain(`type.${type}`);
-	});
-
-	it('falls back to the raw value for an unknown type', () => {
-		expect(typeLabel('en', 'otro')).toBe('otro');
+		expect(useTranslations('es')('nav.home', { name: 'ASO' })).toBe('ASO, inicio');
+		expect(useTranslations('en')('nav.home', { name: 'ASO' })).toBe('ASO, home');
 	});
 });

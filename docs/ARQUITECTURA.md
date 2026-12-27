@@ -1,6 +1,6 @@
-> Arquitectura de la landing en diagramas: de dónde sale el contenido, cómo se publica, el mapa de la página, el movimiento,
-> el camino a la inscripción y el sistema visual. Para empezar, lea el [README](../README.md); el detalle de cada regla está
-> en la [referencia técnica](REFERENCIA.md).
+> Arquitectura de la landing en diagramas: de dónde sale el contenido, cómo se publica, el mapa de la página, el movimiento
+> y el camino a la inscripción. Para empezar, lea el [README](../README.md); el detalle de cada regla está
+> en la [referencia técnica](REFERENCIA.md); cómo se ve y por qué, en [DESIGN.md](../DESIGN.md).
 
 # Landing architecture
 
@@ -18,10 +18,9 @@ admin repository.
 | [System at a glance](#system-at-a-glance) | The three parties and what travels between them |
 | [Content flow](#content-flow) | From `GET /api/public/content` to static pages, the fallback and the photos |
 | [Build and deploy](#build-and-deploy) | CI, Cloudflare Pages and the three build triggers |
-| [The home page map](#the-home-page-map) | The intro, the section order, which sections hide, the next-activity bar, the header and its scroll-spy |
-| [Motion](#motion) | How the page stays visible while motion loads, the intro before the hero, the two pins, and when it stays still |
+| [The home page map](#the-home-page-map) | The section order, which sections hide, the header and the inner pages |
+| [Motion](#motion) | What loads and when, the story, the 3D mark, and when the page stays still |
 | [Registration path](#registration-path) | How a visitor gets from the landing to the admin's sign-up page |
-| [Visual system](#visual-system) | Colour roles, themes and fonts |
 
 ## System at a glance
 
@@ -48,7 +47,7 @@ flowchart LR
 ```
 
 Nothing in this repository runs at request time. The only request-time code is the browser script that asks for the
-seats (`src/scripts/seats.ts`); the dev-only middleware (`src/middleware.ts`) never runs in a build.
+seats (`src/scripts/posters.ts`); the dev-only middleware (`src/middleware.ts`) never runs in a build.
 
 ## Content flow
 
@@ -93,12 +92,13 @@ shows. The landing never puts a stock photo in its place:
 
 | What | With an admin photo | Without one |
 | --- | --- | --- |
-| Past activity (`src/components/Commit.astro`) | the event's first photo, with the admin's alt text | the frame says the day of the activity |
+| Past activity (`src/components/DoneItem.astro`) | the event's first photo, with the admin's alt text | the date of the activity, as large as a photo |
+| Upcoming activity (`src/components/Poster.astro`) | the event's first photo | the date and the colour carry the poster |
 | News story (`News.astro`, `NewsCard.astro`, `NewsPostPage.astro`) | the post's cover, with the admin's alt text | text only, no frame |
 
-The other stops of the track carry no photo: the founding shows its year, HEAD the word «HEAD», an upcoming activity its
-date and the last stop the Instagram glyph. The stock photos of `src/assets/demo/` belong to the demo events and pillars of
-the fallback snapshot, which a production build refuses to ship; the share image of a post is the admin's `cover` only.
+A photo that does not load gives its place to the date (`src/scripts/activities.ts`). The stock photos of `src/assets/demo/`
+belong to the demo events of the fallback snapshot, which a production build refuses to ship; the share image of a post is
+the admin's `cover` only.
 
 ## Build and deploy
 
@@ -131,286 +131,138 @@ flowchart LR
 
 ## The home page map
 
-The order is fixed in `src/views/HomePage.astro` and checked by `e2e/home-layout.spec.ts` (its `ORDER` list). Dashed
-blocks are left out when they have nothing to show; the intro and the next-activity bar sit outside `<main>`.
+The order is fixed in `src/views/HomePage.astro` and checked by `e2e/home-layout.spec.ts`. Dashed blocks are left out when
+they have nothing to show.
 
 ```mermaid
 flowchart TB
-    intro["Intro (no id, aria-hidden)<br/>curtain: line, 2020 → this year, wordmark"]
-    header["SiteHeader<br/>floating pill"]
+    header["SiteHeader<br/>fixed, takes the ground of the section under it"]
     subgraph main["main#contenido"]
-        hero["#top · Hero<br/>meta strip, headline, actions,<br/>mini ticket, framed photo"]
-        ribbon["Ribbon (no id)<br/>next activities, forum, Instagram"]
-        nos["#nosotros · Nosotros<br/>manifesto, pillars stage"]
-        ins["#inscripciones · Inscripciones<br/>one ticket per upcoming activity"]
-        act["#actividades · Actividades<br/>the track, founding → what comes next"]
-        nov["#novedades · Novedades<br/>front page of the 3 latest"]
-        foro["#foro · Foro<br/>navy band, Google sign-in, categories"]
-        dir["#directiva · Directiva<br/>portrait grid"]
-        faq["#faq · FAQ<br/>accordion"]
-        ideas["#ideas · Ideas<br/>sky band, four ways, photo row<br/>(hidden until the board approves it)"]
-        redes["#redes · Redes<br/>rows between hairlines"]
-        ali["#aliados · Aliados<br/>hairline logo grid"]
-        hero --> ribbon --> nos --> ins --> act --> nov --> foro --> dir --> faq --> ideas --> redes --> ali
+        story["#top · Hero and story<br/>pinned while it plays"]
+        ins["#inscripciones · Inscripciones<br/>three posters at most, or an invitation"]
+        foro["#foro · Foro<br/>three sentences, one exchange open"]
+        act["#actividades · Actividades<br/>what already happened"]
+        nov["#novedades · Novedades<br/>the 3 latest"]
+        nos["#nosotros · Nosotros<br/>who we are, the pillars"]
+        dir["#directiva · Directiva<br/>portraits on both diagonals"]
+        faq["#faq · Preguntas"]
+        redes["#redes · Redes<br/>email and socials"]
+        ali["#aliados · Aliados"]
+        story --> ins --> foro --> act --> nov --> nos --> dir --> faq --> redes --> ali
     end
-    bar["NextBar (no id)<br/>floating: next activity → its ticket"]
-    footer["SiteFooter<br/>navy band, «ASO COMPUTACIÓN» wordmark"]
-    intro --> header --> main --> bar --> footer
+    footer["SiteFooter<br/>sections, privacy, email, credit"]
+    header --> main --> footer
 
     classDef optional stroke-dasharray: 5 5
-    class intro,ins,nov,dir,faq,ideas,redes,ali,bar optional
+    class act,nov,dir,faq,ali optional
 ```
 
 | Section | Left out when | Decided in |
 | --- | --- | --- |
-| Inscripciones | No upcoming activity | `chooseTickets` in `src/lib/registration/tickets.ts`, `src/components/Registrations.astro` |
+| Inscripciones | Never: with nothing upcoming it becomes the invitation to propose something | `choosePosters` in `src/lib/registration/posters.ts`, `src/components/Signups.astro` |
+| Actividades | Nothing has happened yet | `doneActivities` in `src/lib/activities.ts` |
 | Novedades | No news | `latestNews.length` in `HomePage.astro` |
 | Directiva | No board members | `team.length` in `HomePage.astro` |
 | FAQ | No questions | `faq.items.length` in `HomePage.astro` |
-| Redes | No socials | `socials.length` in `HomePage.astro` |
 | Aliados | No sponsors | `src/components/Sponsors.astro` |
-| Next-activity bar | No upcoming activity | `chooseTickets` in `src/components/NextBar.astro` |
-| Intro | Always in the HTML; it only shows when its inline script opts in (see [Motion](#motion)) | `src/components/Intro.astro` |
 
-Inside the hero, the "Ver inscripciones" action and the mini ticket follow Inscripciones: they are left out when nothing is
-upcoming (`src/components/Hero.astro`). The ribbon links its activities to their tickets and its Instagram line to `#redes`,
-or to the profile when Redes is left out (`src/lib/registration/ribbon.ts`); the last note of Actividades follows the same
-rule (`src/components/ActivityGraph.astro`).
+The hero never promises what there is not: "Inscribirme" and the card of the nearest activity show only when somebody can
+sign up or something is coming (`openSignups` and `chooseTickets` in `src/lib/registration/tickets.ts`). Otherwise its two
+actions are the forum and what the ASO already did.
 
-**The next-activity bar** (`src/components/NextBar.astro`, `barShows` in `src/scripts/next-bar.ts`) is a navy pill at the
-bottom of the window with the nearest activity and «Ver el boleto», linking to that activity's ticket. It shows once the
-hero's bottom edge is above 30% of the window, and hides while its ticket or the footer is on screen and while the focused
-element sits where the bar would cover it. It works with or without motion (the slide is CSS, dropped under reduced
-motion) and never shows without JavaScript.
+### The header
 
-### Header and scroll-spy
-
-`src/components/SiteHeader.astro` is a floating pill: the brand, the section links in one segmented track, the language
-switch and the theme button. Below 1024 px the links fold into a menu (`<details>`) that closes on a chosen link, on
-Escape or on a click outside.
-
-The links are `navLinks` in `src/data/site.ts`, filtered by content: Inscripciones (`#inscripciones`, needs a ticket,
-`src/data/content.ts`), Actividades (`#actividades`), Novedades (the `/novedades` page, needs news), Foro (`#foro`) and
-Directiva (`#directiva`, needs a board, filtered in `compose.ts`). The Novedades link always stays: the news page exists
-even without news and says so. On other pages the section links point back to the home (`src/i18n/nav.ts`).
-
-```mermaid
-sequenceDiagram
-    participant Page as Home page scroll
-    participant IO as IntersectionObserver<br/>rootMargin -45% 0 -50%
-    participant Links as Track and menu links
-    Page->>IO: a section enters or leaves the middle band
-    IO->>IO: keep the set of sections in the band
-    IO->>Links: last section in the band, in page order
-    Links->>Links: aria-current="location" on its links,<br/>removed from the rest
-```
-
-The spy runs only on the home page (`data-spy`) and only for `#` links; the Novedades link is a page link and is marked
-`aria-current="page"` on `/novedades` and its posts instead. The 404 has no twin in English, so its language button goes
-to `/en/` (the `langHref` prop).
+`src/components/SiteHeader.astro` is a fixed bar with the brand, four links, the language link and one button. It has no menu:
+on a phone it keeps the first links and the footer has all the sections. `src/scripts/nav-ground.ts` gives it the
+`data-ground` of the section under it; over the pinned story it has no ground of its own. Links whose section is not on the
+page are filtered in `src/data/content.ts`, and on other pages the section links point back to the home (`src/i18n/nav.ts`).
 
 ### The inner pages
 
-The news list, the posts, the privacy policy and the 404 share the home's tokens and its pill header and footer. Each
-opens with `src/components/PageHead.astro` (the 404 draws its own): the hero's mono strip (`.page-strip`, the same rules
-as `.hero-meta`), then the title in 8/12 and the lead in 4/12, stacked below 760 px. Below the head they lay out in
-twelfths:
+The news list, the posts, the privacy policy and the 404 share the tokens, the header and the footer. Each opens with
+`src/components/PageHead.astro` (the title between the brackets, on blue) and continues on a light ground.
 
-| Page | From 1025 px | Below |
+| Page | From 1000 px | Below |
 | --- | --- | --- |
-| `/novedades` (`NewsIndexPage.astro`) | newest post as a lead row (photo 7/12, NUEVO), the rest in two half columns (`NewsCard.astro`) | one column; the cards pair up from 760 px |
-| `/novedades/<slug>` (`NewsPostPage.astro`) | 3/6/3: date, hash and `ShareBar` sticky at the left; the photo over 6+3; the prose at 62ch with «Sigue leyendo» (text only) at its right | photo, date and share, prose, related |
-| `/privacidad` (`PrivacyPage.astro`) | a sticky numbered index in 3/12; each section a row, heading 3 and text 6 of the remaining 9 | the index above the text, two columns on a tablet |
-| 404 (`src/pages/404.astro`) | giant mono 404 with the sky cursor in 5/12 beside the Spanish message; English in its own row under a dashed rule | one column |
-
-The privacy index marks the section being read (`src/scripts/toc.ts`):
-
-```mermaid
-sequenceDiagram
-    participant Page as Policy scroll or resize
-    participant Toc as toc.ts (one frame per change)
-    participant Links as Index links
-    Page->>Toc: scroll or resize
-    Toc->>Toc: tops of the sections, reading line at 25% of the window
-    Toc->>Toc: currentSection: last top above the line,<br/>the last section at the end of the page
-    Toc->>Links: aria-current="true" on its link, removed from the rest
-```
+| `/novedades` (`NewsIndexPage.astro`) | the newest post as a lead row, the rest in columns (`NewsCard.astro`) | one column |
+| `/novedades/<slug>` (`NewsPostPage.astro`) | the photo, the prose at 38em with `ShareBar` sticky at its right, then what to read next | photo, prose, share, related |
+| `/privacidad` (`PrivacyPage.astro`) | a sticky index beside the text, marking the section being read (`src/scripts/toc.ts`) | the index above the text |
+| 404 (`src/pages/404.astro`) | the Spanish message, then the English one, each with its way home | the same |
 
 ## Motion
 
-Motion is an enhancement on top of a complete static page. These layers decide what moves:
+Motion is an enhancement on top of a complete static page. What moves and why is in [DESIGN.md](../DESIGN.md#motion); this is
+how it is built.
 
 | Layer | File | Role |
 | --- | --- | --- |
-| Opt-in | inline script in `src/layouts/Layout.astro` | Adds `html.motion` before the first paint unless reduced motion is on; removes it after 3 s if motion has not started (`data-motion-ready`). |
-| Intro opt-in | inline script in `src/components/Intro.astro` | Adds `html.is-intro` only with `html.motion`, no `#hash` in the URL and no `aso-intro` key in `sessionStorage` (blocked storage: no intro). |
-| Pre-states | `html.motion …` rules in `src/styles/global.css` | Hidden hero lines and frame, the intro curtain (`html.motion.is-intro`), tickets, photos and wordmark letters waiting: only while `html.motion` is set. |
-| Plan | `planMotion` in `src/scripts/motion-policy.ts` | Reduced motion loads nothing; otherwise GSAP and ScrollTrigger; Lenis only with a mouse; magnetic buttons with a fine pointer. |
-| Choreography | `src/scripts/motion.ts` | Loads the libraries when the browser is idle (1 s at most), sets the off-screen pause, then hands over to the editorial layer. |
-| Intro | `playIntro` in `src/scripts/intro.ts` | The curtain, then a promise that lets the hero start. |
-| Editorial layer | `src/scripts/editorial-motion.ts` | Hero entrance, section headings, tickets dealt in, news, board and ideas photos, the two pins, the forum band, magnetic buttons, the footer wordmark. |
-| Off-screen pause | `motion.ts` (`.is-off` on `.hero` and `.ribbon`), `src/scripts/idle-motion.ts` (`data-idle` on `.tk-list`) | Looping CSS animations (hero cursor, ribbon slide, ticket live dots) stop while their block is off screen. |
+| Opt-in | inline script in `src/layouts/Layout.astro` | Before the first paint adds `html.js` and, on the home, `html.moves` (the story is pinned) unless reduced motion or a low, wide screen says otherwise. Takes it back after 4 s if `home.ts` never ran. |
+| Plan | `planMotion` in `src/scripts/motion-policy.ts` | Which visitor gets motion and which gets Lenis. The inline script takes the same decision; `motion-boot.test.ts` keeps both equal. |
+| What works alone | `src/scripts/home.ts` | Posters, forum, activities and header, with no library. Then, after the hero's entrance and when the browser is idle (or at the first sign of the visitor), asks for the motion. |
+| Motion | `src/scripts/home-motion.ts` | GSAP, the 3D mark, Lenis with a mouse. One loop draws everything, only when something changed. Adds `html.has-scene`, which hides the flat drawings. |
+| Mark | `src/lib/isotype/geometry.ts`, `src/scripts/mark-scene.ts` | The first is pure: outlines, volume, the only transforms allowed. The second draws it with three.js. |
+| Story | `src/lib/isotype/story.ts`, `src/scripts/story.ts` | The first is a pure function of the scroll; the second measures the words and writes the result on the page. |
+| Brackets | `src/scripts/pairs.ts` | Keep each pair on what its section holds. |
+| Opening and closing | `src/scripts/fold.ts`, `voices.ts`, `activities.ts` | One open at a time, without moving the button under the finger. |
 
-```mermaid
-sequenceDiagram
-    participant L as Layout.astro (inline)
-    participant CSS as global.css
-    participant M as motion.ts
-    participant E as editorial-motion.ts
-
-    alt prefers-reduced-motion
-        L->>L: no html.motion
-        M->>M: plan.gsap is false, nothing is loaded
-    else motion allowed
-        L->>CSS: add html.motion (pre-states apply)
-        L->>L: start a 3 s timer
-        M->>M: wait for idle, import GSAP, ScrollTrigger, Lenis?, SplitText?
-        alt started within 3 s
-            M->>M: late = false
-        else timer fired first
-            L->>CSS: remove html.motion (page shows as is)
-            M->>M: late = true
-        end
-        M->>CSS: .is-off on hero and ribbon while off screen
-        M->>E: initEditorial({ late })
-        E->>E: playIntro, then the hero entrance (only when not late)
-        E->>E: headings, entrances, pins, forum band, footer, magnets
-        M->>L: data-motion-ready = true (timer no longer removes the class)
-        Note over M,CSS: any failure removes html.motion: static page
-    end
-```
-
-### The intro, then the hero
-
-The intro is a navy curtain over the first screen: a line draws across, the year counts from the founding (2020) to this
-year beside «ASO COMPUTACIÓN», then everything lifts and the curtain opens upwards. The hero's entrance waits for it:
-`playIntro` returns a promise that resolves as the curtain opens, and `heroIntro` (in `editorial-motion.ts`) also waits
-for the headline font (0.9 s at most).
+**The CSS places, the 3D follows.** Every place where the mark can stand is a flat official drawing laid out by the CSS
+(`MarkDefs.astro`, `Arms.astro`). The scene reads those places and draws over them, so the page is the same with and without
+it.
 
 ```mermaid
 flowchart TD
-    start(["Home loads"]) --> rm{"Reduced motion?"}
-    rm -- "yes" --> none(["No html.motion:<br/>no intro, static hero"])
-    rm -- "no" --> optin{"Intro.astro inline:<br/>#hash in the URL, or<br/>aso-intro already in sessionStorage,<br/>or storage blocked?"}
-    optin -- "yes" --> nointro["No is-intro"]
-    optin -- "no" --> isintro["html.is-intro:<br/>curtain shows"]
-    nointro --> play
-    isintro --> play{"playIntro: no is-intro,<br/>motion late, or less than<br/>0.8 s left before 2.9 s?"}
-    play -- "yes" --> skip["Curtain removed,<br/>promise resolves now"]
-    play -- "no" --> run["Store aso-intro, play<br/>(faster when it started late)"]
-    run --> input{"Key, click, wheel,<br/>touch or scroll?"}
-    input -- "yes" --> fast["Exit plays fast"]
-    input -- "no" --> exit["Exit at its own pace"]
-    fast --> open["Curtain opens:<br/>promise resolves"]
-    exit --> open
-    skip --> hero{"late?"}
-    open --> hero
-    hero -- "no" --> rise(["Hero lines rise, frame opens,<br/>meta, actions, mini ticket rise"])
-    hero -- "yes" --> shown(["Hero stays as revealed"])
+    start(["Home loads"]) --> rm{"Reduced motion,<br/>or a phone held sideways?"}
+    rm -- "yes" --> still(["Still page: five stills,<br/>flat brackets, nothing loaded"])
+    rm -- "no" --> pinned["html.moves: the story is pinned,<br/>the hero comes in with CSS"]
+    pinned --> gpu{"WebGL on a graphics card?<br/>(asked when idle)"}
+    gpu -- "no" --> still
+    gpu -- "yes" --> load["Import GSAP, three.js, Lenis?<br/>and build the mark in small steps"]
+    load -- "fails" --> still
+    load --> scene(["html.has-scene: the 3D takes<br/>the place of the flat drawings"])
+    scene -- "context lost" --> still
 ```
 
-| Rule | Where |
-| --- | --- |
-| Once per session: `sessionStorage` key `aso-intro` (`INTRO_SEEN`) | `Intro.astro` (read), `intro.ts` (write) |
-| A visit for a section (`location.hash`) never plays it | `Intro.astro` |
-| It must be gone before the 3 s reveal fallback: own length 2.2 s, limit 2.9 s from navigation start, not worth playing under 0.8 s (`introPace`) | `intro.ts` |
-| The curtain lets pointers through (`pointer-events: none`) and is `aria-hidden` | `global.css`, `Intro.astro` |
-| If the fallback removes `html.motion`, the curtain is hidden with it (`html.motion.is-intro .intro`) | `global.css` |
+Three limits to know before touching it:
 
-### The two pins
+- **Loading.** Building and compiling the mark at once blocked a slow phone for more than half a second. `MarkScene.prepare`
+  does it in steps and `warm` compiles without blocking; keep heavy work out of the constructor.
+- **Processors drawing 3D.** Chrome can run WebGL without a graphics card at about 3 frames per second. `hasGraphics` in
+  `home.ts` reads the name of the renderer and leaves those visitors on the still page. Playwright and CI are such a
+  machine: `withGraphics` in `e2e/support/page.ts` says otherwise for the specs that need the motion.
+- **Measuring.** The story measures its words with the fonts ready. Text added to it has to fit `storyLayout` in both
+  languages.
 
-On a wide screen with a real viewport the Actividades track and the Nosotros stage pin while the page scrolls. Both run
-under one media query, `PIN_QUERY` in `src/scripts/editorial-motion.ts`:
-`(min-width: 64rem) and (min-height: 50rem) and (max-height: 87.5rem)`, that is at least 1024 px wide and 800 to 1400 px
-tall. Shorter, the pinned track would not fit with every link on screen; taller, the list already shows whole. Each pin is
-set up through `gsap.matchMedia`, so leaving the query undoes it.
-
-| Pin | Section hook | Added class | What happens | Outside the query |
-| --- | --- | --- | --- | --- |
-| Actividades | `[data-act]` (`ActivityGraph.astro`) | `.is-h` | The section pins and the track slides left; a line draws across, the node of a stop fills as the line passes it, the counter follows. Focus on a link of the track scrolls to where that stop shows. | A vertical list, every stop in the page |
-| Nosotros | `[data-us]` (`About.astro`) | `.is-pin` | The section pins and the pillars take turns: lines rise out of their masks, the photo crossfades, a bar and counter follow. Nothing in the stage takes focus. | The framed photo beside the list of pillars |
-
-What a visitor downloads per device is in [REFERENCIA.md](REFERENCIA.md#motion); `e2e/motion-loading.spec.ts`,
-`e2e/hero-reveal.spec.ts`, `e2e/intro.spec.ts`, `e2e/activities-opener.spec.ts` and `e2e/entrances.spec.ts` check it.
+What a visitor downloads per device is in [REFERENCIA.md](REFERENCIA.md#motion); `e2e/motion-loading.spec.ts` and
+`e2e/story.spec.ts` check it.
 
 ## Registration path
 
-The landing shows tickets and links; the sign-up itself happens on the admin's event page. Every way in ends at the
-ticket anchor `#inscripciones-<slug>` (`ticketAnchor` in `src/lib/registration/tickets.ts`), and every ticket action goes to
+The landing shows posters and links; the sign-up itself happens on the admin's event page. Every action of a poster goes to
 `<admin>/inscripciones/<slug>` (`eventUrl` in `src/lib/admin-content/forum.ts`).
 
 ```mermaid
 flowchart LR
-    mini["Hero mini ticket<br/>nearest activity"] --> anchor
-    bar["NextBar<br/>nearest activity"] --> anchor
-    ribbon["Ribbon item<br/>next three activities"] --> anchor
-    card["Actividades stop<br/>upcoming activity"] --> anchor
-    anchor["#inscripciones-&lt;slug&gt;<br/>Ticket.astro"] --> mode{"Mode"}
+    hero["Hero: button and card<br/>of the nearest activity"] --> wall
+    wall["#inscripciones<br/>Signups.astro, Poster.astro"] --> mode{"Mode"}
     mode -- "free" --> cal(["«Entrada libre»:<br/>no action, calendar link only"])
     mode -- "unl or open" --> state{"Closed or full?<br/>build time, deadline in the browser,<br/>or the live seats"}
-    state -- "yes" --> shut(["«Inscripciones cerradas» or «Sin cupos»:<br/>no sign-up action"])
-    state -- "no, unl" --> page(["Inscribirme → &lt;admin&gt;/inscripciones/&lt;slug&gt;<br/>sign in with a UNL account"])
-    state -- "no, open" --> page2(["Inscribirme → &lt;admin&gt;/inscripciones/&lt;slug&gt;<br/>open form with Turnstile"])
-    seats["seats.ts<br/>GET &lt;admin&gt;/api/public/events/seats"] -. "seats left, full, closed" .-> state
+    state -- "yes" --> shut(["«Inscripciones cerradas» or «Se llenó»:<br/>no action, the poster goes last"])
+    state -- "no" --> page(["Inscribirme → &lt;admin&gt;/inscripciones/&lt;slug&gt;<br/>UNL account or open form"])
+    seats["posters.ts<br/>GET &lt;admin&gt;/api/public/events/seats"] -. "left, signed up, full, closed" .-> state
+    wall -- "Ir a inscripciones" --> list(["&lt;admin&gt;/inscripciones"])
 ```
 
-| Mode | From the admin | The ticket shows | Code |
+| Mode | From the admin | The poster shows | Code |
 | --- | --- | --- | --- |
-| `unl` | `registration.mode: "unl"` | "Con cuenta UNL", the seats, the days left and "Inscribirme" to the event page | `ticketMode` in `tickets.ts` |
-| `open` | `registration.mode: "open"` | "Con formulario" and the same action; the form lives on the event page | `ticketMode` in `tickets.ts` |
-| `free` | `registration: null` | "Entrada libre" with no action, its calendar link if any | `ticketMode` in `tickets.ts` |
-| closed or full | a deadline that passed, or seats `closed` / `full` | "Inscripciones cerradas" or "Sin cupos"; the sign-up action and the deadline line are hidden | `Ticket.astro`, `closeTicket` in `src/scripts/ticket.ts` |
+| `unl` | `registration.mode: "unl"` | "Inscribirme" and "Entras con tu cuenta @unl.edu.ec." | `ticketMode` in `tickets.ts` |
+| `open` | `registration.mode: "open"` | "Inscribirme" and "Sin cuenta: solo cuatro datos." | `ticketMode` in `tickets.ts` |
+| `free` | `registration: null` | "Entrada libre", its calendar link if any | `ticketMode` in `tickets.ts` |
+| closed or full | a deadline that passed, or seats `closed` / `full` | "Inscripciones cerradas" or "Se llenó" where the button was | `Poster.astro`, `close` in `src/scripts/posters.ts` |
 
-A deadline that passed closes the ticket at build time (`registrationClosed` in `src/lib/registration/rules.ts`) and again
-in the browser (`src/scripts/ticket-deadline.ts`); a `full` or `closed` answer of the live seats closes it too
-(`src/scripts/seats.ts`). Both browser paths call `closeTicket`, which hides `[data-reg-action]` and `[data-reg-extra]`
-and asks the motion script to re-measure (`aso:relayout`). A registration whose link is not on the admin's origin is
-dropped with a `[registration]` build warning. The section's own call goes to the admin's list of events
-(`<admin>/foro/eventos`, `eventsUrl` in `forum.ts`), or, with no known origin, to the nearest ticket that still takes
-registrations (`src/components/Registrations.astro`). Details: [REFERENCIA.md](REFERENCIA.md#event-registration).
-
-## Visual system
-
-The landing follows the **"05 · Blanco y tinta"** design: ink on white, sky only as an accent or a fill, hairlines, and
-a dark mode that repaints the same roles. All tokens live in the `@theme` block of `src/styles/global.css`, and so do the
-component and section styles.
-
-```mermaid
-flowchart LR
-    stored{"localStorage<br/>aso-theme"} -- "light or dark" --> theme["html data-theme"]
-    stored -- "none" --> pref{"prefers-color-scheme:<br/>light?"}
-    pref -- "yes" --> theme
-    pref -- "no: dark" --> theme
-    theme -- "dark" --> dark["navy page, white ink,<br/>sky #2bb2e4"]
-    theme -- "light" --> light["white page, navy-deep ink,<br/>sky #0a6f9e"]
-```
-
-Components pick a **role**, never a raw colour; the light theme repaints the same roles under
-`:root[data-theme='light']`. The theme is set before the first paint by an inline script in `Layout.astro`.
-
-| Role | Dark | Light | Used for |
-| --- | --- | --- | --- |
-| `navy` | `#053066` | `#ffffff` | Page surface |
-| `navy-deep` | `#03224a` | `#e3e9f1` | Alternate surface, tints |
-| `ink` | `#ffffff` | `#03224a` | Main text |
-| `sky` | `#2bb2e4` | `#0a6f9e` | Accent, links, focus ring (the light value reads as text on white) |
-| `action` / `on-action` | `#ffffff` / `#03224a` | `#03224a` / `#ffffff` | Buttons and chips |
-| `paper` / `on-paper` | `#ffffff` / `#03224a` | same | Tickets, in both themes |
-
-| Font | Token | Used for |
-| --- | --- | --- |
-| Mona Sans (variable, width axis) | `font-display` | Titles |
-| Inter (variable) | `font-sans` | Body text and UI |
-| Geist Mono (variable) | `font-mono` | Dates, labels, short hashes |
-| Audiowide | `font-brand` | Loaded, unused since the 404 took the site header |
-
-The navy bands (the forum, the footer) keep their own roles in both themes (`band`, `on-band`), and the Ideas band is
-the one sky fill of the page. Font sizes come from one type scale of nine roles (`--text-*` in `@theme`; Tailwind's
-defaults are cleared), and vertical rhythm from `--spacing-section` and `--spacing-head`. Use the utilities
-(`text-body`, `text-ink`, `bg-navy`, `py-section`), not raw values. No page has red: the `signal` token (`#b7353e`) is
-still defined and paints only the preview banner.
+A deadline that passed closes the poster at build time (`registrationClosed` in `src/lib/registration/rules.ts`) and again in
+the browser; the live seats close it too. The nearest activity still open leads. A registration whose link is not on the
+admin's origin is dropped with a `[registration]` build warning. Details: [REFERENCIA.md](REFERENCIA.md#event-registration).
 
 ---
 
-Checked against the code of the `feat/landing-sobria` branch. When a diagram and the code disagree, the code wins: fix
-the diagram in the same pull request.
+When a diagram and the code disagree, the code wins: fix the diagram in the same pull request.

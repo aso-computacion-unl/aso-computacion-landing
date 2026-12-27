@@ -1,16 +1,9 @@
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { newsItem, payload } from '../src/lib/admin-content/test-fixtures';
-import {
-	buildSite,
-	PIXEL,
-	serveDirectory,
-	startMockAdmin,
-	type MockAdmin,
-	type StaticSite,
-} from './support/admin-site';
+import { buildSite, serveDirectory, startMockAdmin, type MockAdmin, type StaticSite } from './support/admin-site';
+import { blockingViolations, open as openUrl, overflow } from './support/page';
 
-// The news list and the news posts in the 05 style (S10), on a real build against a mock admin with four posts: the
+// The news list and the news posts on a real build against a mock admin with four posts: the
 // newest with the admin's cover, the others without one (text only). Serial: one build.
 test.describe.configure({ mode: 'serial' });
 test.use({ reducedMotion: 'reduce' });
@@ -58,16 +51,7 @@ const OLDER = '/novedades/propone-un-taller/';
 let admin: MockAdmin;
 let site: StaticSite;
 
-const open = async (page: Page, path: string) => {
-	await page.route('https://res.cloudinary.com/**', (route) =>
-		route.fulfill({ status: 200, contentType: 'image/png', body: PIXEL }),
-	);
-	await page.goto(`${site.url}${path}`, { waitUntil: 'networkidle' });
-	await page.evaluate(() => document.fonts.ready);
-};
-
-const overflow = (page: Page) =>
-	page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+const open = (page: Page, path: string) => openUrl(page, `${site.url}${path}`);
 
 test.beforeAll(async () => {
 	test.setTimeout(240_000);
@@ -110,16 +94,10 @@ test.describe('news cards', () => {
 			expect(split).toEqual([]);
 		});
 	}
-
-	test('the git line reads «git show <slug>» with a space', async ({ page }) => {
-		await page.setViewportSize({ width: 1440, height: 900 });
-		await open(page, '/novedades/');
-		await expect(page.locator('.nc-git').first()).toHaveText('git show estrenamos-sitio-web');
-	});
 });
 
 test.describe('news list', () => {
-	test('at 1440 the newest post is a lead row with a 7/12 photo, and the rest sit in two half columns', async ({
+	test('at 1440 the newest post is a lead row with a 7/12 photo, and the rest sit in columns under it', async ({
 		page,
 	}) => {
 		await page.setViewportSize({ width: 1440, height: 900 });
@@ -130,7 +108,7 @@ test.describe('news list', () => {
 		const lead = page.locator('[data-news-lead]');
 		await expect(lead.getByRole('heading', { level: 2, name: 'Estrenamos sitio web' })).toBeVisible();
 		const row = (await lead.boundingBox())!;
-		const photo = (await lead.locator('figure').boundingBox())!;
+		const photo = (await lead.locator('.nc-photo').boundingBox())!;
 		const text = (await lead.locator('h2').boundingBox())!;
 		// 7/12 of the row less its share of the gap.
 		expect(photo.width / row.width).toBeGreaterThan(0.52);
@@ -142,35 +120,30 @@ test.describe('news list', () => {
 		const [first, second] = [(await cards.nth(0).boundingBox())!, (await cards.nth(1).boundingBox())!];
 		expect(Math.abs(first.y - second.y)).toBeLessThan(1);
 		expect(Math.abs(first.width - second.width)).toBeLessThan(1);
-		expect(first.width / row.width).toBeGreaterThan(0.44);
-		expect(first.width / row.width).toBeLessThan(0.5);
+		expect(first.width / row.width).toBeGreaterThan(0.28);
+		expect(first.width / row.width).toBeLessThan(0.36);
 		expect(second.x).toBeGreaterThan(first.x + first.width);
 		expect(first.y).toBeGreaterThan(row.y + row.height - 1);
-		// A 16:9 photo across the half column of a post that has a cover.
-		const cardPhoto = (await cards.nth(1).locator('figure').boundingBox())!;
+		// A 16:9 photo across the column of a post that has a cover.
+		const cardPhoto = (await cards.nth(1).locator('.nc-photo').boundingBox())!;
 		expect(cardPhoto.width / cardPhoto.height).toBeCloseTo(16 / 9, 1);
-
-		// NUEVO only on the newest post.
-		await expect(page.locator('main').getByText('Nuevo', { exact: true })).toHaveCount(1);
-		await expect(lead.getByText('Nuevo', { exact: true })).toBeVisible();
 	});
 
 	test("a post shows the admin's cover, and no picture while it has none", async ({ page }) => {
 		await open(page, '/novedades/');
-		const cover = page.locator('[data-news-lead] figure');
+		const cover = page.locator('[data-news-lead] .nc-photo');
 		await expect(cover.locator('img')).toHaveAttribute('src', /res\.cloudinary\.com/);
-		await expect(page.locator('[data-news-cards] > li').first().locator('figure, img')).toHaveCount(0);
+		await expect(page.locator('[data-news-cards] > li').first().locator('.nc-photo, img')).toHaveCount(0);
 	});
 });
 
 test.describe('news post', () => {
-	test('at 1440 the date and share column stays in view while the prose scrolls past', async ({ page }) => {
+	test('at 1440 the share controls stay in view while the prose scrolls past', async ({ page }) => {
 		await page.setViewportSize({ width: 1440, height: 900 });
 		await open(page, NEWEST);
 		await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
 		await expect(page.locator('header nav a[aria-current="page"]').first()).toHaveAttribute('href', '/novedades');
-		const aside = page.getByRole('complementary', { name: 'Datos de la novedad' });
-		const share = aside.locator('[data-share]');
+		const share = page.getByRole('region', { name: 'Compartir' });
 		await expect(share).toHaveCount(1);
 		await expect(share.getByRole('link', { name: /WhatsApp/ })).toBeVisible();
 		await expect(share.getByRole('button', { name: 'Copiar enlace' })).toBeVisible();
@@ -188,78 +161,51 @@ test.describe('news post', () => {
 		}
 	});
 
-	test('at 1440 the prose has the photo over it and «Sigue leyendo» beside it, text only', async ({ page }) => {
+	test('the photo comes first, then the text at a readable measure, then what to read next', async ({ page }) => {
 		await page.setViewportSize({ width: 1440, height: 900 });
 		await open(page, NEWEST);
-		const figure = page.locator('main figure');
+		const figure = page.locator('main .post-photo');
 		await expect(figure.locator('img')).toHaveAttribute('alt', COVER_ALT);
-		const prose = (await page.locator('main .news-prose').boundingBox())!;
 		const related = page.locator('section[aria-labelledby="related-title"]');
 		await expect(related.getByRole('heading', { level: 2, name: 'Sigue leyendo' })).toBeVisible();
 		await expect(related.locator('img')).toHaveCount(0);
 		await expect(related.getByRole('heading', { level: 3 })).toHaveCount(3);
-		const relatedBox = (await related.boundingBox())!;
-		const photo = (await figure.boundingBox())!;
-		expect(relatedBox.x).toBeGreaterThan(prose.x + prose.width);
-		// The photo spans the prose column and the related one.
-		expect(photo.x).toBeLessThanOrEqual(prose.x + 1);
-		expect(photo.x + photo.width).toBeGreaterThanOrEqual(relatedBox.x + relatedBox.width - 1);
+		const [photo, prose, next] = [
+			(await figure.boundingBox())!,
+			(await page.locator('main .news-prose').boundingBox())!,
+			(await related.boundingBox())!,
+		];
 		expect(prose.y).toBeGreaterThan(photo.y + photo.height);
-		// A readable measure.
+		expect(next.y).toBeGreaterThan(prose.y + prose.height);
 		expect(prose.width).toBeLessThan(760);
 
-		// The way back is a visible outlined button at the top; the end keeps only «Ver todas las novedades».
+		// The way back is at the top; the end keeps only «Ver todas las novedades».
 		const back = page.locator('[data-post-back]');
 		await expect(back).toHaveAttribute('href', '/novedades');
 		await expect(back).toContainText('Todas las novedades');
-		await expect(back).toHaveCSS('border-top-width', '2px');
-		expect((await back.boundingBox())!.height).toBeGreaterThanOrEqual(48);
+		expect((await back.boundingBox())!.height).toBeGreaterThanOrEqual(44);
 		expect((await back.boundingBox())!.y).toBeLessThan(
 			(await page.getByRole('heading', { level: 1 }).boundingBox())!.y,
 		);
 		const end = page.locator('[data-post-end]');
 		await expect(end.getByRole('link')).toHaveCount(1);
 		await expect(end.getByRole('link', { name: /Ver todas las novedades/ })).toHaveAttribute('href', '/novedades');
-		await expect(page.getByRole('main').getByText('Nuevo', { exact: true })).toBeVisible();
 	});
 
-	test('a post without a cover has no NUEVO tag and starts at its text', async ({ page }) => {
+	test('a post without a cover starts at its text, with no empty room for a photo', async ({ page }) => {
 		await open(page, OLDER);
-		await expect(page.getByRole('main').getByText('Nuevo', { exact: true })).toHaveCount(0);
-		// The strip keeps its two cells, with no empty tag cell at its end.
-		await expect(page.locator('main .page-strip > p')).toHaveCount(2);
-		await expect(page.locator('main figure')).toHaveCount(0);
-		// No empty photo row: the prose starts level with the side column.
-		await page.setViewportSize({ width: 1440, height: 900 });
-		const prose = (await page.locator('main .news-prose').boundingBox())!;
-		const aside = (await page.locator('main .post-aside').boundingBox())!;
-		expect(Math.abs(prose.y - aside.y)).toBeLessThan(2);
+		await expect(page.locator('main .post-photo, main img')).toHaveCount(0);
+		const [head, prose] = [
+			(await page.locator('main .page-head').boundingBox())!,
+			(await page.locator('main .news-prose').boundingBox())!,
+		];
+		expect(prose.y - (head.y + head.height)).toBeLessThan(140);
 	});
 
-	test('on a phone the share column comes right under the photo, before the prose', async ({ page }) => {
-		await page.setViewportSize({ width: 390, height: 800 });
-		await open(page, NEWEST);
-		const photo = (await page.locator('main figure').boundingBox())!;
-		const share = (await page.locator('main [data-share]').boundingBox())!;
-		const prose = (await page.locator('main .news-prose').boundingBox())!;
-		expect(share.y).toBeGreaterThan(photo.y + photo.height);
-		expect(prose.y).toBeGreaterThan(share.y + share.height);
+	test('a post and the list have no serious or critical axe violations', async ({ page }) => {
+		for (const path of ['/novedades/', NEWEST]) {
+			await open(page, path);
+			expect(await blockingViolations(page), path).toEqual([]);
+		}
 	});
-
-	for (const theme of ['dark', 'light'] as const) {
-		test(`a post and the list have no serious or critical axe violations (${theme} theme)`, async ({ page }) => {
-			await page.addInitScript((value) => localStorage.setItem('aso-theme', value), theme);
-			for (const path of ['/novedades/', NEWEST]) {
-				await open(page, path);
-				const { violations } = await new AxeBuilder({ page }).analyze();
-				expect(
-					violations
-						.filter((violation) => ['serious', 'critical'].includes(violation.impact ?? ''))
-						.map(
-							(violation) => `${path} ${violation.id}: ${violation.nodes.map((n) => n.target.join(' ')).join(' | ')}`,
-						),
-				).toEqual([]);
-			}
-		});
-	}
 });

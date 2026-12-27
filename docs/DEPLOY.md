@@ -180,35 +180,33 @@ Each event chooses in the admin how people sign up (none, with a UNL Google acco
 happens on the admin's event page, `<admin>/inscripciones/<slug>`**, for both modes: the landing has no form, no
 Turnstile widget and sends nothing a person types. It does two things:
 
-- **Links there.** The "Inscribirme" action of every ticket goes to that page; the hero's mini ticket, the ribbon, the
-  next-activity bar and the upcoming stops of Actividades link to the ticket itself (`#inscripciones-<slug>`). An event
-  without registration is a free pass ("Entrada libre"): it keeps its calendar link and no action, and a closed or full
-  ticket hides its action. The forum links (the Google sign-in, the categories, "+ Nuevo hilo", "Ver todos los hilos") go to
-  `<admin>/foro`.
+- **Links there.** The "Inscribirme" action of every poster goes to that page. An event without registration says "Entrada
+  libre": it keeps its calendar link and no action, and a closed or full poster hides its action. The section's own button
+  goes to `<admin>/inscripciones` and the forum links to `<admin>/foro`.
 - **Reads the live seats.** When the page loads, the browser makes one `GET <admin>/api/public/events/seats` (no
-  credentials, 4 s timeout) and the tickets show seats left, "Sin cupos" or "Inscripciones cerradas". The endpoint is
+  credentials, 4 s timeout) and the posters show seats left, how many signed up, "Se llenó" or "Inscripciones cerradas". The endpoint is
   public and read-only (counts and slugs, no personal data) and the admin answers it with open CORS, so it needs **no
-  `PUBLIC_CORS_ORIGINS` entry** for the landing. If it is slow, down or answers something else, nothing changes: the tickets keep the
+  `PUBLIC_CORS_ORIGINS` entry** for the landing. If it is slow, down or answers something else, nothing changes: the posters keep the
   capacity they were built with and the admin stays the authority when someone signs up.
 
 What the admin needs (see its own `docs/DEPLOY.md`, section 4c):
 
 1. `AUTH_URL` set to the admin's public origin: the public API builds the registration and calendar URLs from it. Without it
-   they are `null` and the ticket has no action.
+   they are `null` and the poster has no action.
 2. For open-form events, the Cloudflare Turnstile widget (**Turnstile → Add widget**, hostname = the admin's, *Managed*):
    its **site key** as `TURNSTILE_SITE_KEY` and its **secret key** as `TURNSTILE_SECRET_KEY`, both in the admin. Nothing of
    Turnstile goes into this project.
 
 Rules on this side:
 
-- **Same-origin rule.** Every link the landing puts on a ticket, in the forum section or on a calendar entry points to the admin's
+- **Same-origin rule.** Every link the landing puts on a poster, in the forum section or on a calendar entry points to the admin's
   origin, the one of `ADMIN_CONTENT_URL` (of `ADMIN_PREVIEW_URL` in a preview build), and to nowhere else. A registration,
   calendar or structured-data link the payload sends on another origin is left out and the build prints
   `[registration] … is not on the admin origin … and was left out.` With no known origin all of them are left out (and
-  the tickets never ask for seats). If registration vanishes after a deploy, check that warning and the admin's `AUTH_URL`.
-- The event page is a different origin from the landing, so a student leaves the site to sign up. The tickets open it in
-  the same tab; the forum links open a new one.
-- A registration that closed after the build (the deadline passed) is closed by the ticket itself in the browser (its
+  the page never asks for seats). If registration vanishes after a deploy, check that warning and the admin's `AUTH_URL`.
+- The event page is a different origin from the landing, so a student leaves the site to sign up. The links open it in
+  the same tab.
+- A registration that closed after the build (the deadline passed) is closed by the poster itself in the browser (its
   sign-up action is hidden), and the admin refuses a late one anyway (`closed`).
 - Registrations are personal data kept by the admin (deleted 90 days after the event, see its docs). The landing
   stores nothing and sets no cookie.
@@ -237,11 +235,11 @@ Instagram.
 - [ ] Admin deployed and healthy: `GET <admin>/api/public/content` answers 200 with `"version": 1`.
 - [ ] `pnpm build` works locally without any env (fallback path) and with `ADMIN_CONTENT_URL` set.
 - [ ] Cloudflare Pages project created with the settings above (`pnpm build`, `dist`, `NODE_VERSION`).
-- [ ] `ADMIN_CONTENT_URL` set in Cloudflare; the first build log has **no** `[content-gate]` line other than the join and forum copy notes.
+- [ ] `ADMIN_CONTENT_URL` set in Cloudflare; the first build log has **no** `[content-gate]` line at all.
 - [ ] Nothing to add to the admin's `PUBLIC_CORS_ORIGINS` for the landing: the content is read at build time and the seats endpoint answers any origin.
 - [ ] Deploy hook created; its URL set as `CLOUDFLARE_DEPLOY_HOOK_URL` in the admin and as the GitHub secret.
 - [ ] Edit something in the admin: a build starts 8–15 s later and the change shows on the site.
 - [ ] Daily rebuild run once by hand (Actions → Daily rebuild) and a build appears in Cloudflare.
-- [ ] Optional, registration: an event with registration shows its ticket with seats left (the seats request in the browser answers 200), and "Inscribirme" opens `<admin>/inscripciones/<slug>` on the admin's origin. The admin has `AUTH_URL` and, for open-form events, the Turnstile keys.
+- [ ] Optional, registration: an event with registration shows its poster with seats left (the seats request in the browser answers 200), and "Inscribirme" opens `<admin>/inscripciones/<slug>` on the admin's origin. The admin has `AUTH_URL` and, for open-form events, the Turnstile keys.
 - [ ] Optional, preview: the preview project (if any) is behind Cloudflare Access, and a build with an expired token fails with `HTTP 401` instead of publishing.
 - [ ] Break `ADMIN_CONTENT_URL` on purpose in a preview build: it still deploys, with the `[content-gate] WARNING`. On the production branch the same break fails the build and the previous deployment stays live.

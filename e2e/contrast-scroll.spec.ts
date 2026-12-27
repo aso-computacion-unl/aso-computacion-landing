@@ -1,33 +1,37 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import { moving, scrollTo, withGraphics } from './support/page';
 
-// Production once showed a single `color-contrast` hit mid-scroll. Scan the page with motion on, at several scroll
-// positions, in both themes, once each entrance has settled (axe reads an element mid-entrance at its blended opacity,
-// which is a false alarm for text that is half transparent for a few hundred milliseconds). The one hit that does
-// reproduced was the footer wordmark, whose letters arrive with the scroll (scrubbed) until the page ends: arriving by
-// design, so it alone is left out (the footer's links and text are still scanned).
-test.setTimeout(90_000);
+// The other axe specs run with motion reduced. This one scans the page as it moves, after the hero came in and at one stop
+// per section: the text over the canvas, the header over each ground and the headline's name.
+test.setTimeout(150_000);
 
-for (const theme of ['dark', 'light'] as const) {
-	test(`no color-contrast violations while scrolling with motion (${theme} theme)`, async ({ page }) => {
-		await page.addInitScript((value) => localStorage.setItem('aso-theme', value), theme);
-		await page.goto('/', { waitUntil: 'networkidle' });
-		await expect(page.locator('html')).toHaveAttribute('data-motion-ready', 'true');
-		const height = await page.evaluate(() => document.documentElement.scrollHeight);
+for (const { path, name } of [
+	{ path: '/', name: 'Computación se arma contigo.' },
+	{ path: '/en/', name: 'Computing is built with you.' },
+]) {
+	test(`${path} keeps the headline's name and has no axe violations while it moves`, async ({ page }) => {
+		await withGraphics(page);
+		await page.setViewportSize({ width: 1000, height: 700 });
+		await page.goto(path, { waitUntil: 'networkidle' });
+		await moving(page);
+		await expect(page.getByRole('heading', { level: 1, name, exact: true })).toBeVisible();
+		const stops = await page.evaluate(() => {
+			const pinned = document.querySelector<HTMLElement>('.story')!.offsetHeight - window.innerHeight;
+			const sections = [...document.querySelectorAll('main > section[id]:not(.story), footer')];
+			return [
+				0,
+				...[0.86, 1.88, 2.48, 2.8].map((screens) => (pinned * screens) / 3.92),
+				...sections.map((section) => section.getBoundingClientRect().top + window.scrollY - 90),
+			].map(Math.round);
+		});
 		const found: string[] = [];
-		const scrollY = () => page.evaluate(() => window.scrollY);
-		for (let y = 0; y < height; y += 1500) {
-			const before = await scrollY();
-			await page.mouse.wheel(0, y === 0 ? 0 : 1500);
-			await page.waitForTimeout(1800);
-			// Each wheel must really move the page, or the later scans would all read the same spot.
-			if (y > 0) expect(await scrollY(), `scroll position after the wheel to y=${y}`).toBeGreaterThan(before);
-			const { violations } = await new AxeBuilder({ page })
-				.exclude('[data-foot-word]')
-				.withRules(['color-contrast'])
-				.analyze();
-			for (const violation of violations)
-				for (const node of violation.nodes) found.push(`y=${y} ${node.target.join(' ')} ${node.any[0]?.message ?? ''}`);
+		for (const y of stops) {
+			await scrollTo(page, y);
+			await page.waitForTimeout(500);
+			const { violations } = await new AxeBuilder({ page }).analyze();
+			for (const { id, nodes } of violations)
+				for (const node of nodes) found.push(`y=${y} ${id} ${node.target.join(' ')} ${node.any[0]?.message ?? ''}`);
 		}
 		expect(found).toEqual([]);
 	});

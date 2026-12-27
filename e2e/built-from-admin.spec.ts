@@ -1,8 +1,6 @@
-import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { impactStat, newsItem, payload, sponsor, testimonial } from '../src/lib/admin-content/test-fixtures';
 import {
-	PIXEL,
 	TOKEN,
 	buildSite,
 	exists,
@@ -12,6 +10,7 @@ import {
 	type MockAdmin,
 	type StaticSite,
 } from './support/admin-site';
+import { blockingViolations, open } from './support/page';
 
 // Real builds of the landing against a mock admin (e2e/support/admin-site.ts): the social-proof sections (S9) and the
 // preview mode (S6). One file, serial: the builds share Astro's cache, so they must not overlap.
@@ -25,22 +24,6 @@ const socialProof = () =>
 	});
 const draft = newsItem({ slug: 'borrador-sin-publicar', title: 'Borrador sin publicar' });
 const previewDocument = () => ({ ...socialProof(), news: [draft], schemaVersion: 1, preview: true });
-
-// A page from a build, with the images answered locally.
-const open = async (page: Page, url: string) => {
-	await page.route('https://res.cloudinary.com/**', (route) =>
-		route.fulfill({ status: 200, contentType: 'image/png', body: PIXEL }),
-	);
-	await page.goto(url, { waitUntil: 'networkidle' });
-};
-
-const BLOCKING = ['serious', 'critical'];
-const blockingViolations = async (page: Page) => {
-	const { violations } = await new AxeBuilder({ page }).analyze();
-	return violations
-		.filter((violation) => BLOCKING.includes(violation.impact ?? ''))
-		.map((violation) => `${violation.id}: ${violation.nodes.map((node) => node.target.join(' ')).join(' | ')}`);
-};
 
 test.describe('social proof from the admin', () => {
 	let admin: MockAdmin;
@@ -76,25 +59,18 @@ test.describe('social proof from the admin', () => {
 		await expect(page.locator('#testimonios')).toHaveCount(0);
 
 		const allies = page.locator('#aliados');
-		await expect(allies.getByRole('heading', { level: 2, name: 'Nos apoyan' })).toBeVisible();
-		await expect(allies.locator('.ally')).toHaveCount(2);
-		// 05 · Blanco y tinta: a hairline grid, the two cells side by side on one row.
-		const [first, second] = await allies
-			.locator('.ally')
-			.evaluateAll((cells) => cells.map((cell) => cell.getBoundingClientRect().toJSON()));
-		expect(Math.round(first.top)).toBe(Math.round(second.top));
-		expect(first.right).toBeLessThanOrEqual(second.left + 1);
-		const link = allies.locator('a.ally-tile');
+		await expect(allies.getByRole('heading', { level: 2, name: 'Nos apoyan.' })).toBeVisible();
+		await expect(allies.locator('li')).toHaveCount(2);
+		const link = allies.locator('a');
 		await expect(link).toHaveCount(1);
 		await expect(link).toHaveAttribute('href', 'https://ejemplo.test/');
 		await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
-		await expect(link.locator('img')).toHaveAttribute('alt', 'Logo de Ejemplo S.A.');
-		await expect(allies.locator('.ally').nth(1).locator('img')).toHaveAttribute('alt', 'Logo de Ejemplo S.A.');
+		await expect(allies.locator('img').first()).toHaveAttribute('alt', 'Logo de Ejemplo S.A.');
 	});
 
 	test('speaks English on the English home', async ({ page }) => {
 		await open(page, `${site.url}/en/`);
-		await expect(page.locator('#aliados').getByRole('heading', { level: 2, name: 'Backed by them' })).toBeVisible();
+		await expect(page.locator('#aliados').getByRole('heading', { level: 2, name: 'Backed by.' })).toBeVisible();
 	});
 
 	test('hides every section when the admin has nothing for it (an API without the keys)', async ({ page }) => {
@@ -111,34 +87,13 @@ test.describe('social proof from the admin', () => {
 	test.describe('reduced motion', () => {
 		test.use({ reducedMotion: 'reduce' });
 
-		for (const theme of ['dark', 'light'] as const) {
-			for (const path of ['/', '/en/']) {
-				test(`${path} has no serious or critical axe violations with the sections (${theme} theme)`, async ({
-					page,
-				}) => {
-					await page.addInitScript((value) => localStorage.setItem('aso-theme', value), theme);
-					await open(page, `${site.url}${path}`);
-					await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
-					await expect(page.locator('#aliados')).toBeVisible();
-					expect(await blockingViolations(page)).toEqual([]);
-				});
-			}
+		for (const path of ['/', '/en/']) {
+			test(`${path} has no serious or critical axe violations with the allies`, async ({ page }) => {
+				await open(page, `${site.url}${path}`);
+				await expect(page.locator('#aliados')).toBeVisible();
+				expect(await blockingViolations(page)).toEqual([]);
+			});
 		}
-
-		test('the sections sit still: no transform or opacity is applied to them', async ({ page }) => {
-			await open(page, `${site.url}/`);
-			await expect(page.locator('html')).not.toHaveClass(/\bmotion\b/);
-			for (const selector of ['.ally-tile']) {
-				const style = await page
-					.locator(selector)
-					.first()
-					.evaluate((node) => {
-						const { opacity, transform } = getComputedStyle(node);
-						return { opacity, transform };
-					});
-				expect(style, selector).toEqual({ opacity: '1', transform: 'none' });
-			}
-		});
 	});
 });
 

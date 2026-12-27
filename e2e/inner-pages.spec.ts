@@ -1,12 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
+import { overflow } from './support/page';
 
-// The inner pages in the 05 style (S10) on the build served by `astro preview` (the committed fallback, which has no
-// news): the news page's empty state, the privacy policy with its numbered index, and the bilingual 404. The news list
+// The inner pages on the build served by `astro preview` (the committed fallback, which has no
+// news): the news page's empty state, the privacy policy with its index, and the bilingual 404. The news list
 // and the posts need news, so they build their own site in inner-pages-news.spec.ts.
 test.use({ reducedMotion: 'reduce' });
-
-const overflow = (page: Page) =>
-	page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
 const inView = (page: Page, selector: string) =>
 	page.locator(selector).evaluate((element) => {
@@ -30,7 +28,7 @@ test.describe('news page with nothing published', () => {
 		['/novedades/', 'Todavía no publicamos novedades', '/'],
 		['/en/novedades/', 'We have not published any news yet', '/en/'],
 	] as const) {
-		test(`${path} shows the small dashed empty state with its two ways out`, async ({ page }) => {
+		test(`${path} says there is nothing yet, with its two ways out`, async ({ page }) => {
 			await page.setViewportSize({ width: 1440, height: 900 });
 			await page.goto(path);
 			await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
@@ -38,12 +36,6 @@ test.describe('news page with nothing published', () => {
 			await expect(empty).toContainText(copy);
 			await expect(empty.locator(`a[href="${home}#redes"]`)).toBeVisible();
 			await expect(empty.locator(`a[href="${home}"]`)).toBeVisible();
-			const box = empty.locator('[data-news-empty-box]');
-			await expect(box).toHaveCSS('border-top-style', 'dashed');
-			// Small: a note, not a page-wide panel.
-			expect((await box.boundingBox())!.height).toBeLessThan(320);
-			// No newest date to show: the strip has no tab.
-			await expect(page.locator('main .page-strip > p')).toHaveCount(1);
 			await expect(page.locator('header nav a[aria-current="page"]').first()).toHaveAttribute(
 				'href',
 				path.replace(/\/$/, ''),
@@ -53,7 +45,7 @@ test.describe('news page with nothing published', () => {
 });
 
 test.describe('privacy policy', () => {
-	test('a numbered index lists every section and each link jumps to its section', async ({ page }) => {
+	test('an index lists every section and each link jumps to its section', async ({ page }) => {
 		await page.setViewportSize({ width: 1440, height: 900 });
 		await page.goto('/privacidad/');
 		const index = page.getByRole('navigation', { name: 'Índice' });
@@ -66,7 +58,6 @@ test.describe('privacy policy', () => {
 		for (const [i, id] of ids.entries()) {
 			const link = links.nth(i);
 			await expect(link).toHaveAttribute('href', `#${id}`);
-			await expect(link).toContainText(String(i + 1).padStart(2, '0'));
 		}
 		for (const id of ['datos', 'derechos', 'contacto']) {
 			await index.locator(`a[href="#${id}"]`).click();
@@ -114,40 +105,13 @@ test.describe('404', () => {
 		await expect(page.locator('main').getByRole('link', { name: 'Volver al inicio' })).toHaveAttribute('href', '/');
 		await expect(english.getByRole('link', { name: 'Back to the English home' })).toHaveAttribute('href', '/en/');
 
-		// The English block is its own row below a dashed rule; the giant 404 sits beside the Spanish block.
+		// Spanish first, the English block under it.
 		const [spanishBox, englishBox] = [(await spanish.boundingBox())!, (await english.boundingBox())!];
 		expect(englishBox.y).toBeGreaterThan(spanishBox.y + spanishBox.height);
-		await expect(english).toHaveCSS('border-top-style', 'dashed');
-		const numeral = (await page.locator('[data-not-found-numeral]').boundingBox())!;
-		expect(numeral.x + numeral.width).toBeLessThanOrEqual(spanishBox.x);
-		expect(numeral.y + numeral.height).toBeGreaterThan(spanishBox.y);
 
-		// The site's pill header (its language switch goes to the English home) and the home's footer.
-		await expect(page.locator('[data-site-top]')).toHaveCount(1);
-		await expect(page.locator('[data-site-top] a[hreflang="en"]').first()).toHaveAttribute('href', '/en/');
+		// The site's header (its language link goes to the English home) and footer.
+		await expect(page.locator('[data-site-nav]')).toHaveCount(1);
+		await expect(page.locator('[data-site-nav] a[hreflang="en"]').first()).toHaveAttribute('href', '/en/');
 		await expect(page.getByRole('contentinfo')).toBeVisible();
-
-		// Reduced motion holds the cursor still.
-		const running = await page.evaluate(
-			() => document.getAnimations().filter((animation) => animation.playState === 'running').length,
-		);
-		expect(running).toBe(0);
-	});
-});
-
-// 05's primary buttons lean toward a fine pointer (editorial-motion.ts `magnets`). The pages use the `.ink-btn` buttons.
-test.describe('buttons lean toward the pointer', () => {
-	test.use({ reducedMotion: 'no-preference' });
-
-	test('the 404 home button moves toward a pointer resting near its edge', async ({ page }) => {
-		await page.setViewportSize({ width: 1440, height: 900 });
-		await page.goto('/no-existe/', { waitUntil: 'networkidle' });
-		const button = page.locator('main a.ink-btn[href="/"]');
-		await expect(button).toBeVisible();
-		const box = (await button.boundingBox())!;
-		await page.mouse.move(box.x + box.width - 4, box.y + box.height - 4, { steps: 8 });
-		await expect
-			.poll(() => button.evaluate((element) => getComputedStyle(element).transform), { timeout: 4000 })
-			.not.toBe('none');
 	});
 });

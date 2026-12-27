@@ -1,43 +1,35 @@
 ---
-// The questions people ask most (05 · Blanco y tinta): the title «Preguntas / frecuentes» at the left, at the right a plain
-// accordion between hairlines (one <details> per question, the plus/minus mark on the title row) and, after it, the way
-// to ask a missing question in the forum. The list is the admin's FAQ (src/data/content.ts).
+// Preguntas: the admin's FAQ, one open at a time, and the way to ask what is not there.
 import { getContent } from '../data/content';
 import { toLocale } from '../i18n/locales';
 import { useTranslations } from '../i18n/ui';
-import SectionHead from './SectionHead.astro';
+import Chevron from './Chevron.astro';
+
 const locale = toLocale(Astro.currentLocale);
 const t = useTranslations(locale);
-const { faq } = getContent(locale);
+const { faq, forum } = getContent(locale);
 ---
 
-<section id="faq" class="faq-sec py-section" aria-labelledby="faq-title">
-	<div class="wrap faq-grid">
-		<SectionHead eyebrow={t('faq.eyebrow')} title={faq.title} demo={faq.demo} id="faq-title" />
-
-		<div class="faq-col">
-			<div class="faq-list">
-				{faq.items.map((item) => (
-					<details class="faq-item" name="faq">
-						<summary>
-							<span class="faq-title">{item.q}</span>
-							<span class="faq-plus" aria-hidden="true" />
-						</summary>
-						<div class="faq-a">
-							<p>{item.a}</p>
-						</div>
-					</details>
-				))}
-			</div>
-
-			<p class="faq-after">
-				{t('faq.forumBefore')}{' '}
-				<a href="#foro">
-					<span class="faq-after-text">
-						{t('faq.forumLink')} <span aria-hidden="true">→</span>
-					</span>
-				</a>
-			</p>
-		</div>
+<section class="chapter faq" id="faq" data-ground="pale" aria-labelledby="faq-title">
+	<div>
+		<h2 id="faq-title">{t('faq.title')}</h2>
+		{faq.demo && <span class="tag">{t('example')}</span>}
+	</div>
+	<div>
+		{faq.items.map((item, index) => (
+			<details name="faq" open={index === 0}>
+				<summary>
+					<Chevron />
+					{item.q}
+				</summary>
+				<p>{item.a}</p>
+			</details>
+		))}
+		<p class="faq-after">
+			{t('faq.forumBefore')}
+			<a class="text-link" href={forum.url ?? '#foro'}>
+				{t('faq.forumLink')}
+			</a>
+		</p>
 	</div>
 </section>

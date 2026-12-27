@@ -1,4 +1,4 @@
-> Referencia técnica de la landing: cómo se arma el contenido, el fallback y el mapeo. Para empezar, lea el [README](../README.md); los diagramas están en [ARQUITECTURA.md](ARQUITECTURA.md).
+> Referencia técnica de la landing: cómo se arma el contenido, el fallback y el mapeo. Para empezar, lea el [README](../README.md); los diagramas están en [ARQUITECTURA.md](ARQUITECTURA.md) y el diseño en [DESIGN.md](../DESIGN.md).
 
 # ASO Computación — Landing Page
 
@@ -118,42 +118,35 @@ admin is expected to be down; `pnpm test` checks that it is valid and that its i
 
 Placeholder (demo) content lives in `src/data/site.ts`. The admin-backed placeholders are shown **only on the fallback
 path** (a production build refuses that path, see above): demo events are merged into the timeline by date, and demo FAQ items and pillars fill
-in while the snapshot has none. When the admin answers, its content is the whole truth: a
+in while the snapshot has none, all with the tag "Ejemplo". When the admin answers, its content is the whole truth: a
 section with nothing to show is left out. Neither a past
 activity nor a news story ever borrows a stock photo (see [ARQUITECTURA.md](ARQUITECTURA.md#photos-the-admin-wins)).
 
 ### Forum section
 
-The *Foro* section (`src/components/Forum.astro`, after Novedades) is a door to the forum, which lives on the admin, not a
-forum. It is a navy band in two columns (navy in both themes): at the left the call «Pregunta, / propón, / arma equipo»
-over the **"Entrar con Google"** button and the note that the first sign-in creates the account with the `@unl.edu.ec`
-address; at the right, over a photo (`src/assets/forum/lab-atardecer.jpg`), the label "Categorías del foro", **the three
-categories** as cards (no threads, no totals, no feed, no script) and two links, "+ Nuevo hilo" and "Ver todos los hilos".
-The sign-in, every category and both links open `<admin>/foro` in a new tab (`forumUrl` in
-`src/lib/admin-content/forum.ts`, built from the admin's origin in `src/data/content.ts`); with no known or safe admin
-origin they are left out and the categories are plain text (fail closed, like the registration links). The category names
-are in `src/data/site.ts` (`forum`): change them there when they change in the forum. The landing sends nothing to the
-forum and holds no sign-in.
+The *Foro* section (`src/components/Forum.astro`) is a door to the forum, which lives on the admin, not a forum. It shows
+three sentences a student could say, one per kind of thread, and each opens an example of the exchange it starts
+(`forum.voices` in `src/data/site.ts`, both languages). The examples carry the tag "Ejemplo" and name nobody. "Ir al foro",
+"Pregunta lo tuyo" and "Responder" open `<admin>/foro` in the same tab (`forumUrl` in `src/lib/admin-content/forum.ts`, built
+from the admin's origin in `src/data/content.ts`); with no known or safe admin origin they are left out (fail closed, like the
+registration links). Without JavaScript the three exchanges are open. The landing sends nothing to the forum and holds no
+sign-in.
 
 ### How the admin content maps to the page
 
-- **Events** become timeline entries. The kind comes from the date (Ecuador time) at build
-  time: on or after today is `upcoming`, earlier is a `commit`, a past event with
-  `highlights` is a `merge` (the highlights are its feature branch), and an event without a
-  date is a `commit` listed last. The `next`, `HEAD` and `initial` entries stay in
-  `src/data/site.ts`.
+- **Events** become timeline entries. The kind comes from the date (Ecuador time) at build time: on or after today is
+  `upcoming` (a poster in Inscripciones); earlier, or without a date, it is in Actividades. An event with `highlights` adds
+  them to its sentence.
 - **Month-only dates**: an event may carry `datePrecision: "month"` (optional, default
-  `"day"`; any other value makes the payload invalid). Its chip reads "feb 2026", never a day.
-  For ordering and for upcoming/past it counts as the first of that month, and it never feeds
-  the countdown panel. The `date` still has to be a full `YYYY-MM-DD`; its day is ignored.
+  `"day"`; any other value makes the payload invalid). It reads "Febrero de 2026", never a day.
+  For ordering and for upcoming/past it counts as the first of that month. The `date` still has to be a full `YYYY-MM-DD`; its day is ignored.
 - **News** (`news`, newest `publishedAt` first) become the Novedades section of the home, the
   `/novedades` list and one page per item. See "News" below.
-- **Socials** `platform` picks a Simple Icons glyph; an unknown platform gets a generic one.
-- **Pillars** without an image show the isotype in their frame (`src/components/About.astro`).
+- **Socials** show their name and handle as text, whatever the `platform`.
+- **Pillars** show their title and text (`src/components/About.astro`); their `image` is validated and not rendered.
 - **Social proof** (`impact`, `testimonials`, `sponsors`, S9). All three are validated and mapped
   (`validate.ts`, `compose.ts`), but **the home renders only the sponsors**, as *Aliados* (the
-  last section, `src/components/Sponsors.astro`: a hairline grid, two cells a row on a phone and four from 1025 px, each
-  logo on a white plate so it reads in either theme, the cell a link only when the sponsor has an https `url`). The *Impacto* (big numbers) and *Testimonios* (quote cards) sections of the
+  last section, `src/components/Sponsors.astro`; a logo is a link only when the sponsor has an https `url`). The *Impacto* (big numbers) and *Testimonios* (quote cards) sections of the
   first version are gone from the page: `HomePage.astro` has no component for them, and
   `e2e/built-from-admin.spec.ts` asserts that `#impacto` and `#testimonios` never exist even when the admin sends
   both. The keys stay in the contract, so an admin that still sends them keeps working. The keys are additive to
@@ -162,22 +155,21 @@ forum and holds no sign-in.
   alt text and be Cloudinary images, a sponsor link must be https, and each list holds at most 50 entries; anything
   else makes the whole payload invalid. Only the documented keys are copied, so nothing else about a person can reach
   the page. There is **no demo set**: the fallback snapshot has none, so the fallback build (and CI's axe and
-  Lighthouse runs) never show Aliados; `e2e/built-from-admin.spec.ts` builds against a mock admin to cover it. With
-  motion only its heading rises; the grid itself does not move, and a linked cell just tints on hover. It has no header
-  link.
+  Lighthouse runs) never show Aliados; `e2e/built-from-admin.spec.ts` builds against a mock admin to cover it. It has no
+  header link.
 - **FAQ**: the home shows the FAQ as a plain accordion (`src/components/Faq.astro`, one `<details>` per question), so the
-  section, and its nav link, are left out when there are no items. Each `faqs[]` item may still carry a `command` (without
+  section, and its footer link, are left out when there are no items. Each `faqs[]` item may still carry a `command` (without
   one the topic is the question as a slug, cut at 28 characters, `TOPIC_MAX` in `map.ts`) and the payload's `commands` (id,
   `command`, one-line `description`, multi-line `output`, at most 50) are still validated and mapped
-  (`src/lib/admin-content/map.ts`), but nothing renders them since the FAQ terminal left the home: commands alone no longer
-  keep the section or its link.
+  (`src/lib/admin-content/map.ts`), but nothing renders them: commands alone do
+  not keep the section or its link.
 - **Registration, calendar and structured data** (`registration`, `calendarUrl`, `structuredData` on each event, S8) add the
-  ticket's action, its live seats, the `.ics` link and the Event JSON-LD to upcoming events. See "Event registration" below.
+  poster's action, its live seats, the `.ics` link and the Event JSON-LD to upcoming events. See "Event registration" below.
   The keys are additive to `version` 1: an event from an admin that predates them reads as `null` in all three and shows
   none of it.
 - **Settings** `tagline`, `description` and `about` replace the landing copy when present (`toSite` in `map.ts`). The
   tagline and description feed the page title and meta description. `about` is validated and mapped, but no section renders
-  it any more: Nosotros shows the manifesto and the pillars only.
+  it: Nosotros says who the ASO is in its own words (`ui.ts`) and shows the pillars.
 - **Photos**: admin images are plain `<img>` tags served by Cloudinary. The build inserts a
   delivery transformation after `/image/upload/` (`f_auto,q_auto,c_limit,w_<n>`, see
   `src/lib/admin-content/cloudinary.ts`) and writes a `srcset` with two or three widths, the
@@ -231,41 +223,37 @@ non-public Cloudflare Pages project.
 
 Which way an event takes sign-ups is decided in the admin (`registration.mode`); **the sign-up itself happens on the
 admin's event page, `<admin>/inscripciones/<slug>`**, for both modes. The landing has no registration form: it shows the
-ticket and links there. Everything below applies to **upcoming** events (dated today or later, Ecuador time): a past event
-shows no registration, no calendar link and no structured data.
+poster and links there. Everything below applies to **upcoming** events (dated today or later, Ecuador time): a past event
+shows no registration, no calendar link and no structured data. The three nearest get a poster; the rest are named in one line
+and live in the admin's list (`<admin>/inscripciones`).
 
-| Admin says | The ticket (Inscripciones) shows |
+| Admin says | The poster shows |
 | --- | --- |
-| `registration: null` (mode none, or an older admin) | A free pass, **"Entrada libre"** in the stub: no seats, no action, only its calendar link. |
-| `mode: "unl"` | "Boleto 00N", "Con cuenta UNL" and the action "Inscribirme" to `<admin>/inscripciones/<slug>` (same tab). The student signs in with their UNL account there. |
-| `mode: "open"` | The same ticket, "Con formulario": the action goes to the same page, where the open form (name, email, career, semester, Turnstile) lives. |
-| `capacity`, `deadline` | The capacity before the seats arrive, and "Cierra en N días · <date> (hora de Ecuador)" (or "Sin fecha límite"). |
-| a `deadline` already passed at build time, or by the visitor's clock | "Inscripciones cerradas" and **no sign-up action**: the "Inscribirme" link and the deadline line are hidden. The page is built ahead of time, so `src/scripts/ticket-deadline.ts` checks again in the browser. |
-| the live seats say `full` or `closed` | "Sin cupos" or "Inscripciones cerradas", and the action goes the same way (`closeTicket` in `src/scripts/ticket.ts`). |
-| `calendarUrl` | "Guardar en mi calendario", a link to the admin's `.ics` file (it sends `Content-Disposition: attachment`), on every ticket that has one. |
+| `registration: null` (mode none, or an older admin) | **"Entrada libre"**: no seats, no action, only its calendar link. |
+| `mode: "unl"` | "Inscribirme", to `<admin>/inscripciones/<slug>` (same tab), and "Entras con tu cuenta @unl.edu.ec." |
+| `mode: "open"` | The same button, and "Sin cuenta: solo cuatro datos." The open form (name, email, career, semester, Turnstile) lives on that page. |
+| `capacity`, `deadline` | "40 cupos" before the seats arrive, and "Cierra en N días." |
+| a `deadline` already passed at build time, or by the visitor's clock | "Inscripciones cerradas" and **no sign-up action**. The page is built ahead of time, so `src/scripts/posters.ts` checks again in the browser. |
+| the live seats say `full` or `closed` | "Se llenó" or "Inscripciones cerradas" where the button was, and the poster goes last. |
+| `calendarUrl` | "Guardar en mi calendario", a link to the admin's `.ics` file (it sends `Content-Disposition: attachment`). |
 
-The upcoming stops of **Actividades** link to their ticket ("Ver el boleto de inscripción", or "Ver el boleto" for a free
-one, `#inscripciones-<slug>`); they hold no form and no calendar link. So do the hero's mini ticket, the ribbon and the
-next-activity bar. Every ticket action, calendar link and Actividades link to a ticket ends, for assistive technology,
-with the activity's title (the mini ticket, the ribbon and the bar show the title as text), so a list of links tells the
-tickets apart.
+Every link of a poster ends, for assistive technology, with the activity's title, so a list of links tells them apart.
 
 `src/lib/admin-content/timeline.ts` builds the page URL with `eventUrl()` (`src/lib/admin-content/forum.ts`) from the admin's
 origin and the event's slug; the payload's own `url` / `endpoint` are only where that origin is read from. A registration with no
 usable origin is dropped: there is nowhere to send the person.
 
-**Live seats** (`src/lib/registration/seats.ts`, `src/scripts/seats.ts`). When the home loads, the browser asks once
-`GET <admin>/api/public/events/seats` (no credentials, 4 s timeout; the address is `data-seats-url` on the Inscripciones
-section, only when the admin's origin is known). The admin answers `{ events: [{ slug, capacity, registered, seatsLeft, status }] }`,
-`status` being `open`, `full` or `closed`, with open CORS (counts and slugs only). Each ticket shows "N cupos libres de M" with a
-meter and an "en vivo" mark (the numbers came from the admin, not from the build), "Sin cupos" for `full` and "Inscripciones
-cerradas" for `closed`; an event with no capacity shows its state alone. Whatever else happens (offline, slow, an answer
-that is not the contract) changes nothing: the ticket keeps the capacity it was built with and its action, and the admin stays
-the authority when someone signs up. The room for the meter is held until the answer (or the timeout) settles, so the
-tickets do not jump.
+**Live seats** (`src/lib/registration/seats.ts`, `src/scripts/posters.ts`). When the home loads, the browser asks once
+`GET <admin>/api/public/events/seats` (no credentials, 4 s timeout; the address is `data-seats-url` on the wall of posters,
+only when the admin's origin is known). The admin answers `{ events: [{ slug, capacity, registered, seatsLeft, status }] }`,
+`status` being `open`, `full` or `closed`, with open CORS (counts and slugs only). Each poster then says "Quedan N cupos" (or
+"Últimos N cupos" under a fifth), "N ya se inscribieron" and fills its bar, and the card of the hero says the same. An event
+with no capacity says only how many signed up. Whatever else happens (offline, slow, an answer that is not the contract)
+changes nothing: the poster keeps the capacity it was built with and its action, and the admin stays the authority when
+someone signs up. The room of the bar is held until the answer (or the timeout) settles, so the posters do not jump.
 
 **Links must be on the admin's origin.** A payload can only send people to the host the content came from: the origin of
-`ADMIN_CONTENT_URL` (of `ADMIN_PREVIEW_URL` in a preview build). The forum, the seats request and every ticket action are built
+`ADMIN_CONTENT_URL` (of `ADMIN_PREVIEW_URL` in a preview build). The forum, the seats request and every poster action are built
 from that origin, and are left out when it is not known or not safe (https, or plain http for `localhost` / `127.0.0.1`). A
 `registration` whose `url` or `endpoint` is on any other origin (another host, subdomain, port or scheme, or a `user@host` trick),
 a `calendarUrl`, and a `structuredData.registrationUrl` are each **left out** (that event shows no registration, no calendar
@@ -291,7 +279,7 @@ that no page of the build mentions Turnstile or carries a form.
 (Ecuador time as the admin writes them), `location` as a `Place` named by the event's `lugar`, the first Cloudinary photo (else
 the default share image), the organization as `organizer`, `eventStatus` scheduled and offline attendance. When people can sign up
 (and the deadline has not passed) it adds a free `Offer` (`price: "0"`) whose URL is the admin's event page, for both modes. The
-event's own `url` is `<home>#evento-<slug>`, the id of its card in Actividades, prefixed so a slug such as `faq` never takes a
+event's own `url` is `<home>#evento-<slug>`, the id of its poster (or of its name in the line under them), prefixed so a slug such as `faq` never takes a
 section's id.
 
 ### News
@@ -309,26 +297,21 @@ invalid, so the build falls back:
 
 Where it shows up:
 
-- **Home**: a "Novedades" section after Actividades, a front page (`src/components/News.astro`): a masthead («Lo /
-  último», the date of the newest post, a link to `/novedades`), then the 3 most recent items (`HOME_NEWS_COUNT` in
-  `news.ts`; sorted by `publishedAt`, newest first, ties keep the API order), the newest as the lead story and the next two
-  beside it. Each story is one link to its post with its photo: the admin's `cover`; a post
-  without one is text only. The section is left out when
+- **Home**: a "Novedades" section after Actividades (`src/components/News.astro`) with the 3 most recent items
+  (`HOME_NEWS_COUNT` in `news.ts`; sorted by `publishedAt`, newest first, ties keep the API order) and a link to `/novedades`.
+  Each story is one link to its post with the admin's `cover`; a post without one is text only. The section is left out when
   there are no news; the "Novedades" nav link stays, since `/novedades` always exists.
-- **`/novedades`**: every item, the newest as a lead row with the NUEVO tag and the rest in two half columns, each with
-  the admin's `cover` when it has one. **`/novedades/<slug>`**: one static page per
+- **`/novedades`**: every item, the newest as a lead row and the rest in columns. **`/novedades/<slug>`**: one static page per
   item, built by `getStaticPaths` from the resolved content, with its own `<title>`, meta description (the summary) and
-  share image (the cover). The page opens with a «Todas las novedades» button; on a wide screen its date, hash and share
-  controls stay in view at the left of the prose, and "Sigue leyendo" / "Keep reading" sits at the right of the prose,
-  text only: up to 3 other posts of the same language, newest first (`relatedNews` in `src/lib/admin-content/news.ts`),
-  left out when there are none. The layouts are drawn in [ARQUITECTURA.md](ARQUITECTURA.md#the-inner-pages).
+  share image (the cover). "Sigue leyendo" / "Keep reading" ends the page, text only: up to 3 other posts of the same
+  language, newest first (`relatedNews` in `src/lib/admin-content/news.ts`), left out when there are none.
 - **Share** (`src/components/ShareBar.astro`): every post has "Compartir" / "Share" controls built from its
   canonical URL (`src/lib/share.ts`). Without JS they are links to WhatsApp, X and LinkedIn. With JS,
   `src/scripts/share.ts` shows the browser's share sheet (`navigator.share`) alone when there is one, and
   otherwise keeps the links and adds a "Copiar enlace" button that confirms in an `aria-live` region.
 - **No news** (the fallback snapshot has `"news": []`, and so does an admin that has none
   published): there are no `/novedades/<slug>` pages, and `/novedades` still builds as a small
-  dashed note ("Sin publicaciones", with links to the socials and the home) marked `noindex`, so a shared or bookmarked
+  note (with links to the socials and the home) marked `noindex`, so a shared or bookmarked
   link never ends in a 404.
 - **Covers** are delivered by Cloudinary like any other photo (see Photos above).
 - **`body`** is a small Markdown subset rendered by `src/lib/admin-content/markdown.ts`:
@@ -346,83 +329,56 @@ in that payload must be Cloudinary ones.
 ## Tests
 
 ```sh
-pnpm test      # vitest: fetch, validation, fallback, mapping, preview loader, content gate, dev refresh, Markdown, share links, related posts, motion plan, tickets, deadline rules and seats, SEO builders, i18n
+pnpm test      # vitest: fetch, validation, fallback, mapping, preview loader, content gate, dev refresh, Markdown, share links, related posts, the geometry of the isotype, the story, motion plan, posters, activities, board, deadline rules and seats, SEO builders, i18n
 pnpm test:coverage   # same suite with V8 coverage over `src/**/*.ts` (tests excluded); CI runs this one
 pnpm build && pnpm test:e2e   # Playwright (Chromium) against `astro preview` of that build
 ```
 
-Coverage thresholds (statements 59, branches 66, functions 62, lines 59) live in `vitest.config.ts` and were set to the measured values rounded down. They only count what the unit tests reach: the browser scripts in `src/scripts/` and the `.astro` components are exercised by the e2e suite, so they pull the number down. Never lower the thresholds; raise them when coverage grows.
+Coverage thresholds (statements 63, branches 67, functions 65, lines 63) live in `vitest.config.ts` and were set to the measured values rounded down. They only count what the unit tests reach: the browser scripts in `src/scripts/` and the `.astro` components are exercised by the e2e suite, so they pull the number down. Never lower the thresholds; raise them when coverage grows.
 
 `pnpm test:e2e` (CI job `e2e`) runs the suites in `e2e/`. Most use the fallback build, so they need no secrets:
 
-- `a11y.spec.ts`: axe-core (`@axe-core/playwright`) over `/`, `/en/`, `/novedades/`, `/privacidad/`, `/en/privacidad/` (and the first news post
-  when the fallback has one), in the dark and the light theme with motion reduced. Any **serious or critical**
-  violation fails, and the failure prints the rule and the offending elements.
-- `motion-loading.spec.ts`: which motion chunks a desktop, a touch screen and a reduced-motion visitor download; also that
-  the ribbon and every looping animation stop off screen.
-- `home-layout.spec.ts`: the story-first section order and that the nav links follow it, the type scale (one size for every
-  section title but the two smaller ones of Foro and FAQ, no split words, no sideways scroll at 320 px, 44 px
-  targets, at most nine text sizes), the polish rules (Nosotros reads its title then the pillars beside the photo, the
-  board lists each role once, no Redes sticker, no Ideas section while it is unapproved, upcoming stops without hora/lugar/para, no empty
-  filter), the Actividades track (every activity listed, none folded away; the filters dim other types; without JS every
-  stop stays and the chips go), the footer wordmark, the hero shortcuts, the mini ticket and the ribbon (only its first set
-  is reachable, it pauses under the pointer and stands still with reduced motion), and the Nosotros stage.
-- `activities-opener.spec.ts`: the hero (headline, photo, shortcuts, the phone order) and the Actividades track: founding to
-  HEAD to what comes next, the next activity pointing to its ticket, the pin and slide on a wide screen with motion (the
-  keyboard reaches every link, each one on screen), the static list under reduced motion and on a phone.
-- `home-terminals.spec.ts`: the news teaser (at most three posts and the link to the news page; skips on a fallback build,
-  which has no news) and the forum section (its three categories beside the call, every link to the admin's
-  forum, the phone layout, the same markup without JS).
-- `intro.spec.ts`: the intro plays once per session, ends before the reveal fallback and hands over to the hero, counts up
-  to this year, any key lifts it, a click goes through it, a `#hash` visit and reduced motion never get it.
-- `next-bar.spec.ts`: the next-activity bar shows after the hero, hides by its ticket and the footer, never covers the
-  focused element, fits a phone and never shows without JS (it skips when the build has nothing upcoming).
+- `a11y.spec.ts`: axe-core (`@axe-core/playwright`) over `/`, `/en/`, `/novedades/`, `/privacidad/`, `/en/privacidad/` (and the
+  first news post when the fallback has one) with motion reduced. Any **serious or critical** violation fails, and the
+  failure prints the rule and the offending elements.
+- `home-layout.spec.ts`: the section order in both languages, the links of the header and the footer, the ground of the
+  header, and at four sizes the headline and its two actions on the first screen, no sideways scroll, no split word and
+  44 px targets.
+- `story.spec.ts`: the story says one thing at a time and is the same going down and up, the photo covers the screen, the
+  hero yields to an early scroll, anchors clear the header, and the still page (reduced motion, no JavaScript, no WebGL, 3D
+  drawn by the processor, 3D lost half way).
+- `motion-loading.spec.ts`: which motion chunks a desktop, a touch screen and a reduced-motion visitor download, that they
+  wait for the page, and that nothing is drawn while nothing changes.
+- `contrast-scroll.spec.ts`: axe while the page moves, one stop per section.
 - `privacy.spec.ts`: the footer links to the privacy policy.
-- `inner-pages.spec.ts`: the inner pages on the fallback build: no sideways scroll at 1440, 1024, 390 and 320 px; the news
-  page's small empty note; the privacy index (every section numbered, each link jumps to its section, the section in view
-  is marked, sticky on a wide screen, above the text on a phone, both languages); the 404 (both language blocks and their
-  home links, the numeral beside the Spanish block, the site header and footer, still under reduced motion).
-- `site-header.spec.ts`: the header menu closes with a link, Escape or a click outside, and the scroll-spy marks the track and
-  the menu alike.
-- `hero-layout.spec.ts`, `hero-a11y.spec.ts` and `hero-reveal.spec.ts`: the photo frame reaches from the headline row to
-  the mini ticket on a wide screen, axe after the hero entrance in both themes, and the 3 s reveal when the motion chunks
-  arrive late.
-- `entrances.spec.ts` and `contrast-scroll.spec.ts`: the tickets and the forum's sign-in and categories wait behind
-  `html.motion`, the news, board and ideas photos wait closed, and all of them arrive; no contrast violation while
-  scrolling with motion, in both themes.
-- `audit-landing.spec.ts`: the 2026-10-29 platform audit on the built site: four widths (320, 390, 768, 1440) on the four
-  home and news pages, keyboard and focus, reduced motion, the 404, a clean console, links that leave the page, the FAQ accordion,
-  the language switch and the forum links (only the admin's `/foro`). With `AUDIT_LIVE_URL` set it also visits a running dev
-  server or deploy.
+- `inner-pages.spec.ts`: no sideways scroll at five widths, the empty news page, the privacy index and the bilingual 404.
+- `audit-landing.spec.ts`: four widths on the home and news pages, keyboard and focus, reduced motion, the 404, a clean
+  console, links that leave the page, the FAQ, the language link and the forum links. With `AUDIT_LIVE_URL` set it also
+  visits a running dev server or deploy.
 
 These build the site again against a mock admin (`e2e/support/admin-site.ts`, into `node_modules/.cache/aso-e2e/`, never
 `dist/`), so they cover what the fallback build cannot show. They run serially because the builds share Astro's cache:
 
-- `built-from-admin.spec.ts`: the Aliados section (rendering, alt text and links, both languages, hidden when the admin sends
-  none or on the fallback build, axe in both themes, nothing animated under reduced motion; `#impacto` and `#testimonios`
-  never exist) and the preview mode (token header, banner, noindex, a draft shows up, the token is in no file, a normal build
-  ignores it, a 401 or a missing `preview: true` fails the build). It runs several builds, so it is one of the slowest suites.
-- `event-registration.spec.ts`: a mock admin that also answers the seats endpoint (`page.route`; no spec
-  reaches Cloudflare or a real admin). It covers what each event shows (the ticket for each mode, a free pass, closed at
-  build time, expired in the browser via `page.clock`, past, English), that every ticket links to
-  `<admin>/inscripciones/<slug>` and no page carries a form, a Turnstile reference or a script for one, that the links of a
-  ticket carry the activity in their name, the live seats (one plain GET without credentials, N of M and the meter, the
-  singular, full, closed, no capacity, an answer that is not the contract, offline, slow, no change of height), the `.ics`
-  links, the `Event` JSON-LD and its offers, an admin without the S8 keys, links on another origin (left out, build warning)
-  and axe in both themes with live, full and closed seats. Events are dated relative to the day of the run.
-- `editorial-b.spec.ts`: the tickets (one list of strips, ink on paper, the calendar link's name, no sideways scroll on a
-  phone), the news front page and the forum band (layout, every link to the admin's forum in a new tab, the focus ring,
-  the static markup without JS, the entrance with motion).
-- `inner-pages-news.spec.ts`: the news list and the posts against a mock admin with four posts: no sideways scroll at four
-  widths, the lead row and the two half columns at 1440, the admin cover or no picture, the post's side column in
-  view while the prose scrolls, the photo over the prose, «Sigue leyendo» text-only beside it, the back button and the
-  single end link, NUEVO only on the newest, the phone order (share under the photo), axe in both themes.
-- `moments.spec.ts`: the hero's mini ticket and the ribbon's next activity, and the Novedades title rising out of its masks
-  (simply there under reduced motion), which need an admin with tickets and news.
+- `event-registration.spec.ts`: the posters with none, one, two, three and five activities (separation at five widths,
+  what is in view on arrival at three sizes, the line that names the rest); each mode, a passed deadline, missing data; the
+  live seats (one plain GET without credentials, left, last ones, full, closed, no capacity, no answer, an invalid or late
+  one, no change of height); the brackets on the leading poster; the `.ics` links, the `Event` JSON-LD, an admin without the
+  S8 keys, links on another origin and axe. No spec reaches Cloudflare or a real admin.
+- `forum.spec.ts`: one exchange at a time by mouse, touch and keyboard with the brackets on it, the example tags, every link to
+  the admin's forum, English, and the section with no known admin.
+- `activities.spec.ts`: none, one and twelve activities, missing photo, day or everything else, a photo that fails, hover,
+  click and keyboard on a wide screen, touch on a phone.
+- `built-from-admin.spec.ts`: Aliados and the preview mode (token header, banner, noindex, a draft shows up, the token is in no
+  file, a normal build ignores it, a 401 or a missing `preview: true` fails the build).
+- `inner-pages-news.spec.ts`: the news list and the posts: columns, covers or no picture, the share controls in view while the
+  prose scrolls, what to read next.
 - `audit-landing-content.spec.ts`: content a real admin could send: the longest values the validator accepts, text with no
   break point, images that never load, empty lists and failing seats.
 - `audit-landing-dev.spec.ts`: `astro dev` started while the admin is down serves the fallback, then the admin's content on
   the next visit once it answers, without a restart.
+
+Playwright's Chromium draws 3D with the processor, and the home stays still on such a machine, so most specs see the still
+page. The ones that need the motion call `withGraphics` (`e2e/support/page.ts`); they are slow, about 3 frames per second.
 
 When a dev server already holds port 4321, run the same suite on another port:
 `E2E_PORT=4322 pnpm exec playwright test -c e2e/alt-port.config.ts` (`e2e/alt-port.config.ts`).
@@ -439,77 +395,43 @@ First time: `pnpm exec playwright install chromium`. To see what the home page d
 
 ## Editing content
 
-Real content is edited in the admin. What stays in code (`src/data/site.ts`): the hero and
-manifesto copy, the nav, the ribbon, the contribute section, the forum section's call and categories, the three structural
-timeline entries and the demo placeholders (events, pillars, FAQ). Sections are rendered in `src/views/HomePage.astro`; the news pages
-are `src/views/NewsIndexPage.astro` and `src/views/NewsPostPage.astro`.
+Real content is edited in the admin. What stays in code (`src/data/site.ts`): the headline, the nav, the story, the three
+voices of the forum and the demo placeholders (events, pillars, FAQ); buttons, labels and section titles are in
+`src/i18n/ui.ts`. Sections are rendered in `src/views/HomePage.astro`; the news pages are `src/views/NewsIndexPage.astro` and
+`src/views/NewsPostPage.astro`.
 
 ## The home page
 
-The home is story first: who we are comes right after the hero, then the agenda (sign up, activities, news), then the forum
-and the board, and the questions and ways to take part last. The order is fixed in `src/views/HomePage.astro` and checked by
-`e2e/home-layout.spec.ts`; a section marked \* is left out when it has nothing to show, and the header links follow the same
-order (`navLinks` in `src/data/site.ts`). Before the header comes the intro curtain and after `<main>` the next-activity
-bar (`src/components/Intro.astro`, `src/components/NextBar.astro`). Section kickers are plain words ("Nosotros",
-"Inscripciones", ...); the terminal voice is down to two labels on the home: `git log --grep=` before the Actividades
-filters and `$ whoami` in the footer credit. The same map, as a diagram with the header, its scroll-spy and the bar, is in
-[ARQUITECTURA.md](ARQUITECTURA.md#the-home-page-map).
+The order is fixed in `src/views/HomePage.astro` and checked by `e2e/home-layout.spec.ts`; a section marked \* is left out when
+it has nothing to show. The map is in [ARQUITECTURA.md](ARQUITECTURA.md#the-home-page-map) and the design rules in
+[DESIGN.md](../DESIGN.md).
 
 | # | Section (id) | Source |
 |---|--------------|--------|
-| 1 | Hero (`top`): meta strip, headline in three lines, two actions ("Ver inscripciones", "Pregunta en el foro"), a mini ticket of the nearest activity and the framed photo | `site.ts` headline, `ui.ts`, admin events (the actions and the mini ticket point at sections that render) |
-| 2 | Ribbon: next activities, the forum and Instagram, built from the tickets | `site.ts`, admin events |
-| 3 | Nosotros (`nosotros`): the manifesto as the title, then the pillars beside a framed photo (pinned on a wide screen) | `site.ts` (`manifesto`), admin pillars |
-| 4 | Inscripciones (`inscripciones`)\*: one ticket per upcoming activity, live seats, the call to the admin's list of events | admin events |
-| 5 | Actividades (`actividades`): the track from the founding to what comes next; filters only for types that have entries | admin events + `site.ts` anchors |
-| 6 | Novedades (`novedades`)\*: a front page of the three latest posts and a link to `/novedades` | admin news |
-| 7 | Foro (`foro`): navy band, the call, the Google sign-in and the three categories | `site.ts`, links to the admin |
-| 8 | Directiva (`directiva`)\*: grayscale portraits with name and role, and how many they are | admin board |
-| 9 | FAQ (`faq`)\*: the title at the left, a plain accordion at the right, a link to ask in the forum | admin FAQ |
-| 10 | Ideas (`ideas`)\*: the sky band, the four ways to take part by title, a row of photos | `site.ts` (hidden until approved), admin event photos |
-| 11 | Redes (`redes`)\*: one row per social profile | admin socials |
-| 12 | Aliados (`aliados`)\*: a hairline grid of sponsor logos | admin sponsors |
+| 1 | Hero and story (`top`): the headline, two actions, the card of the nearest activity if there is one, and the story of an idea that becomes an activity | `site.ts`, `ui.ts`, admin events |
+| 2 | Inscripciones (`inscripciones`): the three nearest activities as posters with live seats, the rest in a line; with none, an invitation to propose one | admin events |
+| 3 | Foro (`foro`): three sentences, each with an example of its exchange | `site.ts`, links to the admin |
+| 4 | Actividades (`actividades`)\*: what already happened, five at rest and the older ones by year | admin events |
+| 5 | Novedades (`novedades`)\*: the three latest posts and a link to `/novedades` | admin news |
+| 6 | Nosotros (`nosotros`): who the ASO is, then the pillars | `ui.ts`, admin pillars |
+| 7 | Directiva (`directiva`)\*: portraits with name and role | admin board |
+| 8 | Preguntas (`faq`)\*: an accordion and a link to ask in the forum | admin FAQ |
+| 9 | Redes (`redes`): the email and one link per network | `contactEmail`, admin socials |
+| 10 | Aliados (`aliados`)\*: sponsor logos | admin sponsors |
 
-**Type scale.** There are nine font sizes and nothing else: Tailwind's defaults are cleared (`--text-*: initial`) and
-`src/styles/global.css` defines `display`, `giant`, `section`, `title`, `lead`, `body`, `secondary`, `label` and `small` as the
-only `text-*` utilities (the comment above them says what each is for). Every section title uses `giant`, except the
-titles of Ideas, Foro and FAQ, which use `section` (`e2e/home-layout.spec.ts`). Two sizes are fitted to their box instead:
-the hero headline and the footer wordmark. Titles are Mona Sans expanded (`font-display`, 125% width), and so is the footer
-wordmark; the Audiowide face (`font-brand`) is still loaded but no page sets it since the 404 took the site header. The
-404 numeral is also fitted to its column. Body text is Inter (`font-sans`), and dates, labels and hashes
-use Geist Mono (`font-mono`). The colour roles and fonts are summed up in
-[ARQUITECTURA.md](ARQUITECTURA.md#visual-system).
+**Board portraits.** `src/lib/board.ts` places them on both diagonals and keeps a crop per photo so every face has the same
+size. A crop belongs to one photo (by its size): a new photo takes the default one until somebody tunes it. Over nine
+members the board is a plain grid.
 
-**Hero.** The hero is about one screen and has no scroll pin: a meta strip, the headline in three masked lines with a blinking
-cursor, the two actions, the mini ticket of the nearest activity and the framed community photo (below the actions on a
-phone). With motion, once the intro's curtain opens, the lines rise and the frame opens
-(`src/scripts/editorial-motion.ts`); without it, it is static. The intro (once per session, never for a `#hash` visit or
-under reduced motion) is described in [ARQUITECTURA.md](ARQUITECTURA.md#the-intro-then-the-hero).
+**Story.** Its photo is `src/assets/hero/bienvenida-primer-ciclo.jpg`; `FACE` in `src/scripts/story.ts` says on which face it
+opens. Another photo needs another `FACE` and its caption in `ui.ts` (`hero.photo.*`).
 
-**Actividades.** One track, read oldest first (`src/components/ActivityGraph.astro`): the founding year, every past activity
-with its photo (its date while the admin has none, see [ARQUITECTURA.md](ARQUITECTURA.md#photos-the-admin-wins)), HEAD (the
-current board), the upcoming activities with their date on sky, the nearest marked «siguiente», and a dashed last stop
-for what comes next. Each stop is `src/components/Commit.astro`, listed by `src/components/HistoryEntries.astro`; nothing
-is folded away. A past `merge` lists its highlights; an upcoming stop links to its ticket and leaves hora, lugar and para
-to it. The chips (`git log --grep=`) dim the stops of other types and say how many match (`src/scripts/ui.ts`); they need
-JS and stay hidden without it (`.js-only`). By default the track is a vertical list. With motion on a screen that matches
-`PIN_QUERY` (`src/scripts/editorial-motion.ts`: at least 1024 px wide, 800 to 1400 px tall) the section pins (`.is-h`)
-and the track slides sideways while a line draws across it and a counter follows; focus on a link of the track scrolls
-to where its stop shows. A note under the track goes to Redes, or to the Instagram profile when Redes is left out.
+**Privacy policy.** `/privacidad/` and `/en/privacidad/` (the public URL Google asks for the OAuth app of the admin and the forum), linked from the footer. An index beside the text marks the section being read (`src/scripts/toc.ts`). The text is in `src/i18n/privacy.ts` and describes what the admin and the forum store; change it with them and bump `privacyUpdated`. Contact: `contactEmail`.
 
-## Themes and languages
+## Languages
 
-**Theme.** Dark is the brand look; a light palette ("blanco y tinta": white page, navy ink) repaints the same colour roles
-(`navy`, `ink`, `sky`, ...) in `src/styles/global.css` under `:root[data-theme="light"]`. The first visit follows
-`prefers-color-scheme`; the header button stores the choice in `localStorage` (`aso-theme`). An inline script
-in `Layout.astro` sets the theme before the first paint, so there is no flash. Use the role utilities
-(`text-ink`, `bg-navy`, `text-on-sky`), not `text-white`, and `.theme-dark-only` / `.theme-light-only` for
-pieces drawn once per theme.
-
-**Privacy policy.** `/privacidad/` and `/en/privacidad/` (the public URL Google asks for the OAuth app of the admin and the forum), linked from the footer. A numbered index beside the text marks the section being read (`src/scripts/toc.ts`). The text is in `src/i18n/privacy.ts` and describes what the admin and the forum store; change it with them and bump `privacyUpdated`. Contact: `contactEmail`.
-
-**Languages.** Spanish lives at `/`, English under `/en/` (`/en/`, `/en/novedades/`,
-`/en/novedades/<slug>/`, `/en/privacidad/`). The header switch goes to the same page in the other language, and every page
+Spanish lives at `/`, English under `/en/` (`/en/`, `/en/novedades/`,
+`/en/novedades/<slug>/`, `/en/privacidad/`). The header link goes to the same page in the other language, and every page
 carries `hreflang` alternates and the right `<html lang>`. Only the landing's *fixed* copy is translated;
 what is loaded in the admin (events, FAQ, pillars, news, board, site texts) and the demo placeholders stay in
 Spanish. Dates are formatted per language.
@@ -518,8 +440,8 @@ Where the strings live:
 
 | What | Where |
 |------|-------|
-| Short UI words (buttons, labels, aria texts, countdown, filters) | `src/i18n/ui.ts` (`es` and `en`; the type forces `en` to have every key) |
-| Section copy (hero headline, manifesto, ribbon, nav, contribute, FAQ intro) | `copy` in `src/data/site.ts` |
+| UI words and section titles (buttons, labels, seats) | `src/i18n/ui.ts` (`es` and `en`; the type forces `en` to have every key) |
+| Longer copy (headline, nav, story, forum examples) | `copy` in `src/data/site.ts` |
 | Routes, `localizedPath`, `alternatePath` | `src/i18n/locales.ts` |
 | Content in a language | `getContent(locale)` in `src/data/content.ts` |
 
@@ -554,7 +476,7 @@ Crawlers, readers and hosting:
 | Response headers: immutable cache for `/_astro/*`; `nosniff`, `Referrer-Policy`, `Permissions-Policy`, and a CSP limited to `frame-ancestors 'none'; base-uri 'self'; object-src 'none'` | `public/_headers` |
 | `/site.webmanifest`, `apple-touch-icon.png`, `favicon-32.png`, `icon-192.png`, `icon-512.png` | `public/`, linked from `Layout.astro`; the PNGs come from `pnpm assets:brand` |
 
-The CSP has no `script-src`/`style-src` on purpose: the layout has inline scripts (theme, motion) and a stricter policy
+The CSP has no `script-src`/`style-src` on purpose: the layout has an inline script (motion) and a stricter policy
 would break the site until they are moved out. The manifest's `theme_color` matches the `theme-color` meta in the layout.
 
 With no news, `/novedades` is `noindex` but the sitemap still lists it (the integration cannot see page content);
@@ -569,27 +491,19 @@ pnpm assets:brand   # scripts/generate-brand-assets.mjs (sharp); commit the PNGs
 
 ## Motion
 
-The scroll choreography (`src/scripts/motion.ts`) uses GSAP + ScrollTrigger, and Lenis for smooth scrolling. What a
-visitor downloads is decided by `planMotion` in `src/scripts/motion-policy.ts` (pure, unit-tested):
+What a visitor downloads is decided by `planMotion` in `src/scripts/motion-policy.ts` (pure, unit-tested) and by whether the
+browser has graphics (`hasGraphics` in `src/scripts/home.ts`):
 
-| Visitor | GSAP + ScrollTrigger | Lenis |
-|---------|----------------------|-------|
-| `prefers-reduced-motion: reduce` | not loaded; the page is static | not loaded |
+| Visitor | GSAP and three.js | Lenis |
+|---------|-------------------|-------|
+| `prefers-reduced-motion: reduce`, or a phone held sideways | not loaded; the page is still | not loaded |
+| No WebGL, or WebGL drawn by the processor | not loaded; the page is still | not loaded |
 | Touch screen (no `(pointer: fine) and (hover: hover)`) | loaded | not loaded; native scrolling |
 | Mouse | loaded | loaded |
 
-The libraries are separate chunks fetched with a dynamic `import()` after the first paint, once the browser is
-idle (a second at most, `requestIdleCallback` with `timeout: 1000` in `motion.ts`), so they never compete with the HTML, CSS
-and fonts. Everything is visible without them; the pre-motion state lives behind `html.motion`, which the layout adds only
-when motion is allowed and removes if the script fails or has not started after three seconds. A start after that (`late` in
-`src/scripts/editorial-motion.ts`) skips the intro curtain and the hero entrance, so the revealed headline is not hidden
-again, and runs the rest. `motion.ts` sets the off-screen pause and hands over to `editorial-motion.ts`: the intro
-(`src/scripts/intro.ts`), then the hero entrance; section headings; tickets dealt in, their stubs tearing while the day's
-digits roll; the news, board and ideas photos opening; the Actividades and Nosotros pins (`PIN_QUERY`); the forum band;
-magnetic buttons; the letters of the footer wordmark rising as the page ends. Looping CSS animations pause while their
-block is off screen: the ribbon and the hero cursor through `.is-off` (`motion.ts`), the ticket list through `data-idle`
-(`src/scripts/idle-motion.ts`). The whole sequence, the intro rules and the two pins are drawn in
-[ARQUITECTURA.md](ARQUITECTURA.md#motion).
+The libraries are separate chunks fetched with a dynamic `import()` once the page has loaded, the hero has come in and the
+browser is idle, or at the first scroll, touch or key, so they never compete with the HTML, CSS and fonts. The home is
+complete without them. The layers, the diagram of the loading and its limits are in [ARQUITECTURA.md](ARQUITECTURA.md#motion).
 
 ## Quality gates
 
@@ -617,18 +531,20 @@ src/
 │   └── site.ts           # landing-owned copy and demo placeholders
 ├── lib/admin-content/    # validate, load (fetch + fallback), gate, refresh (dev), preview (build mode), map, timeline, forum
 │                         # (admin URLs), news, markdown, cloudinary, compose (+ tests)
-├── lib/registration/     # event registration: tickets, deadline rules, live seats, ribbon items (+ tests)
+├── lib/isotype/          # the mark: geometry, flat drawings, the story as a function of the scroll (+ tests)
+├── lib/registration/     # event registration: which activities get a poster, deadline rules, live seats (+ tests)
+├── lib/activities.ts     # dates in words, what already happened; lib/board.ts: places and crops of the portraits (+ tests)
 ├── lib/seo/              # canonical URL, social meta, JSON-LD (Organization, NewsArticle, Event), robots.txt, RSS items (+ tests)
 ├── lib/share.ts          # share links and which controls to show (+ test); lib/analytics.ts: Cloudflare beacon
 ├── i18n/                 # locales, localized paths, nav routing, UI dictionary (es/en)
-├── components/           # one Astro component per section (Hero, Registrations, News, ActivityGraph, Forum, ...), Intro, NextBar, Commit, Photo, Ticket; the inner pages' PageHead, NewsCard, RelatedNews, ShareBar
-├── scripts/              # client scripts: motion (+ policy, editorial-motion, editorial, intro, idle-motion), ui, theme, seats, ticket, ticket-deadline, next-bar, share, toc
-├── layouts/Layout.astro  # HTML shell, theme script, hreflang, canonical, social meta and JSON-LD
+├── components/           # one Astro component per section (Story, Signups, Forum, Activities, ...), Poster, DoneItem, Photo; the mark (MarkDefs, Arms, Chevron); the inner pages' PageHead, NewsCard, RelatedNews, ShareBar
+├── scripts/              # client scripts: home (+ posters, voices, activities, fold, pairs, nav-ground), home-motion (+ motion-policy, mark-scene, story), share, toc
+├── layouts/Layout.astro  # HTML shell, motion opt-in, hreflang, canonical, social meta and JSON-LD
 ├── middleware.ts         # dev only: asks the admin again when the server started with the fallback
 ├── views/                # the pages' bodies, shared by both languages (HomePage, NewsIndexPage, NewsPostPage, PrivacyPage, newsFeed)
 ├── pages/                # thin routes: / and /novedades (es), /en/... (en); 404, robots.txt, RSS
-└── styles/               # global.css: Tailwind entry point, theme tokens, type scale, component and section styles
-e2e/                      # Playwright suites (see Tests); e2e/support/admin-site.ts builds the site against a mock admin
+└── styles/               # global.css: tokens, type scale, grounds, buttons; home.css: the sections of the home
+e2e/                      # Playwright suites (see Tests); e2e/support/ builds the site against a mock admin and holds the shared checks
 scripts/                  # generate-brand-assets, verify-dist, measure-js
 ```
 

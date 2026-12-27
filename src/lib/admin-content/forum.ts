@@ -5,7 +5,6 @@
 const LOCAL_HOSTS = ['localhost', '127.0.0.1'];
 
 export const FORUM_PATH = '/foro';
-export const EVENTS_PATH = `${FORUM_PATH}/eventos`;
 export const REGISTRATION_PATH = '/inscripciones';
 
 // The origin (`https://host[:port]`) of a configured admin URL, or undefined when it is unset, unparseable or unsafe.
@@ -29,7 +28,7 @@ export const forumUrl = (origin: string | undefined): string | undefined =>
 
 // The list of every event (and its sign-up) on that origin; undefined (no link) when the origin is not known.
 export const eventsUrl = (origin: string | undefined): string | undefined =>
-	origin ? `${origin}${EVENTS_PATH}` : undefined;
+	origin ? `${origin}${REGISTRATION_PATH}` : undefined;
 
 // The page of one event on that origin (`/inscripciones/<slug>`, its own route outside the forum): where both
 // registration modes sign up, and the only place the landing sends a visitor who wants a seat. The slug is encoded, so

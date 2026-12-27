@@ -1,73 +1,128 @@
 ---
-// The footer (05 · Blanco y tinta), a navy band in both themes: who we are, the year and the privacy policy at the left;
-// at the right who built the site and how to reach them; then «ASO COMPUTACIÓN» as wide as the page, whose letters rise
-// into place as the page reaches its end (src/scripts/editorial-motion.ts). The wordmark is decoration: the name is in
-// the text above it.
+// The footer, navy: the logo, who we are, the sections of the home, the privacy policy, how to write to us and who built
+// the site.
+import Logo from '../assets/brand/logo-white-sky.svg';
 import { getContent } from '../data/content';
 import { contactEmail } from '../data/site';
 import { localizedPath, toLocale } from '../i18n/locales';
+import { navRouting } from '../i18n/nav';
 import { useTranslations } from '../i18n/ui';
 
 const locale = toLocale(Astro.currentLocale);
 const t = useTranslations(locale);
-const { site } = getContent(locale);
+const { footerLinks, site } = getContent(locale);
+const { hrefFor } = navRouting(Astro.url.pathname, locale);
 
 // Who built the site, for anyone who wants to reach them: a credit, not a pitch.
 const author = 'Alejandro Padilla';
 const authorLinks = [
-	{ label: t('footer.portfolio'), href: 'https://alejandrotatum.github.io/', external: true },
-	{ label: 'GitHub', href: 'https://github.com/AlejandroTatum', external: true },
-	{
-		label: 'LinkedIn',
-		href: 'https://www.linkedin.com/in/alejandro-emanuel-padilla-espinoza-58003b408/',
-		external: true,
-	},
-	{ label: t('footer.email'), href: `mailto:${contactEmail}`, external: false },
+	{ label: t('footer.portfolio'), href: 'https://alejandrotatum.github.io/' },
+	{ label: 'GitHub', href: 'https://github.com/AlejandroTatum' },
+	{ label: 'LinkedIn', href: 'https://www.linkedin.com/in/alejandro-emanuel-padilla-espinoza-58003b408/' },
 ];
 const [before, after] = t('footer.madeBy').split('{name}');
-// The wordmark: the first word heavy, the rest in the narrow, light cut; one span per letter for the rise.
-const [first, ...rest] = site.name.split(' ');
-const words = [first, rest.join(' ')].filter(Boolean);
 ---
 
-<footer class="site-foot">
-	<div class="wrap">
-		<div class="foot-legal">
-			<p>
-				{site.name} · {t('footer.university')} · © {new Date().getFullYear()} ·{' '}
-				<a href={localizedPath('/privacidad', locale)} class="foot-link">
-					{t('footer.privacy')}
-				</a>
-			</p>
-			<div class="foot-credit">
-				<p>
-					<code aria-hidden="true">$ whoami</code>
-					{before}
-					<b>{author}</b>
-					{after}
-				</p>
-				<ul aria-label={t('footer.contact')}>
-					{authorLinks.map((link) => (
-						<li>
-							<a href={link.href} class="foot-link" {...(link.external ? { target: '_blank', rel: 'noopener' } : {})}>
-								{link.label}
-								{link.external && <span class="sr-only">{t('newTab')}</span>}
-							</a>
-						</li>
-					))}
-				</ul>
-			</div>
-		</div>
-		<div class="foot-markbox">
-			<p class="foot-mark" aria-hidden="true" data-foot-word>
-				{words.map((word, index) => (
-					<span class:list={['foot-word', { 'foot-lite': index > 0 }]}>
-						{[...word].map((letter) => (
-							<span class="foot-ch">{letter}</span>
-						))}
-					</span>
-				))}
-			</p>
-		</div>
+<footer class="site-foot" data-ground="navy">
+	<Logo class="foot-logo" role="img" aria-label={site.name} />
+	<div>
+		<p>
+			{t('footer.association')}
+			<br />
+			{t('footer.university')} · © {new Date().getFullYear()}
+		</p>
+		<a class="foot-link" href={`mailto:${contactEmail}`}>
+			{contactEmail}
+		</a>
+	</div>
+	<nav aria-label={t('footer.nav')}>
+		{footerLinks.map((link) => (
+			<a class="foot-link" href={hrefFor(link.href)}>
+				{link.label}
+			</a>
+		))}
+		<a class="foot-link" href={localizedPath('/privacidad', locale)}>
+			{t('footer.privacy')}
+		</a>
+	</nav>
+	<div class="foot-credit">
+		<p>
+			{before}
+			<b>{author}</b>
+			{after}
+		</p>
+		<ul aria-label={t('footer.contact')}>
+			{authorLinks.map((link) => (
+				<li>
+					<a class="foot-link" href={link.href} target="_blank" rel="noopener">
+						{link.label}
+						<span class="sr-only">{t('newTab')}</span>
+					</a>
+				</li>
+			))}
+		</ul>
 	</div>
 </footer>
+
+<style>
+	.site-foot {
+		position: relative;
+		display: grid;
+		grid-template-columns: auto 1fr auto;
+		gap: 22px 44px;
+		align-items: center;
+		padding: 40px var(--margin) 36px;
+	}
+
+	.foot-logo {
+		width: 120px;
+		height: auto;
+	}
+
+	nav,
+	ul {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 26px;
+	}
+
+	.foot-link {
+		display: inline-flex;
+		align-items: center;
+		min-width: 44px;
+		min-height: 44px;
+		font-weight: 600;
+		overflow-wrap: anywhere;
+	}
+
+	.foot-credit {
+		display: flex;
+		flex-wrap: wrap;
+		grid-column: 1 / -1;
+		gap: 0 26px;
+		align-items: center;
+		font-size: var(--text-secondary);
+	}
+
+	@media (max-width: 1100px) {
+		.site-foot {
+			grid-template-columns: auto minmax(0, 1fr);
+		}
+
+		nav {
+			grid-column: 1 / -1;
+		}
+	}
+
+	@media (max-width: 760px) {
+		.site-foot {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 14px;
+			padding-block: 30px;
+		}
+
+		.foot-logo {
+			width: 96px;
+		}
+	}
+</style>

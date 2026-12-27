@@ -8,7 +8,8 @@ export type Photo = { src: ImageMetadata; alt: string } | { src: string; width: 
 export const activityTypes = ['taller', 'charla', 'evento', 'comunidad'] as const;
 export type ActivityType = (typeof activityTypes)[number];
 
-export type TimelineKind = 'next' | 'upcoming' | 'head' | 'commit' | 'merge' | 'initial';
+// upcoming: dated today or later. commit and merge: what already happened; a merge lists highlights.
+export type TimelineKind = 'upcoming' | 'commit' | 'merge';
 
 // S8: how people sign up for an upcoming event. Only what the card needs. `href` is the admin's event page
 // (`/inscripciones/<slug>`), for both modes: `unl` signs in there and `open` fills the form there. The seats left are not
@@ -31,32 +32,32 @@ export interface EntrySchema {
 }
 
 export interface TimelineEntry {
-	// Stable slug. Also seeds the decorative short hash shown next to the entry.
+	// Stable slug.
 	id: string;
 	kind: TimelineKind;
-	// Red chip above the title: a real date label, or a short word for undated entries.
+	// The date in the page's language ("14 abr 2026"), when there is one.
 	stamp?: string;
 	title: string;
 	description?: string;
-	// ISO date (YYYY-MM-DD). The nearest upcoming one feeds the countdown panel.
+	// ISO date (YYYY-MM-DD).
 	date?: string;
 	// "month": only the month is confirmed. `date` is then the first of that month, used to order the entry only.
 	datePrecision?: 'month';
-	// Category used by the activity filter chips. Entries without a type are never dimmed.
+	// Category: it picks the colour of the poster.
 	type?: ActivityType;
-	// Playful conventional-commit message shown in mono under the title. Never a factual claim.
+	// The admin's playful commit message. Not shown.
 	msg?: string;
-	// Optional feature branch drawn as a second lane between this entry and the next one.
+	// What the event had inside (the admin's highlights), listed after its description.
 	branch?: { name: string; commits: { id: string; title: string }[] };
-	// DEMO CONTENT: placeholder entry (invented title, date and photo), rendered with a "demo" tag.
+	// DEMO CONTENT: placeholder entry (invented title, date and photo), shown with the "Ejemplo" tag.
 	demo?: boolean;
-	// Practical details, shown in mono. Only what is actually known.
+	// Practical details. Only what is actually known.
 	meta?: { hora?: string; lugar?: string; para?: string };
-	// Large photo at the bottom of the card; without it the photo renders as a small square thumbnail.
+	// The admin's mark for its main events. Not used by the design.
 	featured?: boolean;
-	// The photo shown with the card.
+	// The photo shown with the event.
 	image?: Photo;
-	// Every photo of the event (the first one is `image`); feeds the Join collage.
+	// Every photo of the event (the first one is `image`); the structured data takes the first remote one.
 	gallery?: Photo[];
 	// Optional link. External URLs (http...) open in a new tab.
 	href?: string;
@@ -73,9 +74,7 @@ export interface Pillar {
 	word: string;
 	title: string;
 	text: string;
-	// Without a photo the tile draws the isotype outline instead.
 	image?: Photo;
-	faces?: boolean;
 	demo?: boolean;
 }
 
@@ -120,8 +119,6 @@ export interface TeamMember {
 export interface Social {
 	// Short lowercase platform id, shown like a git remote name.
 	remote: string;
-	// SVG path (24x24 viewBox) of the brand glyph.
-	icon: string;
 	label: string;
 	handle: string;
 	href: string;
@@ -132,9 +129,8 @@ export interface Social {
 export interface SiteCopy {
 	name: string;
 	tagline: string;
+	// The hero title, one entry per line.
 	headline: string[];
-	headlineAccent: number;
-	heroCue: string;
 	description: string;
 	about: string;
 }

@@ -1,8 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { siInstagram } from 'simple-icons';
 import type { ImageMetadata } from 'astro';
 import {
-	countWord,
 	faqTopic,
 	slugify,
 	toBoard,
@@ -16,7 +14,6 @@ import {
 	toSponsors,
 	toTestimonials,
 } from './map';
-import { platformIcon } from './platform-icons';
 import { image, impactStat, payload, sponsor, testimonial } from './test-fixtures';
 
 const TODAY = '2026-10-22';
@@ -143,7 +140,7 @@ describe('toFreeCommands', () => {
 });
 
 describe('toPillars', () => {
-	it('uses the photo when there is one and the isotype tile when image is null', () => {
+	it('uses the photo when there is one and leaves it out when image is null', () => {
 		const [withImage, without] = toPillars(
 			[
 				{ word: 'VOZ', title: 'Representamos', text: 't', image: image({ alt: 'x' }) },
@@ -152,15 +149,13 @@ describe('toPillars', () => {
 			ctx,
 		);
 		expect(withImage.image).toMatchObject({ src: image().url, alt: 'x' });
-		expect(withImage.faces).toBeFalsy();
 		expect(without.image).toBeUndefined();
-		expect(without.faces).toBe(true);
 		expect(without.id).toBe('acompanamos');
 	});
 });
 
 describe('toSocials', () => {
-	it('maps the platform to its glyph and url to href', () => {
+	it('maps the platform to a plain id and url to href', () => {
 		const [instagram] = toSocials([
 			{
 				platform: 'instagram',
@@ -173,7 +168,6 @@ describe('toSocials', () => {
 		]);
 		expect(instagram).toEqual({
 			remote: 'instagram',
-			icon: siInstagram.path,
 			label: 'Instagram',
 			handle: '@aso',
 			href: 'https://www.instagram.com/aso/',
@@ -186,32 +180,6 @@ describe('toSocials', () => {
 		const [social] = toSocials(payload().socials);
 		expect('note' in social).toBe(false);
 		expect('blurb' in social).toBe(false);
-	});
-
-	it('keeps the LinkedIn glyph the landing already used', () => {
-		expect(platformIcon('linkedin')).toMatch(/^M20\.447 20\.452h-3\.554v-5\.569/);
-		expect(platformIcon('LinkedIn ')).toBe(platformIcon('linkedin'));
-	});
-
-	it('knows every platform the admin offers and falls back to a generic glyph for new ones', () => {
-		const known = [
-			'instagram',
-			'tiktok',
-			'linkedin',
-			'twitch',
-			'youtube',
-			'github',
-			'facebook',
-			'x',
-			'discord',
-			'whatsapp',
-		];
-		const paths = known.map(platformIcon);
-		expect(new Set(paths).size).toBe(known.length);
-		const generic = platformIcon('mastodon');
-		expect(generic).toMatch(/^M/);
-		expect(paths).not.toContain(generic);
-		expect(platformIcon('constructor')).toBe(generic);
 	});
 
 	it('makes the platform safe to use as a CSS class', () => {
@@ -255,14 +223,6 @@ describe('toSite', () => {
 			description: 'd',
 			about: 'a',
 		});
-	});
-});
-
-describe('countWord', () => {
-	it('spells small counts and falls back to digits', () => {
-		expect(countWord(7)).toBe('siete');
-		expect(countWord(12)).toBe('doce');
-		expect(countWord(25)).toBe('25');
 	});
 });
 

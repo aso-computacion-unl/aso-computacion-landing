@@ -6,8 +6,8 @@ import sharp from 'sharp';
 const brand = (name) => fileURLToPath(new URL(`../src/assets/brand/${name}`, import.meta.url));
 const out = (name) => fileURLToPath(new URL(`../public/${name}`, import.meta.url));
 
-// Same navy as the theme-color meta in src/layouts/Layout.astro.
-const NAVY = '#053066';
+// The navy of the site (src/styles/global.css).
+const NAVY = '#0b2a6f';
 
 // The logo scaled to `height`, as a PNG buffer with a transparent background.
 const logo = (file, height) => sharp(brand(file), { density: 300 }).resize({ height }).png().toBuffer();

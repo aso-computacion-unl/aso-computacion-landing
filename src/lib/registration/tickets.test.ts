@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { TimelineEntry } from '../admin-content/model';
-import { chooseTickets, closesIn, closesInLabel, ticketAnchor, ticketDate, ticketMode } from './tickets';
+import { chooseTickets, closesIn, closesInLabel, openSignups, ticketDate, ticketMode } from './tickets';
 
 const unl = { mode: 'unl' as const, href: 'https://admin.test/inscripciones/x' };
 const open = { mode: 'open' as const, href: 'https://admin.test/inscripciones/x' };
@@ -30,7 +30,6 @@ describe('chooseTickets', () => {
 			entry('past', { kind: 'commit', date: '2026-01-01', registration: unl }),
 			entry('undated', { date: undefined }),
 			entry('soon', { date: '2026-11-02', registration: open }),
-			entry('head', { kind: 'head', date: '2026-11-01' }),
 			entry('free', { date: '2026-11-20' }),
 		]);
 		expect(tickets.map((ticket) => [ticket.entry.id, ticket.mode])).toEqual([
@@ -41,23 +40,19 @@ describe('chooseTickets', () => {
 		]);
 	});
 
-	it('numbers every ticket in the order shown, free ones too: a free pass is a ticket like the rest', () => {
-		const tickets = chooseTickets([
-			entry('a', { date: '2026-11-01', registration: unl }),
-			entry('b', { date: '2026-11-02' }),
-			entry('c', { date: '2026-11-03', registration: open }),
-		]);
-		expect(tickets.map((ticket) => ticket.number)).toEqual([1, 2, 3]);
-	});
-
 	it('is empty when nothing is upcoming', () => {
-		expect(chooseTickets([entry('a', { kind: 'merge' }), entry('b', { kind: 'initial' })])).toEqual([]);
+		expect(chooseTickets([entry('a', { kind: 'merge' }), entry('b', { kind: 'commit' })])).toEqual([]);
 	});
 });
 
-describe('ticketAnchor', () => {
-	it('is prefixed so a slug never takes the id of a section', () => {
-		expect(ticketAnchor('hackathon')).toBe('inscripciones-hackathon');
+describe('openSignups', () => {
+	const now = Date.parse('2026-11-01T12:00:00Z');
+
+	it('is true only while an upcoming activity still takes sign-ups', () => {
+		expect(openSignups([entry('a', { registration: unl })], now)).toBe(true);
+		expect(openSignups([entry('a', { registration: { ...unl, deadline: '2026-10-31T00:00:00Z' } })], now)).toBe(false);
+		expect(openSignups([entry('free')], now)).toBe(false);
+		expect(openSignups([entry('past', { kind: 'commit', registration: unl })], now)).toBe(false);
 	});
 });
 
@@ -87,10 +82,10 @@ describe('closesIn', () => {
 
 describe('closesInLabel', () => {
 	it('picks the wording by the days left', () => {
-		expect(closesInLabel(14)).toEqual({ key: 'ticket.closesIn', vars: { days: 14 } });
-		expect(closesInLabel(2)).toEqual({ key: 'ticket.closesIn', vars: { days: 2 } });
-		expect(closesInLabel(1)).toEqual({ key: 'ticket.closesInOne' });
-		expect(closesInLabel(0)).toEqual({ key: 'ticket.closesSoon' });
+		expect(closesInLabel(14)).toEqual({ key: 'poster.closesIn', vars: { days: 14 } });
+		expect(closesInLabel(2)).toEqual({ key: 'poster.closesIn', vars: { days: 2 } });
+		expect(closesInLabel(1)).toEqual({ key: 'poster.closesInOne' });
+		expect(closesInLabel(0)).toEqual({ key: 'poster.closesSoon' });
 	});
 });
 
@@ -98,35 +93,22 @@ describe('ticketDate', () => {
 	const dated = (overrides: Partial<TimelineEntry> = {}) =>
 		entry('d', { date: '2026-11-12', stamp: '12 nov 2026', ...overrides });
 
-	it('splits the stamp into the big day, the month and the year, and names the weekday', () => {
-		expect(ticketDate(dated(), 'es')).toEqual({ day: '12', month: 'nov', year: '2026', weekday: 'jue' });
+	it('splits the stamp into the big day, the month and the year', () => {
+		expect(ticketDate(dated())).toEqual({ day: '12', month: 'nov', year: '2026' });
 	});
 
-	it('names the weekday in the language of the page', () => {
-		expect(ticketDate(dated({ stamp: '12 Nov 2026' }), 'en')).toEqual({
-			day: '12',
-			month: 'Nov',
-			year: '2026',
-			weekday: 'Thu',
-		});
-	});
-
-	it("reads the weekday of the calendar day, not of the visitor's time zone", () => {
-		expect(ticketDate(dated({ date: '2026-11-08', stamp: '8 nov 2026' }), 'es')?.weekday).toBe('dom');
-	});
-
-	it("gives a month-only date the month in the day's place and no weekday", () => {
-		expect(ticketDate(dated({ date: '2026-12-01', stamp: 'dic 2026', datePrecision: 'month' }), 'es')).toEqual({
+	it("gives a month-only date the month in the day's place", () => {
+		expect(ticketDate(dated({ date: '2026-12-01', stamp: 'dic 2026', datePrecision: 'month' }))).toEqual({
 			day: 'dic',
 			month: '2026',
 		});
 	});
 
 	it('keeps the stamp when the date cannot be read', () => {
-		expect(ticketDate(dated({ date: 'nope' }), 'es')).toEqual({ day: '12', month: 'nov', year: '2026' });
+		expect(ticketDate(dated({ date: 'nope' }))).toEqual({ day: '12', month: 'nov', year: '2026' });
 	});
 
 	it('is empty for an undated activity', () => {
-		expect(ticketDate(entry('u', { date: undefined, stamp: undefined }), 'es')).toBeUndefined();
+		expect(ticketDate(entry('u', { date: undefined, stamp: undefined }))).toBeUndefined();
 	});
 });

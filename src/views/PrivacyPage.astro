@@ -10,74 +10,50 @@ import { privacy } from '../i18n/privacy';
 import { useTranslations } from '../i18n/ui';
 import Layout from '../layouts/Layout.astro';
 
-// Shared by /privacidad and /en/privacidad; the policy text lives in src/i18n/privacy.ts. The strip and the title with
-// what the policy covers and where to write; then a numbered index (it stays beside the text on a wide screen and marks
-// the section being read, src/scripts/toc.ts) and the sections as rows, their heading at the left of the text.
+// Shared by /privacidad and /en/privacidad; the policy text lives in src/i18n/privacy.ts. An index that stays beside the
+// text on a wide screen and marks the section being read (src/scripts/toc.ts), then the sections.
 const locale = toLocale(Astro.currentLocale);
 const t = useTranslations(locale);
 const copy = privacy[locale];
 const { site } = getContent(locale);
 const sections = [...copy.sections.map(({ id, heading }) => ({ id, heading })), copy.contact];
-const number = (index: number) => String(index + 1).padStart(2, '0');
-const [titleFirst, ...titleRest] = copy.title.split(' ');
 ---
 
 <Layout title={`${copy.title} · ${site.name}`} description={copy.description}>
 	<SiteHeader />
 	<main id="contenido" class="page">
-		<div class="wrap">
-			<PageHead
-				cells={[copy.eyebrow, t('privacy.count', { count: sections.length })]}
-				title={[titleFirst, titleRest.join(' ')]}
-				lead={copy.description}
-			>
-				<Fragment slot="tab">{copy.lead}</Fragment>
-				<a slot="aside" class="pv-mail" href={`mailto:${contactEmail}`}>
-					{contactEmail}
-				</a>
-			</PageHead>
-
-			<div class="pv">
-				<nav class="pv-toc" aria-labelledby="pv-toc-title" data-toc>
-					<h2 id="pv-toc-title" class="pv-toc-title">
-						{t('privacy.index')}
-					</h2>
-					<ol>
-						{sections.map((section, index) => (
-							<li>
-								<a href={`#${section.id}`}>
-									<b>{number(index)}</b>
-									<span>{section.heading}</span>
-								</a>
-							</li>
-						))}
-					</ol>
-				</nav>
-
-				<div class="pv-body">
-					{copy.sections.map((section, index) => (
-						<section class="pv-sec" aria-labelledby={section.id}>
-							<h2 id={section.id}>
-								<b aria-hidden="true">{number(index)}</b>
-								{section.heading}
-							</h2>
-							<NewsProse body={section.body} />
-						</section>
+		<PageHead title={copy.title} lead={copy.description}>
+			<p>{copy.lead}</p>
+		</PageHead>
+		<div class="page-body pv" data-ground="paper">
+			<nav class="pv-toc" aria-labelledby="pv-toc-title" data-toc>
+				<h2 id="pv-toc-title">{t('privacy.index')}</h2>
+				<ol>
+					{sections.map((section) => (
+						<li>
+							<a href={`#${section.id}`}>{section.heading}</a>
+						</li>
 					))}
-					<section class="pv-sec" aria-labelledby={copy.contact.id}>
-						<h2 id={copy.contact.id}>
-							<b aria-hidden="true">{number(sections.length - 1)}</b>
-							{copy.contact.heading}
-						</h2>
-						<div class="news-prose">
-							<p>
-								{copy.contact.before}
-								<a href={`mailto:${contactEmail}`}>{contactEmail}</a>
-								{copy.contact.after}
-							</p>
-						</div>
+				</ol>
+			</nav>
+
+			<div class="pv-body">
+				{copy.sections.map((section) => (
+					<section aria-labelledby={section.id}>
+						<h2 id={section.id}>{section.heading}</h2>
+						<NewsProse body={section.body} />
 					</section>
-				</div>
+				))}
+				<section aria-labelledby={copy.contact.id}>
+					<h2 id={copy.contact.id}>{copy.contact.heading}</h2>
+					<div class="news-prose">
+						<p>
+							{copy.contact.before}
+							<a href={`mailto:${contactEmail}`}>{contactEmail}</a>
+							{copy.contact.after}
+						</p>
+					</div>
+				</section>
 			</div>
 		</div>
 	</main>
@@ -92,142 +68,60 @@ const [titleFirst, ...titleRest] = copy.title.split(' ');
 </script>
 
 <style>
-	.pv-mail {
-		display: inline-block;
-		margin-top: 1.25rem;
-		font-weight: 600;
-		text-decoration: underline 2px var(--color-stub);
-		text-underline-offset: 6px;
-		overflow-wrap: anywhere;
-	}
-
 	.pv {
 		display: grid;
-		grid-template-columns: minmax(0, 1fr);
-		gap: clamp(1.75rem, 4.4vw, 4rem);
+		gap: clamp(32px, 5vw, 80px);
 		align-items: start;
 	}
 
-	@media (min-width: 64.0625rem) {
+	h2 {
+		font-size: var(--text-poster);
+		line-height: 1.08;
+	}
+
+	.pv-toc a {
+		display: flex;
+		align-items: center;
+		min-height: 44px;
+		padding: 6px 0 6px 14px;
+		border-left: 4px solid var(--color-line);
+		line-height: 1.25;
+		text-decoration: none;
+	}
+
+	.pv-toc ol {
+		margin-top: 14px;
+	}
+
+	.pv-toc a:hover {
+		text-decoration: underline 2px;
+		text-underline-offset: 4px;
+	}
+
+	.pv-toc a[aria-current] {
+		border-color: var(--color-gold);
+		font-weight: 800;
+	}
+
+	.pv-body {
+		display: grid;
+		gap: clamp(32px, 4vw, 56px);
+		min-width: 0;
+	}
+
+	.pv-body h2 {
+		margin-bottom: 14px;
+	}
+
+	@media (min-width: 1000px) {
 		.pv {
-			grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+			grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
 		}
 
 		/* The index stays below the header while the policy scrolls. */
 		.pv-toc {
 			position: sticky;
-			top: 6.5rem;
+			top: calc(var(--nav) + 24px);
 		}
-	}
-
-	.pv-toc-title {
-		margin-bottom: 0.375rem;
-		padding-top: 1rem;
-		border-top: 2px solid var(--color-ink);
-		font-family: var(--font-mono);
-		font-size: var(--text-label);
-		font-weight: 500;
-		letter-spacing: 0.1em;
-		text-transform: uppercase;
-		color: var(--color-mist);
-	}
-
-	.pv-toc ol {
-		list-style: none;
-	}
-
-	/* Two columns while the index sits above the text on a tablet; one on a phone. */
-	@media (min-width: 47.5rem) and (max-width: 64rem) {
-		.pv-toc ol {
-			columns: 2;
-			column-gap: clamp(1.25rem, 4.4vw, 4rem);
-		}
-
-		.pv-toc li {
-			break-inside: avoid;
-		}
-	}
-
-	.pv-toc a {
-		display: grid;
-		grid-template-columns: 2.25rem minmax(0, 1fr);
-		align-items: baseline;
-		gap: 0.5rem;
-		padding-block: 0.6875rem;
-		border-bottom: 1px solid var(--color-navy-deep);
-		color: var(--color-mist);
-		line-height: 1.3;
-		text-decoration: none;
-	}
-
-	.pv-toc a:hover,
-	.pv-toc a[aria-current] {
-		color: var(--color-ink);
-	}
-
-	.pv-toc a[aria-current] {
-		font-weight: 650;
-	}
-
-	.pv-toc b {
-		position: relative;
-		font-family: var(--font-mono);
-		font-size: var(--text-small);
-		font-weight: 500;
-		letter-spacing: 0.06em;
-	}
-
-	/* The section being read: the home's sky square before its number. */
-	.pv-toc a[aria-current] b::before {
-		content: '';
-		position: absolute;
-		left: -1rem;
-		top: 50%;
-		width: 8px;
-		height: 8px;
-		margin-top: -4px;
-		background: var(--color-stub);
-	}
-
-	.pv-body {
-		min-width: 0;
-	}
-
-	.pv-sec {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr);
-		gap: 1.25rem clamp(1.25rem, 4.4vw, 4rem);
-		padding-block: clamp(1.75rem, 3vw, 2.5rem);
-		border-top: 1px solid var(--hair);
-	}
-
-	.pv-sec:first-child {
-		border-top: 2px solid var(--color-ink);
-	}
-
-	@media (min-width: 47.5rem) {
-		.pv-sec {
-			grid-template-columns: minmax(0, 3fr) minmax(0, 6fr);
-		}
-	}
-
-	.pv-sec h2 {
-		font-family: var(--font-display);
-		font-size: var(--text-title);
-		font-stretch: 112%;
-		font-weight: 760;
-		line-height: 1.08;
-		letter-spacing: -0.03em;
-	}
-
-	.pv-sec h2 b {
-		display: block;
-		margin-bottom: 0.75rem;
-		font-family: var(--font-mono);
-		font-size: var(--text-label);
-		font-weight: 500;
-		line-height: 1;
-		letter-spacing: 0.1em;
-		color: var(--color-mist);
 	}
 </style>

@@ -1,89 +1,32 @@
 ---
-// The Nosotros section: who we are ("Somos la ASO / de Computación" as masked lines) and what we do, one pillar at a time
-// (the admin's pillars: the word, what we do and a line about it). By default a framed photo beside the list of pillars;
-// with motion on a wide screen the stage pins and the pillars take turns while the photo crossfades
-// (src/scripts/editorial-motion.ts, `.is-pin`). A pillar without a photo shows the isotype in its frame.
-import Photo from './Photo.astro';
-import SectionHead from './SectionHead.astro';
-import IsotypeColor from '../assets/brand/isotype-color.svg';
-import IsotypeWhite from '../assets/brand/isotype-white.svg';
+// Nosotros: what the ASO says about itself, with the brackets as its quotation marks, then what it does (the admin's
+// pillars, words only: their photos are not of these people).
 import { getContent } from '../data/content';
-import { copy } from '../data/site';
 import { toLocale } from '../i18n/locales';
 import { useTranslations } from '../i18n/ui';
+import Arms from './Arms.astro';
 
 const locale = toLocale(Astro.currentLocale);
 const t = useTranslations(locale);
 const { pillars } = getContent(locale);
-const { manifesto } = copy[locale];
-const two = (n: number) => String(n).padStart(2, '0');
 ---
 
-<section id="nosotros" class="us py-section" aria-labelledby="nosotros-title" data-us>
-	<div class="wrap">
-		<SectionHead
-			eyebrow={t('about.eyebrow')}
-			title={manifesto.lines}
-			id="nosotros-title"
-			demo={pillars.some((pillar) => pillar.demo)}
-		/>
-		<div class="us-stage mt-head" data-us-stage>
-			{pillars.length > 0 && (
-				<div class="us-media">
-					{pillars.map((pillar) =>
-						pillar.image ? (
-							<Photo
-								photo={pillar.image}
-								box={{ width: 960, height: 720 }}
-								widths={[480, 960]}
-								sizes="(min-width: 64rem) 40rem, 92vw"
-								fit="cover"
-								class="us-pic"
-							/>
-						) : (
-							<span class="us-pic us-iso" aria-hidden="true">
-								<IsotypeWhite class="theme-dark-only" />
-								<IsotypeColor class="theme-light-only" />
-							</span>
-						),
-					)}
-				</div>
-			)}
-			<div class="us-copy">
-				<p class="us-intro">{manifesto.intro}</p>
-				{pillars.length > 0 && (
-					<>
-						<div class="us-prog" aria-hidden="true">
-							<p>
-								<span data-us-at>01</span> / {two(pillars.length)}
-							</p>
-							<span class="us-bar">
-								<i data-us-bar />
-							</span>
-						</div>
-						<ol class="us-list">
-							{pillars.map((pillar, index) => (
-								<li class="us-item" data-us-item>
-									<p class="us-no">
-										{two(index + 1)} · {pillar.word}
-									</p>
-									<p class="us-word" aria-hidden="true">
-										<span class="us-ln">
-											<span>{pillar.word}</span>
-										</span>
-									</p>
-									<h3 class="us-title">
-										<span class="us-ln">
-											<span>{pillar.title}</span>
-										</span>
-									</h3>
-									<p class="us-text">{pillar.text}</p>
-								</li>
-							))}
-						</ol>
-					</>
-				)}
-			</div>
-		</div>
+<section class="chapter about" id="nosotros" data-ground="pale" aria-labelledby="nosotros-title">
+	<div class="quote" data-quote>
+		<Arms tone="dark" />
+		<h2 id="nosotros-title">{t('about.title')}</h2>
+		<p>{t('about.text')}</p>
 	</div>
+	{pillars.length > 0 && (
+		<ul class="pillars">
+			{pillars.map((pillar) => (
+				<li>
+					<h3>{pillar.title}</h3>
+					<p>
+						{pillar.text} {pillar.demo && <span class="tag">{t('example')}</span>}
+					</p>
+				</li>
+			))}
+		</ul>
+	)}
 </section>

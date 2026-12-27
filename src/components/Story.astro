@@ -1,0 +1,146 @@
+---
+// The hero and the story after it: an idea is typed between the brackets, others join, it gets a date, the seats fill and
+// the empty one opens into the photo of the real people. With `html.moves` it is pinned and src/scripts/story.ts plays it
+// with the scroll; otherwise the same beats are stills. Illustrative: it carries the "Ejemplo" tag and names nobody.
+import { Image } from 'astro:assets';
+import photo from '../assets/hero/bienvenida-primer-ciclo.jpg';
+import IsotypeWhite from '../assets/brand/isotype-white.svg';
+import { getContent } from '../data/content';
+import { toLocale } from '../i18n/locales';
+import { useTranslations } from '../i18n/ui';
+import Arms from './Arms.astro';
+import Hero from './Hero.astro';
+
+const locale = toLocale(Astro.currentLocale);
+const t = useTranslations(locale);
+const { story } = getContent(locale);
+// Who sits where, only as initials: the first is who had the idea, the next two who answered.
+const seats = 'CS BC GO AO DQ EM FJ HM IP JG KB LP MR NV OS PA RT SC VT DM EP LR JA TS'.split(' ');
+const idea = story.idea.join(' ');
+const image = { src: photo, alt: t('hero.photo.alt'), widths: [828, 1200, 1600], sizes: 'max(100vw, 178vh)' };
+---
+
+<section class="story" id="top" data-ground="blue" aria-label={t('hero.label')}>
+	<div class="story-stage">
+		<div class="story-in">
+			<p class="idea">
+				{story.idea.map((line) => (
+					<>
+						<span>{line}</span>{' '}
+					</>
+				))}
+			</p>
+			<ul class="replies">
+				{story.replies.map((reply, index) => (
+					<li>
+						{index === story.replies.length - 1 && (
+							<span class="avatar avatar-aso" aria-hidden="true">
+								<IsotypeWhite />
+							</span>
+						)}
+						<span>{reply}</span>
+					</li>
+				))}
+			</ul>
+			<p class="story-date">
+				<span>{story.date[0]}</span> <span>{story.date[1]}</span>
+			</p>
+			<p class="story-activity">{story.activity}</p>
+			<p class="sr-only">{story.seats}</p>
+			<div class="seats" aria-hidden="true">
+				{seats.map((initials) => (
+					<i>{initials}</i>
+				))}
+				<i class="free"></i>
+			</div>
+		</div>
+		{/* Pinned on the first screen, so the browser never waits for it: at least it goes after everything else. */}
+		<div class="story-photo">
+			<Image {...image} loading="lazy" fetchpriority="low" />
+		</div>
+	</div>
+
+	<div class="story-front">
+		<Hero />
+		<div class="beats">
+			{story.beats.map((beat) => (
+				<p class="beat">
+					<span class="line">
+						<i>{beat}</i>
+					</span>
+				</p>
+			))}
+			<p class="tag">{t('example')}</p>
+			<p class="photo-note">{t('hero.photo.caption')}</p>
+		</div>
+	</div>
+
+	<div class="stills">
+		<article class="still still-1">
+			<h2>{story.beats[0]}</h2>
+			<div class="held">
+				<Arms tone="light" />
+				<p class="big">{idea}</p>
+			</div>
+			<span class="tag">{t('example')}</span>
+		</article>
+		<article class="still still-2">
+			<h2>{story.beats[1]}</h2>
+			<div class="held">
+				<Arms tone="light" />
+				<p class="big">{idea}</p>
+				<ul>
+					{story.replies.map((reply, index) => (
+						<li>
+							{index === story.replies.length - 1 ? (
+								<span class="avatar avatar-aso" aria-hidden="true">
+									<IsotypeWhite />
+								</span>
+							) : (
+								<span class="avatar" aria-hidden="true">
+									{seats[index + 1]}
+								</span>
+							)}
+							<span>{reply}</span>
+						</li>
+					))}
+				</ul>
+			</div>
+			<span class="tag">{t('example')}</span>
+		</article>
+		<article class="still still-3">
+			<h2>{story.beats[2]}</h2>
+			<div class="held">
+				<Arms tone="light" />
+				<p class="date">{story.date.join(' ')}</p>
+				<p class="big">{story.activity}</p>
+				<p class="still-people" aria-hidden="true">
+					{seats.slice(0, 3).map((initials) => (
+						<span class="avatar">{initials}</span>
+					))}
+				</p>
+			</div>
+			<span class="tag">{t('example')}</span>
+		</article>
+		<article class="still still-4">
+			<h2>{story.beats[3]}</h2>
+			<div class="held">
+				<Arms tone="light" />
+				<p class="big">{`${story.date.join(' ')}, ${story.activity}`}</p>
+				<p class="sr-only">{story.seats}</p>
+				<div class="room" aria-hidden="true">
+					{seats.map((initials) => (
+						<i>{initials}</i>
+					))}
+					<i class="free"></i>
+				</div>
+			</div>
+			<span class="tag">{t('example')}</span>
+		</article>
+		<figure class="still still-5">
+			<h2>{story.beats[4]}</h2>
+			<Image {...image} loading="lazy" />
+			<figcaption>{t('hero.photo.caption')}</figcaption>
+		</figure>
+	</div>
+</section>

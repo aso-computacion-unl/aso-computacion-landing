@@ -7,25 +7,27 @@ describe('contactEmail', () => {
 	});
 });
 
-describe('Nosotros statement', () => {
-	it('falls back to one sentence per language when the admin sends no about text, with the university highlighted', () => {
-		expect(copy.es.site.about).toBe('Representamos a quienes estudian Computación en la Universidad Nacional de Loja.');
-		expect(copy.en.site.about).toBe(
-			'We represent the students of Computer Science at the Universidad Nacional de Loja.',
-		);
-		for (const locale of ['es', 'en'] as const) {
-			expect(copy[locale].aboutStatement.accents).toContain('Universidad Nacional de Loja');
-			for (const accent of copy[locale].aboutStatement.accents.filter((a) => a !== 'Computación' || locale === 'es'))
-				expect(copy[locale].site.about).toContain(accent);
-		}
+describe('the illustrative copy', () => {
+	it('tells the same story in both languages: a line per beat, the same answers', () => {
+		const { story: es } = copy.es;
+		const { story: en } = copy.en;
+		expect(es.beats).toHaveLength(5);
+		expect(en.beats).toHaveLength(es.beats.length);
+		expect(en.replies).toHaveLength(es.replies.length);
+		expect(en.date).toHaveLength(2);
+	});
+
+	it('opens the same exchanges in both languages, each with an answer or an invitation to give it', () => {
+		const shape = (locale: 'es' | 'en') =>
+			copy[locale].forum.voices.map(({ reply }) => ('invite' in reply ? 'invite' : reply.fromAso ? 'aso' : 'answer'));
+		expect(shape('es')).toEqual(['answer', 'invite', 'aso']);
+		expect(shape('en')).toEqual(shape('es'));
 	});
 });
 
-describe('Ideas steps', () => {
-	it('are titles only, in both languages and the same number', () => {
-		for (const locale of ['es', 'en'] as const) {
-			for (const reason of copy[locale].join.reasons) expect(Object.keys(reason)).toEqual(['title']);
-		}
-		expect(copy.en.join.reasons).toHaveLength(copy.es.join.reasons.length);
+describe('the links of the header and the footer', () => {
+	it('go to the same places in both languages', () => {
+		for (const list of ['navLinks', 'footerLinks'] as const)
+			expect(copy.en[list].map(({ href }) => href)).toEqual(copy.es[list].map(({ href }) => href));
 	});
 });
