@@ -19,9 +19,9 @@ import {
 import { blockingViolations, event, instant, overflow } from './support/page';
 
 // Platform audit of the landing with content a real admin could send: very long titles, text with no break point,
-// images that never load, and lists that are empty. Real builds against a mock admin; serial, because the builds share
-// Astro's cache.
-test.describe.configure({ mode: 'serial' });
+// images that never load, and lists that are empty. Real builds against a mock admin, in order, because the builds share
+// Astro's cache. Not `serial`: a test that fails must not hide the ones after it.
+test.describe.configure({ mode: 'default' });
 test.use({ reducedMotion: 'reduce' });
 
 // The longest value the validator accepts for a field: one word with no break point, or a sentence.
@@ -191,14 +191,19 @@ test.describe('hostile content', () => {
 
 	test("a past activity shows the admin's photo, and its date when the admin has none", async ({ page }) => {
 		await open(page, `${site.url}/`);
-		await expect(page.locator('#done-pasado-largo img')).toHaveAttribute('src', /res\.cloudinary\.com/);
-		// Without one the panel says the day, decorative (the date is in the text beside it): never a stock photo.
-		const dated = page.locator('#done-pasado-sin-cortes');
+		// Newest first: the one with a photo, the one without, the one with no date either.
+		const past = page.locator('#actividades .done-item');
+		await expect(past).toHaveCount(3);
+		await expect(past.nth(0).locator('img')).toHaveAttribute('src', /res\.cloudinary\.com/);
+		// Without one its place says the day, decorative (the date is in the text under it): never a stock photo.
+		const dated = past.nth(1);
 		await expect(dated.locator('img')).toHaveCount(0);
-		await expect(dated.locator('[data-date]')).toHaveText(/^\s*\d{1,2}\s*[a-z]{3,4} \d{4}\s*$/);
-		await expect(dated.locator('[data-date]')).toHaveAttribute('aria-hidden', 'true');
-		// With no date either, it says so instead of an empty box.
-		await expect(page.locator('#done-sin-foto-ni-fecha [data-date]')).toHaveText('Fecha por confirmar');
+		await expect(dated.locator('.done-photo .date')).toHaveText(/^\s*\d{1,2} [a-z]{3,4}\s*$/);
+		await expect(dated.locator('.done-photo .date')).toHaveAttribute('aria-hidden', 'true');
+		await expect(dated.locator('> p')).toHaveText(/^\s*\d{1,2} de [a-z]+ de \d{4}\s*$/);
+		// With no date either, it says so.
+		await expect(past.nth(2).locator('img')).toHaveCount(0);
+		await expect(past.nth(2).locator('> p')).toHaveText('Fecha por confirmar');
 	});
 
 	test('images that never load do not break the layout or the console contract', async ({ page }) => {
@@ -235,7 +240,7 @@ test.describe('hostile content', () => {
 			expect(await beyondTheEdge(page)).toEqual([]);
 		});
 
-		test('more registered than seats never shows a negative number or a meter past 100%', async ({ page }) => {
+		test('more registered than seats never shows a negative number', async ({ page }) => {
 			await page.route(SEATS, (route) =>
 				route.fulfill(
 					answer([{ slug: 'titulo-sin-cortes', capacity: 10, registered: 25, seatsLeft: 0, status: 'open' }]),
@@ -243,11 +248,10 @@ test.describe('hostile content', () => {
 			);
 			await open(page, `${site.url}/`);
 			await expect(page.locator('[data-wall]')).toHaveAttribute('data-seats', 'live');
-			await expect(poster(page).locator('[data-people]')).not.toContainText('-');
-			const width = await poster(page)
-				.locator('[data-bar] i')
-				.evaluate((bar) => (bar as HTMLElement).style.width);
-			expect(width).toBe('100%');
+			// No seat is left to promise, and the admin still says it is open: the row says nothing and keeps its way in.
+			await expect(poster(page).locator('[data-left]')).toBeHidden();
+			await expect(poster(page).locator('.poster-when')).not.toContainText(/-\s*\d|cupo/, { useInnerText: true });
+			await expect(poster(page).locator('[data-enroll]')).toBeVisible();
 		});
 
 		test('a negative or fractional count is not believed: the poster keeps what it was built with', async ({
@@ -259,8 +263,8 @@ test.describe('hostile content', () => {
 				),
 			);
 			await open(page, `${site.url}/`);
+			await expect(page.locator('[data-wall]')).toHaveAttribute('data-seats', 'none');
 			await expect(poster(page).locator('[data-left]')).toHaveText('10 cupos');
-			await expect(poster(page).locator('[data-bar]')).toBeHidden();
 		});
 	});
 

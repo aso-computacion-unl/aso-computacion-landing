@@ -1,29 +1,4 @@
-/*
- * The home (DESIGN.md). Grounds are section backgrounds; the 3D canvas sits over them and under every word and panel, so
- * the content of a section is always `z-index: 2`. Two classes on <html> change the page:
- *   moves      the story is pinned and plays with the scroll (set before paint by Layout.astro; not under reduced motion,
- *              without WebGL or without JavaScript, where the story is a list of stills)
- *   has-scene  the 3D mark is up: the flat drawings only keep its places
- */
-#mark {
-	position: fixed;
-	inset: 0;
-	z-index: 1;
-	display: none;
-	width: 100%;
-	height: 100vh;
-	height: 100lvh;
-	pointer-events: none;
-}
-
-.has-scene #mark {
-	display: block;
-}
-
-.has-scene .flat {
-	visibility: hidden;
-}
-
+/* The home (DESIGN.md). Only the mark of the hero moves, once. */
 .chapter {
 	position: relative;
 	padding: clamp(44px, 3.4vw, 66px) var(--margin) clamp(48px, 3.8vw, 76px);
@@ -169,7 +144,7 @@
 	align-items: center;
 	margin-top: 4px;
 	font-size: var(--text-secondary);
-	font-weight: 500;
+	font-weight: 400;
 }
 
 .next:hover b {
@@ -187,22 +162,100 @@
 	height: calc(209 * var(--u));
 }
 
+.mark-hero > div {
+	position: absolute;
+	inset: 0;
+	transform-origin: 0 0;
+	will-change: transform;
+}
+
+.mark-hero .flat {
+	width: 100%;
+	height: 100%;
+}
+
 .mark-hero .open-l {
-	transform: translate(-5px, -2.5px);
+	transform: translate(calc(-5 * var(--u)), calc(-2.5 * var(--u)));
 }
 
 .mark-hero .open-r {
-	transform: translate(5px, 2.5px);
+	transform: translate(calc(5 * var(--u)), calc(2.5 * var(--u)));
 }
 
-/* The entrance needs no script: the title rises and the mark opens with the first paint. */
-.moves .hero .line > i {
-	animation: rise 0.8s cubic-bezier(0.16, 1, 0.3, 1) backwards;
-	animation-delay: calc(var(--i) * 0.09s);
+/* The one animation of the page, once: the mark arrives closed, its brackets open and the prompt writes itself.
+   Hero.astro says when it is on the screen. */
+@media (prefers-reduced-motion: no-preference) {
+	.hero .line > i {
+		animation: rise 0.8s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+		animation-delay: calc(var(--i) * 0.09s);
+	}
+
+	.waits .open-l {
+		transform: translate(calc(32 * var(--u)), calc(16 * var(--u)));
+	}
+
+	.waits .open-r {
+		transform: translate(calc(-32 * var(--u)), calc(-16 * var(--u)));
+	}
+
+	.waits :is(.prompt, .slot-mark) {
+		opacity: 0;
+	}
+
+	.opens .open-l {
+		animation: open-l 1.5s cubic-bezier(0.3, 1.25, 0.4, 1) 0.5s backwards;
+	}
+
+	.opens .open-r {
+		animation: open-r 1.5s cubic-bezier(0.3, 1.25, 0.4, 1) 0.5s backwards;
+	}
+
+	.opens .prompt {
+		animation: appear 0.4s ease-out 1.3s backwards;
+	}
+
+	.opens .slot-mark {
+		animation: blink 0.9s steps(1) 1.7s 3 backwards;
+	}
 }
 
-.moves .mark-hero :is(.open-l, .open-r) {
-	animation: open 0.9s var(--ease-out) 0.1s backwards;
+/* Asked for less motion: nothing slides, the mark only fades in. */
+@media (prefers-reduced-motion: reduce) {
+	.waits {
+		opacity: 0;
+	}
+
+	.opens {
+		animation: appear 0.8s ease-out 0.2s backwards;
+	}
+}
+
+@keyframes open-l {
+	from {
+		transform: translate(calc(32 * var(--u)), calc(16 * var(--u)));
+	}
+}
+
+@keyframes open-r {
+	from {
+		transform: translate(calc(-32 * var(--u)), calc(-16 * var(--u)));
+	}
+}
+
+@keyframes appear {
+	from {
+		opacity: 0;
+	}
+}
+
+@keyframes blink {
+	0% {
+		opacity: 0;
+	}
+
+	45% {
+		opacity: 1;
+	}
 }
 
 @keyframes rise {
@@ -211,1098 +264,900 @@
 	}
 }
 
-@keyframes open {
-	from {
-		transform: none;
-	}
+/* ---- Story ---- The photo is under the hero; with `moves` they share one pinned screen (src/scripts/hero-scroll.ts). */
+.story-front {
+	display: flex;
+	flex-direction: column;
 }
 
-/* ---- Story ---- src/scripts/story.ts places everything inside the brackets; the canvas with the brackets is over
-   .story-stage. --q: px per design unit of the story. */
-.story-stage,
-.beats {
-	display: none;
+.story-title {
+	order: 1;
+	padding: 24px var(--margin);
+	font-size: var(--text-chapter);
+	text-align: center;
+}
+
+.story-photo {
+	order: 2;
+	padding: 0 var(--margin) var(--margin);
+}
+
+.story-photo img {
+	width: 100%;
+	max-height: 86vh;
+	border-radius: 32px;
+	object-fit: cover;
+	object-position: 50% 20%;
 }
 
 .moves .story {
-	display: grid;
-	grid-template-columns: minmax(0, 1fr);
-	height: 482svh;
-}
-
-.moves :is(.story-stage, .story-front) {
-	grid-area: 1 / 1;
-	align-self: start;
+	height: 210svh;
 }
 
 .moves .story-front {
 	position: sticky;
 	top: 0;
+	display: block;
 	height: 100svh;
 	overflow: clip;
+}
+
+.moves .story-title {
+	position: absolute;
+	inset: calc(var(--nav) + 8px) 0 auto;
+	padding-block: 0;
+	opacity: 0;
 	pointer-events: none;
 }
 
-.moves .hero {
-	pointer-events: auto;
-}
-
-.moves .story-stage {
-	position: sticky;
-	top: 0;
-	z-index: 0;
-	display: block;
-	height: 100svh;
-	overflow: clip;
+.moves .story-photo {
+	position: absolute;
+	inset: 0;
+	padding: 0;
 	visibility: hidden;
 }
 
-.moves .beats {
+.moves .story-photo img {
 	position: absolute;
-	inset: var(--nav) 0 auto;
-	display: block;
-	height: clamp(64px, 10.4svh, 100px);
-	text-align: center;
-}
-
-.beat {
-	position: absolute;
-	inset: 0;
-	display: grid;
-	place-items: center;
-	font: 400 var(--text-beat) / 1 var(--font-display);
-	letter-spacing: -0.012em;
-}
-
-.beat > .line > i {
-	transform: translateY(125%);
-}
-
-.beats .tag {
-	position: absolute;
-	top: 100%;
-	left: 50%;
-	opacity: 0;
-	translate: -50% 0;
-}
-
-.photo-note {
-	position: absolute;
-	inset: 100% 0 auto;
-	padding: 0 var(--margin);
-	font-weight: 600;
-	line-height: 1.3;
-	opacity: 0;
-}
-
-.story-in {
-	position: absolute;
-	top: 0;
-	left: 0;
-	width: 0;
-	height: 0;
-}
-
-.story-in > *,
-.replies li,
-.seats i {
-	position: absolute;
-	top: 0;
-	left: 0;
-	transform-origin: 0 0;
-	white-space: nowrap;
-}
-
-.story-in > .idea {
-	top: calc(14 * var(--q));
-	left: calc(108 * var(--q));
-	font-size: calc(58 * var(--q));
-	font-weight: 800;
-	line-height: calc(62 * var(--q));
-	letter-spacing: -0.03em;
-}
-
-.idea span {
-	display: block;
-	width: max-content;
-}
-
-.replies li {
-	display: flex;
-	align-items: center;
-	height: calc(44 * var(--q));
-	padding-left: calc(56 * var(--q));
-	font-size: calc(28 * var(--q));
-	font-weight: 600;
-	line-height: 1.22;
-	letter-spacing: -0.01em;
-}
-
-.avatar {
-	display: inline-grid;
-	flex: none;
-	place-items: center;
-	width: 44px;
-	height: 44px;
-	border-radius: 50%;
-	background: var(--color-gold);
-	color: var(--color-navy);
-	font-weight: 800;
-	line-height: 1;
-	letter-spacing: -0.01em;
-}
-
-.avatar-aso {
-	background: var(--color-navy);
-}
-
-.avatar-aso svg {
-	width: 52%;
-	height: auto;
-}
-
-.replies .avatar {
-	position: absolute;
-	top: 0;
-	left: 0;
-	width: calc(44 * var(--q));
-	height: calc(44 * var(--q));
-}
-
-.story-date {
-	color: var(--color-gold);
-	font: 400 calc(296 * var(--q)) / 0.86 var(--font-display);
-	letter-spacing: -0.03em;
-}
-
-.story-activity {
-	font-size: calc(44 * var(--q));
-	font-weight: 800;
-	line-height: 1.15;
-	letter-spacing: -0.03em;
-}
-
-.seats i,
-.room i {
-	display: grid;
-	place-items: center;
-	border-radius: 6%;
-	background: var(--color-gold);
-	color: var(--color-navy);
-	font-style: normal;
-	font-weight: 800;
-	line-height: 1;
-	letter-spacing: -0.02em;
-}
-
-.seats i {
-	width: calc(87 * var(--q));
-	height: calc(87 * var(--q));
-	font-size: calc(30 * var(--q));
-	will-change: transform;
-}
-
-.seats .free {
-	background: none;
-	box-shadow: inset 0 0 0 calc(3 * var(--q)) var(--color-paper);
-}
-
-.narrow .idea {
-	top: calc(3 * var(--q));
-	left: calc(53 * var(--q));
-	font-size: calc(28 * var(--q));
-	line-height: calc(32 * var(--q));
-}
-
-.narrow .replies li {
-	height: calc(40 * var(--q));
-	padding-left: calc(40 * var(--q));
-	font-size: calc(14.6 * var(--q));
-}
-
-.narrow .replies li > span:last-child {
-	width: calc(250 * var(--q));
-	white-space: normal;
-}
-
-.narrow .replies .avatar {
-	top: calc(4 * var(--q));
-	width: calc(32 * var(--q));
-	height: calc(32 * var(--q));
-}
-
-.narrow .story-date {
-	font-size: calc(150 * var(--q));
-}
-
-.narrow .story-date span {
-	display: block;
-}
-
-.narrow .story-activity {
-	font-size: calc(23 * var(--q));
-}
-
-.narrow .seats i {
-	width: calc(53 * var(--q));
-	height: calc(53 * var(--q));
-	font-size: calc(18 * var(--q));
-}
-
-.story-photo {
-	position: absolute;
-	inset: 0;
-	visibility: hidden;
-}
-
-.story-photo img {
-	width: 100%;
+	max-width: none;
 	height: 100%;
-	object-fit: cover;
+	max-height: none;
+	border-radius: 0;
 	object-position: 50% 0;
 }
 
-.story-photo::after {
-	content: '';
-	position: absolute;
-	inset: 0 0 auto;
-	height: 46%;
-	background: linear-gradient(rgb(6 18 74 / 0.86), rgb(6 18 74 / 0.5) 55%, transparent);
+/* ---- Life ---- Only photos, none larger than its original. */
+.life h2,
+.acts h2 {
+	margin-bottom: clamp(20px, 2vw, 32px);
 }
 
-/* The sign-up section rises over the last screen of the story, under the canvas. */
-.moves .signups {
-	margin-top: -100svh;
-	background: none;
-}
-
-.moves .signups::before {
-	content: '';
-	position: absolute;
-	inset: 0;
-	z-index: 0;
-	background: var(--color-gold);
-}
-
-/* The same beats as stills: every frame is wider than the last. */
-.moves .stills {
-	display: none;
-}
-
-.stills {
+.life ul {
 	display: grid;
-	justify-items: center;
-	gap: 56px;
-	padding: 24px var(--margin) 0;
+	grid-template-rows: repeat(2, clamp(240px, 27vw, 520px));
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 14px;
 }
 
-.still {
-	--u: 1.05px;
-	position: relative;
-	width: min(100%, var(--w));
+.life li:first-child,
+.life li:last-child {
+	grid-column: span 2;
 }
 
-.still h2 {
-	margin-bottom: 20px;
-	font-size: var(--text-beat);
-	text-align: center;
-}
-
-.still > .tag {
-	position: absolute;
-	right: 0;
-	bottom: -30px;
-}
-
-.held {
-	position: relative;
-	padding: calc(84 * var(--u)) calc(50 * var(--u)) calc(80 * var(--u)) calc(52 * var(--u));
-}
-
-.held > .arm-l {
-	top: 0;
-	left: 0;
-}
-
-.held > .arm-r {
-	right: 0;
-	bottom: 0;
-}
-
-.held > :not(svg) {
-	position: relative;
-}
-
-.held .big {
-	font-size: var(--text-title);
-	font-weight: 800;
-	line-height: 1.1;
-	letter-spacing: -0.025em;
-}
-
-.held .date {
-	color: var(--color-gold);
-	font-size: var(--text-date-lead);
-}
-
-.still li {
-	display: flex;
-	gap: 12px;
-	align-items: center;
-	margin-top: 12px;
-	font-weight: 600;
-	line-height: 1.3;
-}
-
-.still-people {
-	display: flex;
-	gap: 8px;
-	margin-top: 14px;
-}
-
-.room {
-	display: grid;
-	grid-template-columns: repeat(9, minmax(0, 1fr));
-	gap: 8px;
-	margin-top: 18px;
-}
-
-.room i {
-	aspect-ratio: 1;
-	font-size: var(--text-name);
-}
-
-.room .free {
-	background: none;
-	box-shadow: inset 0 0 0 3px var(--color-paper);
-}
-
-.room .free::after {
-	content: '';
-	width: 44%;
-	height: 14%;
-	border-radius: 9px;
-	background: var(--color-paper);
-}
-
-.still-1 {
-	--w: 430px;
-}
-
-.still-2 {
-	--w: 680px;
-}
-
-.still-3 {
-	--w: 860px;
-}
-
-.still-4 {
-	--w: 1080px;
-}
-
-.still-5 {
-	width: calc(100% + 2 * var(--margin));
-}
-
-.still-5 img {
+.life img {
 	width: 100%;
-	max-height: 88vh;
+	height: 100%;
+	border-radius: 28px;
 	object-fit: cover;
 }
 
-.still-5 figcaption {
-	padding: 10px var(--margin) 18px;
-	text-align: center;
-	font-weight: 600;
+@media (max-width: 760px) {
+	.life ul {
+		grid-template-rows: 52vw 44vw 52vw;
+		grid-template-columns: 1fr 1fr;
+		gap: 8px;
+	}
+
+	.life li:first-child,
+	.life li:last-child {
+		grid-column: 1 / -1;
+	}
+
+	.life img {
+		border-radius: 20px;
+	}
+
+	.moves .story-photo img {
+		object-position: 41% 0;
+	}
 }
 
-/* What a pair of brackets holds. .pair is that box; src/scripts/pairs.ts moves it and the arms stand at its corners,
-   from outside: 76u over it, 73u under it and about 40u at its sides. */
-.chapter > .pair {
-	position: absolute;
-	pointer-events: none;
-}
-
-.pair:not([style]) {
-	visibility: hidden;
-}
-
-.pair .arm-l {
-	top: calc(-76.2 * var(--u));
-	left: calc(-42.6 * var(--u));
-}
-
-.pair .arm-r {
-	right: calc(-34.8 * var(--u));
-	bottom: calc(-73 * var(--u));
-}
-
-/* ---- Inscripciones ---- One poster per activity, with the gold ground around each. All of them say the same things in
-   the same places: date, name, sentence, day and place, seats, button. The colour comes from the type. */
+/* ---- Inscripciones ---- One row per activity, all alike: date, name, day and seats, button. Beside them, the photo of the
+   row under the pointer or the focus; at rest, the first one that has a photo. */
 .signups {
-	--u: clamp(0.46px, 0.036vw, 0.62px);
-	/* The right bracket ends inside the section: 73u under what it holds, and its volume. */
-	padding-block: clamp(20px, 1.7vw, 32px) max(28px, 84 * var(--u));
+	padding-block: clamp(36px, 3.2vw, 60px);
 }
 
 .signups .head {
-	margin-bottom: calc(84 * var(--u));
+	margin-bottom: clamp(20px, 2vw, 32px);
 }
 
 .wall {
+	position: relative;
 	display: grid;
-	grid-template-columns: repeat(2, minmax(0, 1fr));
-	gap: calc(88 * var(--u)) calc(64 * var(--u));
+	gap: 8px;
+	align-content: center;
 }
 
 .poster {
-	--pad: clamp(22px, 2vw, 38px);
-	--day: var(--color-gold);
-	--rail: rgb(255 255 255 / 0.3);
-	--fill: var(--color-gold);
-	position: relative;
 	display: grid;
 	min-width: 0;
-	border-radius: 6px;
-}
-
-.poster[data-ground='pale'] {
-	--day: var(--color-blue);
-	--rail: rgb(11 42 111 / 0.2);
-	--fill: var(--color-navy);
-}
-
-.poster.is-done {
-	--day: var(--color-navy);
 }
 
 .poster-facts {
-	display: flex;
-	flex-direction: column;
-	min-width: 0;
-	padding: var(--pad);
+	position: relative;
+	display: grid;
+	grid-template-columns: clamp(7.5rem, 12vw, 13rem) minmax(0, 1fr) auto;
+	gap: 8px 20px;
+	align-items: center;
+	padding: clamp(18px, 1.9vw, 32px);
+	border-radius: 28px;
+	transition: background-color 0.2s;
 }
 
 .poster .date {
 	display: flex;
-	align-items: flex-end;
-	gap: 0.09em;
-	color: var(--day);
+	gap: 0.12em;
+	align-items: baseline;
+	color: var(--color-blue);
 	font-size: var(--text-date);
-	line-height: 0.76;
+	font-weight: 600;
+	line-height: 0.95;
+	letter-spacing: -0.045em;
 }
 
 .poster .date small {
 	font-size: 0.36em;
-	line-height: 0.86;
 	letter-spacing: -0.01em;
 }
 
 .poster-name {
-	margin-top: 0.62em;
-	font: 400 var(--text-poster) / 1.06 var(--font-display);
-	letter-spacing: -0.01em;
+	font: 600 var(--text-poster) / 1.1 var(--font-display);
+	letter-spacing: -0.035em;
 	text-wrap: balance;
-}
-
-.poster-why {
-	margin-top: 8px;
-	font-size: var(--text-fact);
-	font-weight: 600;
-	line-height: 1.3;
-	overflow-wrap: anywhere;
-	text-wrap: balance;
-}
-
-.poster-where {
-	margin-top: 8px;
-	font-size: var(--text-fact);
-	font-weight: 500;
-	line-height: 1.35;
 	overflow-wrap: anywhere;
 }
 
-.poster-step {
-	margin-top: auto;
-	padding-top: 14px;
-}
-
-.people {
-	display: grid;
-	grid-template-columns: auto minmax(0, 1fr);
-	gap: 6px 20px;
-	align-items: center;
-	font-size: var(--text-secondary);
-	font-weight: 500;
-	line-height: 1.5;
-}
-
-.people-left {
+.poster-when {
+	margin-top: 4px;
+	color: var(--color-slate);
 	font-size: var(--text-fact);
-	font-weight: 800;
+	overflow-wrap: anywhere;
+}
+
+.poster-when b {
 	white-space: nowrap;
 }
 
-.people-in:not(:first-child) {
-	text-align: right;
-}
-
-.people-left[hidden] + .people-in {
-	grid-column: 1 / -1;
-	text-align: left;
-}
-
-.people-bar {
-	grid-column: 1 / -1;
-	height: 10px;
-	background: var(--rail);
-}
-
-.people-bar i {
-	display: block;
-	width: 0;
-	height: 100%;
-	background: var(--fill);
-}
-
-/* While the answer about the seats is on its way the room of the bar is kept, so nothing moves when it arrives. */
-.js .wall[data-seats='pending'] .people[data-wait] {
-	padding-bottom: 16px;
-}
-
-.poster-do {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 8px 20px;
-	align-items: center;
-	min-height: 60px;
-	margin-top: 14px;
-}
-
-.poster-do .btn {
-	min-height: 60px;
-	font-size: var(--text-name);
-}
-
-.poster-do .btn[hidden],
-.poster-takes[hidden] {
-	display: none;
-}
-
-.poster-takes {
-	flex: 1 1 11em;
-	font-size: var(--text-secondary);
-	font-weight: 500;
-	line-height: 1.35;
+/* The room of «Quedan 40 cupos» from the start: the row does not grow when the live seats arrive. */
+.poster-when [data-left]:not([hidden]) {
+	display: inline-block;
+	min-width: 9em;
 }
 
 .poster-end {
-	font-size: var(--text-title);
-	font-weight: 800;
-	line-height: 1.1;
-	letter-spacing: -0.025em;
+	font-size: var(--text-fact);
+	font-weight: 600;
 }
 
-/* The leading poster: its data on the left half, its photo on the right one. Without a photo, the date takes that half. */
+/* The whole row takes to the page of the activity. */
+.poster .btn::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	border-radius: 28px;
+}
+
+.poster .btn:active {
+	transform: none;
+}
+
+.poster .btn[hidden],
 .poster-photo {
 	display: none;
 }
 
-.poster.is-lead {
-	grid-column: 1 / -1;
-	min-height: clamp(480px, 100svh - 372px, 600px);
+@media (min-width: 1101px) {
+	.wall:has(.poster-photo) {
+		min-height: 520px;
+		padding-right: calc(38% + clamp(20px, 3vw, 56px));
+	}
+
+	.poster-photo {
+		position: absolute;
+		inset: 0 0 0 auto;
+		display: block;
+		overflow: clip;
+		width: 38%;
+		border-radius: 28px;
+		opacity: 0;
+		pointer-events: none;
+		transition: opacity 0.35s;
+	}
+
+	.poster-photo img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
+	.poster:is(:hover, :focus-within) .poster-facts,
+	.wall:not(:has(.poster:is(:hover, :focus-within)))
+		.poster:has(.poster-photo):not(.poster:has(.poster-photo) ~ .poster)
+		.poster-facts {
+		background: var(--color-paper);
+	}
+
+	.poster:is(:hover, :focus-within) .poster-photo,
+	.wall:not(:has(.poster:is(:hover, :focus-within) .poster-photo))
+		.poster:has(.poster-photo):not(.poster:has(.poster-photo) ~ .poster)
+		.poster-photo {
+		opacity: 1;
+	}
+
+	/* The photos share one place: with the pointer on one row and the focus on another, the focus wins. */
+	.wall:has(.poster:focus-within .poster-photo) .poster:hover:not(:focus-within) .poster-photo {
+		opacity: 0;
+	}
 }
 
-.is-lead .poster-name {
-	margin-top: 0.5em;
-	font-size: var(--text-poster-lead);
+@media (max-width: 1100px) {
+	.poster-facts {
+		background: var(--color-paper);
+	}
 }
 
-.is-lead .poster-why {
+@media (max-width: 760px) {
+	.poster-facts {
+		grid-template-columns: 5.25rem minmax(0, 1fr);
+	}
+
+	.poster .date {
+		flex-direction: column;
+		gap: 4px;
+		font-size: 3rem;
+	}
+
+	.poster-do {
+		grid-column: 1 / -1;
+	}
+
+	.poster .btn {
+		width: 100%;
+	}
+}
+
+.later {
+	margin-top: 24px;
+	font-weight: 400;
+}
+
+/* ---- Selling a product ---- Words and the way in, beside a phone that goes through the product with the scroll. The
+   wide screen pins the section whole; a phone pins only the demo, so the words and the button keep their size. */
+.pitch-in {
+	display: grid;
+	grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+	grid-template-rows: 1fr auto 1fr;
+	align-content: stretch;
+	column-gap: clamp(32px, 5vw, 96px);
+	row-gap: clamp(10px, 2.4svh, 26px);
+}
+
+.demo-track,
+.demo {
+	display: contents;
+}
+
+.pitch-head,
+.pitch-go,
+.demo-steps {
+	grid-column: 1;
+}
+
+.pitch-head {
+	align-self: end;
+}
+
+.demo-side {
+	grid-row: 1 / -1;
+	grid-column: 2;
+}
+
+.pitch-forum .pitch-in {
+	grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+}
+
+.pitch-forum :is(.pitch-head, .pitch-go, .demo-steps) {
+	grid-column: 2;
+}
+
+.pitch-forum .demo-side {
+	grid-column: 1;
+}
+
+/* Head, steps and way in, centred together beside the phone. */
+.pitch-head {
+	grid-row: 1;
+}
+
+.demo-steps {
+	grid-row: 2;
+}
+
+.pitch-go {
+	grid-row: 3;
+}
+
+.pitch-head,
+.pitch-go {
+	display: grid;
+	gap: clamp(8px, 1.8svh, 20px);
+	justify-items: start;
+	align-content: start;
+}
+
+.moves .pitch {
+	overflow: visible;
+	height: 230svh;
+	padding-block: 0;
+}
+
+.moves .pitch-in {
+	position: sticky;
+	top: 0;
+	height: 100svh;
+	padding: calc(var(--nav) + 8px) 0 12px;
+}
+
+.pitch-name {
+	font-size: var(--text-name);
+	font-weight: 600;
+}
+
+.pitch-lead {
+	max-width: 26em;
 	font-size: var(--text-lead);
+	line-height: 1.35;
 }
 
-.is-lead .date {
-	font-size: var(--text-date-lead);
+.pitch-go :is(.pitch-now, small) {
+	font-size: var(--text-secondary);
 }
 
-.is-lead .poster-step {
-	padding-top: 20px;
+.pitch-now a {
+	font-weight: 600;
+	text-decoration: underline;
+	text-underline-offset: 0.2em;
 }
 
-.is-lead .poster-photo {
+.check {
+	flex: none;
+	width: 28px;
+	height: 28px;
+	padding: 4px;
+	border-radius: 50%;
+	background: var(--color-blue);
+	fill: none;
+	stroke: var(--color-paper);
+	stroke-width: 3;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.demo-steps {
+	display: grid;
+	gap: 4px;
+	justify-items: start;
+	margin-left: -12px;
+}
+
+.demo-steps li {
+	display: flex;
+	gap: 14px;
+	align-items: center;
+	padding: 10px 20px 10px 12px;
+	border-radius: 99px;
+	font-size: var(--text-name);
+	font-weight: 600;
+	line-height: 1.25;
+	transition:
+		background-color 0.3s,
+		color 0.3s,
+		opacity 0.3s;
+}
+
+.demo-steps span {
+	display: grid;
+	flex: none;
+	place-items: center;
+	width: 36px;
+	height: 36px;
+	border-radius: 50%;
+	background: var(--color-paper);
+	color: var(--color-blue);
+	font-size: var(--text-secondary);
+	transition:
+		background-color 0.3s,
+		color 0.3s;
+}
+
+.demo-steps .is-on {
+	background: var(--color-paper);
+	color: var(--color-ink);
+}
+
+.demo-steps .is-on span {
+	background: var(--color-blue);
+	color: var(--color-paper);
+}
+
+/* ---- The phone ---- Everything in it is in em, so it grows whole. It is drawn at the end of its demo;
+   src/scripts/demo.ts takes it through the moments before. */
+.demo-side {
+	--em: clamp(12px, min(1.2vw, (100svh - 150px) / 37), 22px);
 	position: relative;
-	display: block;
-	overflow: clip;
-	border-radius: 0 6px 6px 0;
+	align-content: center;
+	display: grid;
+	justify-items: center;
+	gap: 18px;
+	isolation: isolate;
 }
 
-.poster-photo img {
+.demo-side::before {
+	content: '';
+	position: absolute;
+	z-index: -1;
+	top: 50%;
+	left: 50%;
+	width: min(100%, 44vw, 760px);
+	aspect-ratio: 1;
+	border-radius: 50%;
+	background: var(--halo);
+	transform: translate(-50%, -54%);
+}
+
+.pitch {
+	--halo: var(--color-paper);
+}
+
+.pitch-forum {
+	--halo: var(--color-navy-deep);
+}
+
+.phone {
+	position: relative;
+	overflow: hidden;
+	width: 20em;
+	height: 37em;
+	padding: 3.2em 1.5em 1.5em;
+	border: 0.6em solid var(--color-navy);
+	border-radius: 3.4em;
+	font-size: var(--em);
+	line-height: 1.35;
+}
+
+.phone::before {
+	content: '';
+	position: absolute;
+	top: 0.9em;
+	left: 50%;
+	width: 5.4em;
+	height: 1.4em;
+	border-radius: 1em;
+	background: var(--color-navy);
+	transform: translateX(-50%);
+}
+
+.ph-date {
+	color: var(--color-blue);
+	font-size: 5em;
+	font-weight: 600;
+	line-height: 1;
+	letter-spacing: -0.06em;
+}
+
+.ph-date small {
+	font-size: 0.5em;
+	letter-spacing: -0.03em;
+}
+
+.ph-title {
+	margin-top: 0.3em;
+	font-size: 1.6em;
+	font-weight: 600;
+	line-height: 1.12;
+	letter-spacing: -0.035em;
+}
+
+.ph-small {
+	margin-top: 0.4em;
+	color: var(--color-slate);
+}
+
+.ph-seats {
+	display: grid;
+	grid-template-columns: repeat(7, 1fr);
+	gap: 0.4em;
+	margin-top: 1.5em;
+}
+
+.ph-seats i {
+	display: grid;
+	place-items: center;
+	aspect-ratio: 1;
+	border-radius: 50%;
+	background: var(--color-wash);
+	color: var(--color-paper);
+	font-size: 0.72em;
+	font-style: normal;
+	font-weight: 600;
+}
+
+.ph-seats .is-taken {
+	background: var(--color-sky);
+}
+
+.ph-seats .is-you {
+	background: var(--color-blue);
+	transform: scale(1.45);
+}
+
+.ph-left {
+	display: grid;
+	margin-top: 0.8em;
+}
+
+.ph-left b {
+	grid-area: 1 / 1;
+}
+
+.ph-left b:first-child {
+	opacity: 0;
+}
+
+.ph-action {
+	position: absolute;
+	inset: auto 1.5em 1.8em;
+	display: grid;
+}
+
+.ph-btn {
+	position: relative;
+	display: flex;
+	grid-area: 1 / 1;
+	gap: 0.5em;
+	align-items: center;
+	justify-content: center;
+	padding: 0.95em 0.5em;
+	border-radius: 2em;
+	background: var(--color-blue);
+	color: var(--color-paper);
+	font-weight: 600;
+	white-space: nowrap;
+	opacity: 0;
+}
+
+.ph-btn .check {
+	width: 1.5em;
+	height: 1.5em;
+	padding: 0.2em;
+	background: var(--color-ok);
+}
+
+.ph-btn.is-ok {
+	background: var(--color-ok-wash);
+	color: var(--color-ok);
+	opacity: 1;
+}
+
+.ph-sheet {
+	position: absolute;
+	inset: auto 0 0;
+	padding: 1.8em 1.5em 2.4em;
+	border-radius: 2em 2em 0 0;
+	background: var(--color-navy);
+	color: var(--color-paper);
+	transform: translateY(102%);
+}
+
+.ph-sheet p {
+	position: relative;
+	display: flex;
+	gap: 0.7em;
+	align-items: center;
+	margin-top: 1em;
+	padding: 0.8em;
+	border-radius: 1.4em;
+	background: var(--color-paper);
+	color: var(--color-ink);
+	font-size: 0.9em;
+}
+
+.ph-sheet i,
+.ph-replies i {
+	display: grid;
+	flex: none;
+	place-items: center;
+	width: 2.3em;
+	height: 2.3em;
+	border-radius: 50%;
+	background: var(--color-sky);
+	color: var(--color-ink);
+	font-style: normal;
+	font-weight: 600;
+}
+
+/* The finger. */
+.ph-tap {
+	position: absolute;
+	top: 50%;
+	left: 72%;
+	width: 2.8em !important;
+	height: 2.8em !important;
+	border-radius: 50%;
+	background: rgb(10 42 77 / 0.35) !important;
+	opacity: 0;
+}
+
+/* The forum: the question is written, the answers arrive, the best one goes up. */
+.ph-typed {
+	min-height: 2.3em;
+	font-size: 1.75em;
+}
+
+.ph-write {
+	position: absolute;
+	inset: auto 1.5em 1.8em;
+	padding: 0.9em 1.3em;
+	border-radius: 2em;
+	background: var(--color-pale);
+	color: var(--color-slate);
+}
+
+.ph-replies {
+	--row: 8.2em;
+	position: relative;
+	margin-top: 0.6em;
+}
+
+.ph-replies li {
+	position: relative;
+	display: flex;
+	gap: 0.7em;
+	align-items: flex-end;
+	height: var(--row);
+	padding-bottom: 0.8em;
+	transform: translateY(100%);
+}
+
+.ph-replies .is-best {
+	transform: translateY(-100%);
+}
+
+.ph-replies .is-best p {
+	background: var(--color-ok-wash);
+}
+
+.ph-replies p {
+	position: relative;
+	flex: 1;
+	padding: 0.9em 1em;
+	border-radius: 1.4em 1.4em 1.4em 0.3em;
+	background: var(--color-wash);
+}
+
+.ph-replies b {
+	display: flex;
+	gap: 0.4em;
+	align-items: center;
+	height: 1.9em;
+	color: var(--color-ok);
+}
+
+.ph-replies .check {
+	width: 1.4em;
+	height: 1.4em;
+	padding: 0.2em;
+	background: var(--color-ok);
+}
+
+@media (max-width: 900px) {
+	.pitch-in,
+	.pitch-forum .pitch-in {
+		display: flex;
+		flex-direction: column;
+		gap: 0;
+	}
+
+	.pitch-head {
+		align-self: stretch;
+	}
+
+	/* The way in goes before the demo, so nobody has to go through it to find the button. */
+	.pitch-go {
+		order: 1;
+		margin-top: 20px;
+	}
+
+	.demo-track {
+		order: 2;
+	}
+
+	.demo-track,
+	.demo {
+		display: block;
+	}
+
+	.demo {
+		margin-block: 24px;
+	}
+
+	.demo-side {
+		--em: min(4.5vw, 16px);
+		margin-top: 16px;
+	}
+
+	.moves .pitch {
+		height: auto;
+		padding-block: 60px;
+	}
+
+	.moves .pitch-in {
+		position: static;
+		height: auto;
+		padding: 0;
+	}
+
+	.moves .demo-track {
+		height: 260svh;
+	}
+
+	.demo-side,
+	.demo-steps {
+		grid-area: auto !important;
+	}
+
+	/* Pinned, one step at a time over the phone. */
+	.moves .demo {
+		position: sticky;
+		top: 0;
+		display: grid;
+		grid-template-rows: auto 1fr;
+		height: 100svh;
+		margin: 0;
+		padding: calc(var(--nav) + 8px) 0 10px;
+	}
+
+	.moves .demo-steps {
+		justify-items: center;
+		margin: 0;
+	}
+
+	.moves .demo-steps li {
+		grid-area: 1 / 1;
+		padding-block: 8px;
+		opacity: 0;
+	}
+
+	.moves .demo-steps .is-on {
+		opacity: 1;
+	}
+
+	.moves .demo-side {
+		--em: clamp(10px, min(4.5vw, (100svh - 190px) / 37), 18px);
+		gap: 8px;
+		margin-top: 6px;
+	}
+}
+
+/* ---- Actividades ---- What already happened, as photos. */
+.done {
+	display: grid;
+	grid-template-columns: repeat(6, minmax(0, 1fr));
+	gap: 28px 14px;
+}
+
+.done-item {
+	grid-column: span 2;
+	min-width: 0;
+}
+
+@media (min-width: 761px) {
+	.done:not([data-count='3'], .done-older .done) > .done-item:nth-child(-n + 2) {
+		grid-column: span 3;
+	}
+}
+
+.done-photo {
+	position: relative;
+	display: grid;
+	place-items: center;
+	overflow: hidden;
+	aspect-ratio: 3 / 2;
+	margin-bottom: 14px;
+	border-radius: 28px;
+	background: var(--color-wash);
+}
+
+.done-photo img {
 	position: absolute;
 	inset: 0;
 	width: 100%;
 	height: 100%;
 	object-fit: cover;
-	object-position: 50% 40%;
 }
 
-@media (min-width: 761px) {
-	.is-lead:has(.poster-photo) {
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-	}
-
-	.is-lead:not(:has(.poster-photo)) .poster-facts {
-		display: grid;
-		grid-template-rows: auto auto auto 1fr;
-		grid-template-columns: auto minmax(0, 1fr);
-		column-gap: clamp(40px, 6vw, 110px);
-	}
-
-	.is-lead:not(:has(.poster-photo)) .date {
-		grid-row: 1 / -1;
-		flex-direction: column;
-		align-items: flex-start;
-		align-self: center;
-		gap: 0.14em;
-		font-size: clamp(17rem, 27vw, 26rem);
-	}
-
-	.is-lead:not(:has(.poster-photo)) :is(.poster-name, .poster-why, .poster-where, .poster-step) {
-		grid-column: 2;
-	}
-
-	.is-lead:not(:has(.poster-photo)) .poster-name {
-		margin-top: 0;
-	}
-}
-
-/* A single one under the leading poster. */
-.wall[data-count='2'] .poster:not(.is-lead) {
-	grid-column: 1 / -1;
-}
-
-.later {
-	margin-top: calc(84 * var(--u));
-	font-weight: 500;
-}
-
-/* Nothing open: the prompt of the mark asks for the next idea. */
-.nothing {
-	grid-column: 1 / -1;
-	display: grid;
-	align-content: space-between;
-	gap: clamp(28px, 4vw, 64px);
-	min-height: clamp(360px, 100svh - 372px, 600px);
-	padding: clamp(24px, 3.4vw, 60px);
-	border-radius: 6px;
-}
-
-.nothing-prompt {
-	display: grid;
-	grid-template-columns: auto minmax(0, 1fr);
-	gap: 0.22em;
-	align-items: start;
-	font-size: var(--text-prompt);
-	font-weight: 800;
-	line-height: 1;
-	letter-spacing: -0.045em;
-}
-
-.nothing-prompt .chevron {
-	height: 0.62em;
-	margin-top: 0.24em;
-}
-
-.slot-end {
-	white-space: nowrap;
-}
-
-.slot {
-	display: inline-block;
-	width: 0.62em;
-	height: 0.2em;
-	margin-left: 0.14em;
-	border: 0.045em solid currentColor;
-	border-radius: 0.1em;
-	animation: wait 2.6s ease-in-out infinite;
-}
-
-@keyframes wait {
-	0%,
-	60% {
-		opacity: 1;
-	}
-
-	75%,
-	90% {
-		opacity: 0.35;
-	}
-}
-
-.nothing-do {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 14px 26px;
-	align-items: center;
-}
-
-.nothing-do .btn {
-	min-height: 60px;
-	font-size: var(--text-name);
-}
-
-.nothing-do p {
-	font-size: var(--text-fact);
+.done-photo .date {
+	color: var(--color-blue);
+	font-size: var(--text-date);
 	font-weight: 600;
 }
 
-/* ---- Foro ---- Three things you could say, as large as the hero. The chosen one opens a real kind of exchange, held by
-   the brackets. A question is navy, an answer is white. */
-.forum {
-	--u: clamp(0.5px, 0.05vw, 0.94px);
-	--edge: calc(46 * var(--u));
-	padding-block: clamp(28px, 1.8vw, 36px) clamp(40px, 3.6vw, 68px);
-}
-
-.forum .head {
-	margin-bottom: 0;
-}
-
-.forum h2 {
-	font-size: var(--text-reply);
-}
-
-.voices > li {
-	padding: 0 var(--edge);
-}
-
-.voice-say {
-	display: block;
-	width: 100%;
-	padding: 0.1em 0 0.14em calc(8 * var(--u));
-	border: 0;
-	background: none;
-	color: var(--color-paper);
-	font-size: var(--text-voice);
-	font-weight: 800;
-	line-height: 1;
-	letter-spacing: -0.05em;
-	text-align: left;
-}
-
-button.voice-say {
-	font-size: inherit;
-	letter-spacing: inherit;
-	transition: color 0.16s;
-}
-
-h3.voice-say:has(button) {
-	padding: 0;
-}
-
-button.voice-say[aria-expanded='false']:not(:hover) {
-	color: var(--color-blue-soft);
-}
-
-.voice-open {
-	overflow: clip;
-}
-
-.exchange {
-	display: grid;
-	grid-template-rows: auto 1fr;
-	grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-	padding-top: 6px;
-}
-
-.exchange article,
-.reply {
-	padding: clamp(18px, 1.7vw, 32px) clamp(18px, 1.9vw, 36px);
-	border-radius: 4px;
-	font-size: var(--text-fact);
-	font-weight: 500;
-	line-height: 1.38;
-}
-
-.ask {
-	grid-area: 1 / 1;
-}
-
-.reply {
-	display: flex;
-	flex-direction: column;
-	grid-area: 1 / 2 / 3;
-	justify-content: center;
-	margin-top: clamp(22px, 2vw, 38px);
-}
-
-.exchange .big {
-	font-size: var(--text-title);
-	font-weight: 800;
-	line-height: 1.1;
-	letter-spacing: -0.03em;
-	overflow-wrap: anywhere;
-	text-wrap: balance;
-}
-
-.reply .big {
-	font-size: var(--text-reply);
-	line-height: 1.04;
-}
-
-.ask .big + p {
-	margin-top: 8px;
-}
-
-.ask .tag {
-	margin-top: 16px;
-}
-
-.reply-label {
-	margin-bottom: 8px;
-	color: var(--color-blue);
-	font-weight: 800;
-}
-
-.reply-by {
-	display: flex;
-	gap: 14px;
-	align-items: center;
-	margin-top: 16px;
-	font-weight: 700;
-}
-
-.reply.is-invite {
-	gap: 18px;
-	align-items: flex-start;
-	border: 3px solid var(--color-paper);
-	background: none;
-	color: var(--color-paper);
-}
-
-.is-invite .big {
-	font-size: var(--text-voice);
-	letter-spacing: -0.045em;
-}
-
-.yours {
-	display: flex;
-	flex-wrap: wrap;
-	grid-area: 2 / 1;
-	gap: 8px 20px;
-	align-items: center;
-	padding: 18px 18px 0 0;
-	font-size: var(--text-secondary);
-	font-weight: 500;
-}
-
-.yours .btn {
-	min-height: 60px;
+.done-item h3 {
 	font-size: var(--text-name);
-}
-
-/* ---- Actividades ---- What already happened: the names on one side, one photo as large as it fits on the other, with
-   its own proportion. On phones and without JavaScript every photo sits under its own name. */
-.acts {
-	--u: clamp(0.8px, 0.07vw, 1.3px);
-	--photo: min(62svh, 700px);
-	padding-block: clamp(36px, 3vw, 52px);
-}
-
-.acts h2 {
-	margin-bottom: clamp(18px, 2vw, 34px);
-}
-
-.done-item {
-	position: relative;
-	border-top: 2px solid rgb(255 255 255 / 0.36);
-}
-
-.done-item:last-child {
-	border-bottom: 2px solid rgb(255 255 255 / 0.36);
-}
-
-.done-row {
-	display: grid;
-	grid-template-columns: minmax(0, 1fr) 8.4em;
-	gap: 0 14px;
-	align-items: center;
-	width: 100%;
-	min-height: clamp(70px, 5vw, 92px);
-	padding: 14px 16px;
-	border: 0;
-	background: none;
-	color: var(--color-paper);
-	font-size: var(--text-secondary);
-	line-height: 1.3;
-	text-align: left;
-	transition:
-		background 0.16s,
-		color 0.16s;
-}
-
-.done-row b {
-	display: -webkit-box;
-	overflow: hidden;
-	padding-bottom: 0.1em;
-	-webkit-box-orient: vertical;
-	-webkit-line-clamp: 3;
-	font-size: var(--text-name);
-	line-height: 1.1;
+	font-weight: 600;
+	line-height: 1.2;
 	letter-spacing: -0.025em;
 	overflow-wrap: anywhere;
 }
 
-.done-row span {
-	font-weight: 500;
-}
-
-.done-row .tag {
+.done-item > p {
 	margin-top: 4px;
-}
-
-button.done-row:hover {
-	background: var(--color-blue);
-}
-
-button.done-row[aria-expanded='true'] {
-	background: var(--color-gold);
-	color: var(--color-navy);
-}
-
-.done-more {
-	margin-top: 10px;
-	color: var(--color-paper);
+	color: var(--color-slate);
+	font-size: var(--text-secondary);
 }
 
 .done-older {
-	overflow: clip;
-	overflow-clip-margin: 4px;
+	margin-top: 28px;
 }
 
-.done-older > h3 {
-	margin: 22px 0 4px;
-	font-size: var(--text-name);
-	font-weight: 700;
-}
-
-.done-panel {
-	position: relative;
-	overflow: clip;
-}
-
-.done-panel figure {
-	width: min(100%, var(--photo) * var(--r));
-}
-
-.done-panel figure.is-date {
+.done-older summary {
 	width: max-content;
-	max-width: 100%;
+	list-style: none;
+	cursor: pointer;
 }
 
-.done-frame img {
-	width: 100%;
-	height: 100%;
-	object-fit: cover;
-}
-
-.done-frame.is-date {
-	padding: 0.04em 0;
-	background: var(--color-navy);
-	color: var(--color-gold);
-}
-
-.big-date {
-	padding: 0.05em 0.1em 0.08em 0.04em;
-	font: 400 clamp(9.375rem, 17vw, 20.625rem) / 0.82 var(--font-display);
-	letter-spacing: -0.03em;
-}
-
-.big-date small {
-	display: block;
-	margin-top: 0.14em;
-	font-size: 0.36em;
-	line-height: 1.05;
-	letter-spacing: -0.01em;
-}
-
-.big-date.is-word {
-	max-width: 5em;
-	font-size: clamp(3.5rem, 6vw, 6.875rem);
-	line-height: 1;
-}
-
-.done-panel figcaption {
-	min-height: calc(82 * var(--u));
-	padding: 14px calc(84 * var(--u)) 0 0;
-	font-size: var(--text-fact);
-	font-weight: 600;
-	line-height: 1.35;
-}
-
-.is-date > figcaption {
-	width: 0;
-	min-width: 100%;
-}
-
-.done-panel figcaption a {
-	margin-left: 0.5em;
-}
-
-.held-box {
-	position: absolute;
-	pointer-events: none;
-}
-
-.done-stage {
+.done-older summary::-webkit-details-marker {
 	display: none;
 }
 
-/* Before the script takes over, only what it will leave open is there: nothing jumps. */
-.js .done:not(.is-ready) :is(.done-older, .done-item:not(:first-child) .done-panel) {
-	display: none;
+.done-older[open] .done {
+	margin-top: 28px;
 }
 
-.done.is-wide {
-	display: grid;
-	grid-template-rows: auto 1fr;
-	grid-template-columns: clamp(270px, 26.5vw, 500px) minmax(0, 1fr);
-	gap: 0 clamp(18px, 2.2vw, 40px);
-	margin-right: min(0px, 3.3vw - var(--margin));
-}
+@media (max-width: 760px) {
+	/* Sideways, one after the other: the next one peeks in. */
+	.done {
+		grid-template-columns: none;
+		grid-auto-columns: 80%;
+		grid-auto-flow: column;
+		gap: 10px;
+		overflow-x: auto;
+		margin-inline: calc(-1 * var(--margin));
+		padding-inline: var(--margin);
+		scroll-padding-inline: var(--margin);
+		scroll-snap-type: x mandatory;
+		scrollbar-width: none;
+	}
 
-.is-wide > :is(h2, .done-side) {
-	grid-column: 1;
-	min-width: 0;
-}
+	.done > .done-item:nth-child(n) {
+		grid-column: auto;
+		scroll-snap-align: start;
+	}
 
-.is-wide.is-few {
-	--photo: min(66svh, 760px);
-	grid-template-columns: clamp(250px, 23vw, 420px) minmax(0, 1fr);
-}
-
-.is-wide .done-stage {
-	position: sticky;
-	top: var(--nav);
-	display: block;
-	grid-area: 1 / 2 / 3;
-	align-self: start;
-	height: calc(var(--photo) + 78 * var(--u) + max(84 * var(--u), 110px));
-}
-
-.done-stage .done-panel {
-	position: absolute;
-	inset: 0;
-	display: grid;
-	align-content: center;
-	justify-items: center;
-	overflow: visible;
-	padding: calc(78 * var(--u)) calc(46 * var(--u)) 0 calc(44 * var(--u));
-}
-
-.done-panel[hidden] {
-	display: none;
+	.done-photo {
+		aspect-ratio: 4 / 5;
+	}
 }
 
 /* ---- Novedades ---- */
@@ -1352,7 +1207,7 @@ button.done-row[aria-expanded='true'] {
 
 .news-name {
 	font-size: var(--text-title);
-	font-weight: 800;
+	font-weight: 600;
 	line-height: 1.1;
 	letter-spacing: -0.03em;
 	overflow-wrap: anywhere;
@@ -1393,10 +1248,9 @@ li:first-child > .news-story .news-name {
 	aspect-ratio: 4 / 3;
 }
 
-/* ---- Nosotros ---- The brackets are the quotation marks of what the ASO says about itself. */
+/* ---- Nosotros ---- */
 .about {
-	--u: clamp(0.62px, 0.076vw, 1.15px);
-	padding-block: clamp(26px, 2.6vw, 40px) clamp(40px, 3.6vw, 64px);
+	padding-block: clamp(40px, 3.6vw, 64px);
 }
 
 .quote {
@@ -1404,22 +1258,11 @@ li:first-child > .news-story .news-name {
 	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 	gap: clamp(20px, 4vw, 64px);
 	align-items: center;
-	padding: calc(80 * var(--u)) calc(50 * var(--u)) calc(74 * var(--u)) calc(56 * var(--u));
-}
-
-.quote .arm-l {
-	top: 0;
-	left: 0;
-}
-
-.quote .arm-r {
-	right: calc(9.2 * var(--u));
-	bottom: 0;
 }
 
 .quote p {
 	font-size: var(--text-lead);
-	font-weight: 500;
+	font-weight: 400;
 	line-height: 1.45;
 }
 
@@ -1431,94 +1274,100 @@ li:first-child > .news-story .news-name {
 }
 
 .pillars li {
-	padding-top: 16px;
-	border-top: 3px solid var(--color-navy);
+	overflow: hidden;
 	overflow-wrap: anywhere;
 }
 
+.pillars img {
+	width: 100%;
+	aspect-ratio: 16 / 10;
+	object-fit: cover;
+}
+
+.pillars :is(h3, p) {
+	margin-inline: 24px;
+}
+
 .pillars h3 {
-	font: 400 var(--text-poster) / 1.06 var(--font-display);
+	margin-top: 20px;
+}
+
+.pillars li p {
+	margin-bottom: 24px;
+}
+
+.pillars h3 {
+	font: 600 var(--text-poster) / 1.06 var(--font-display);
 	letter-spacing: -0.01em;
 }
 
 .pillars p {
 	margin-top: 8px;
-	font-weight: 500;
+	font-weight: 400;
 	line-height: 1.45;
 }
 
-/* ---- Directiva ---- The portraits step along both diagonals of the mark and meet at the president. */
+/* ---- Directiva ---- One size and one tone for everybody; the title is a cell of the same grid. */
 .board {
-	/* A role such as "Vicepresidente" may pass its narrow column on a phone, never the page. */
-	overflow-x: clip;
-}
-
-.board h2 {
-	position: absolute;
-	max-width: 5em;
-	font-size: min(4vw, 3.875rem);
-}
-
-.band {
-	--gap: 6px;
-	--w: calc((100vw - 2 * var(--margin) - (var(--count) - 1) * var(--gap)) / var(--count));
+	--columns: 4;
 	display: grid;
-	grid-template-columns: repeat(var(--count), minmax(0, 1fr));
-	gap: var(--gap);
+	grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+	gap: clamp(24px, 2.4vw, 44px) 14px;
 }
 
-.band li {
-	grid-row: 1;
-	grid-column: var(--column);
-	padding-top: calc(var(--step) * (var(--w) + var(--gap)) / 2);
+.members {
+	display: contents;
 }
 
 .portrait {
 	position: relative;
 	overflow: hidden;
-	aspect-ratio: 3 / 4;
+	aspect-ratio: 4 / 5;
+	border-radius: 28px;
 	background: var(--color-pale);
 }
 
+/* The crops were tuned on a 3:4 frame (src/lib/board.ts); this one is a little shorter. */
 .portrait img {
 	position: absolute;
-	top: calc(var(--top) * 1%);
+	top: calc(var(--top) * 1.0667%);
 	left: calc((0.5 - var(--face) * var(--zoom)) * 100%);
 	width: calc(var(--zoom) * 100%);
 	max-width: none;
 	height: auto;
+	filter: grayscale(1);
+	transition: filter 0.5s;
 }
 
-.band p {
-	padding: 14px 10px 0 0;
-	font-size: var(--text-secondary);
+.board li:hover img {
+	filter: none;
+}
+
+.members p {
+	padding-top: 18px;
+	overflow-wrap: anywhere;
+	color: var(--color-slate);
 	line-height: 1.3;
 }
 
-.band b {
+.board b {
 	display: block;
-	margin-bottom: 3px;
-	font-size: var(--text-body);
-	line-height: 1.2;
+	color: var(--color-ink);
+	font-weight: 600;
+	letter-spacing: -0.02em;
 }
 
-/* A small board (under five) keeps portraits of a sensible size; one over nine is a plain grid. */
-.band.is-small {
-	--w: 200px;
-	grid-template-columns: repeat(var(--count), 200px);
-	justify-content: center;
+.members b {
+	margin-bottom: 4px;
+	font-size: var(--text-title);
+	line-height: 1.1;
+	letter-spacing: -0.035em;
 }
 
-.band.is-plain {
-	grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-	gap: 24px 12px;
-	padding-top: clamp(80px, 12vw, 170px);
-}
-
-.band.is-plain li {
-	grid-row: auto;
-	grid-column: auto;
-	padding-top: 0;
+@media (max-width: 760px) {
+	.board {
+		--columns: 2;
+	}
 }
 
 /* ---- Preguntas ---- `>` turns down on the open one. */
@@ -1539,7 +1388,7 @@ li:first-child > .news-story .news-name {
 	min-height: 74px;
 	padding-block: 10px;
 	font-size: var(--text-name);
-	font-weight: 800;
+	font-weight: 600;
 	line-height: 1.2;
 	letter-spacing: -0.02em;
 	cursor: pointer;
@@ -1570,7 +1419,7 @@ li:first-child > .news-story .news-name {
 .faq-after {
 	padding-top: 16px;
 	border-top: 3px solid var(--color-navy);
-	font-weight: 500;
+	font-weight: 400;
 }
 
 .faq-after a {
@@ -1580,8 +1429,8 @@ li:first-child > .news-story .news-name {
 /* ---- Contacto ---- */
 .contact {
 	display: grid;
-	grid-template-columns: minmax(0, 1fr) clamp(320px, 40vw, 620px);
-	gap: 20px;
+	grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+	gap: clamp(20px, 3vw, 56px);
 	align-items: center;
 }
 
@@ -1595,7 +1444,7 @@ li:first-child > .news-story .news-name {
 	padding-block: 8px;
 	color: var(--color-gold);
 	font-size: var(--text-title);
-	font-weight: 800;
+	font-weight: 600;
 	line-height: 1.15;
 	letter-spacing: -0.03em;
 	overflow-wrap: anywhere;
@@ -1605,15 +1454,17 @@ li:first-child > .news-story .news-name {
 
 .socials {
 	display: grid;
-	grid-template-columns: repeat(2, max-content);
-	gap: 14px 56px;
-	margin-top: clamp(24px, 3vw, 44px);
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 14px;
 }
 
 .socials a {
 	display: block;
 	min-height: 44px;
-	font-weight: 500;
+	padding: clamp(16px, 1.7vw, 28px);
+	border-radius: 28px;
+	background: var(--color-paper);
+	font-weight: 400;
 	text-decoration: none;
 	overflow-wrap: anywhere;
 }
@@ -1627,20 +1478,6 @@ li:first-child > .news-story .news-name {
 .socials a:hover b {
 	text-decoration: underline 2px;
 	text-underline-offset: 4px;
-}
-
-.mark-room {
-	display: grid;
-	place-items: center;
-	min-height: min(490px, 56vh);
-}
-
-.mark-end {
-	height: min(470px, 54vh, 36vw);
-}
-
-.mark-end .slot-shape {
-	animation: wait 2.6s ease-in-out infinite;
 }
 
 /* ---- Aliados ---- */
@@ -1664,61 +1501,9 @@ li:first-child > .news-story .news-name {
 	object-fit: contain;
 }
 
-@media (max-width: 1100px) {
-	.band p {
-		padding-right: 4px;
-		font-size: var(--text-label);
-	}
-
-	.band b {
-		font-size: var(--text-secondary);
-	}
-
-	.poster:not(.is-lead) .people {
-		grid-template-columns: minmax(0, 1fr);
-	}
-
-	.poster:not(.is-lead) .people-in {
-		order: 2;
-		text-align: left;
-	}
-}
-
-@media (max-width: 900px) {
-	.acts {
-		--u: min(0.42px, 0.12vw);
-		--photo: 74svh;
-		padding-inline: calc(var(--margin) + 5px);
-	}
-
-	.done-panel figure {
-		margin-inline: auto;
-	}
-
-	.done.is-ready .done-panel {
-		background: var(--color-gold);
-		color: var(--color-navy);
-	}
-
-	.done.is-ready .done-frame.is-date {
-		padding: 6px 16px;
-		background: none;
-		color: inherit;
-	}
-
-	.done-panel figcaption {
-		min-height: 0;
-		padding: 12px 16px 18px;
-	}
-
-	.big-date {
-		font-size: clamp(8.125rem, 42vw, 18.75rem);
-	}
-}
-
 @media (max-width: 760px) {
 	.chapter {
-		padding-block: 34px 40px;
+		padding-block: 60px;
 	}
 
 	.head-go,
@@ -1790,137 +1575,9 @@ li:first-child > .news-story .news-name {
 		bottom: calc(var(--foot) + (var(--free) - 209 * var(--u)) / 2);
 	}
 
-	.moves .beats {
-		height: clamp(44px, 8.4svh, 72px);
-	}
-
-	.beats .tag {
-		translate: -50% -4px;
-	}
-
-	.photo-note {
-		font-size: var(--text-secondary);
-	}
-
-	.story-photo img {
-		object-position: 41% 0;
-	}
-
-	.stills {
-		gap: 52px;
-	}
-
-	.still {
-		--u: 0.62px;
-	}
-
-	.still-1 {
-		--w: 74%;
-	}
-
-	.still-2 {
-		--w: 84%;
-	}
-
-	.still-3 {
-		--w: 92%;
-	}
-
-	.still li {
-		font-size: var(--text-secondary);
-	}
-
-	.room {
-		grid-template-columns: repeat(5, minmax(0, 1fr));
-	}
-
-	.signups {
-		--u: 0.37px;
-		padding: 12px 20px 32px;
-	}
-
 	.signups .head {
 		row-gap: 9px;
-		margin-bottom: 31px;
-	}
-
-	.wall {
-		grid-template-columns: minmax(0, 1fr);
-		gap: 32px;
-	}
-
-	.poster {
-		--pad: 20px;
-	}
-
-	.poster.is-lead {
-		min-height: 0;
-	}
-
-	.is-lead .poster-photo {
-		aspect-ratio: 4 / 3;
-		border-radius: 0 0 6px 6px;
-	}
-
-	.poster .people {
-		grid-template-columns: minmax(0, 1fr);
-		gap: 4px;
-	}
-
-	.poster .people-in {
-		order: 2;
-		text-align: left;
-	}
-
-	.poster-do {
-		gap: 6px 14px;
-		margin-top: 12px;
-	}
-
-	.poster-do .btn {
-		min-height: 56px;
-	}
-
-	.nothing {
-		min-height: 330px;
-	}
-
-	.nothing-do .btn {
-		width: 100%;
-	}
-
-	.forum {
-		--u: 0.5px;
-		padding-inline: 8px;
-	}
-
-	.forum > .head {
-		margin-inline: 8px;
-	}
-
-	.exchange {
-		grid-template-rows: auto;
-		grid-template-columns: minmax(0, 1fr);
-	}
-
-	.exchange > * {
-		grid-area: auto;
-	}
-
-	.ask {
-		margin-right: 22px;
-	}
-
-	.reply {
-		margin: 8px 0 0 22px;
-	}
-
-	.yours {
-		padding-right: 0;
-	}
-
-	.yours .btn {
-		width: 100%;
+		margin-bottom: 20px;
 	}
 
 	.news-grid > li:first-child {
@@ -1930,44 +1587,6 @@ li:first-child > .news-story .news-name {
 
 	.quote {
 		gap: 10px;
-	}
-
-	.board h2 {
-		position: static;
-		max-width: none;
-		font-size: var(--text-chapter);
-	}
-
-	/* Three in the first row; the rest step down one diagonal, four a row. */
-	.band:not(.is-plain) {
-		--w: calc((100vw - 2 * var(--margin)) / 3);
-		grid-template-columns: repeat(12, minmax(0, 1fr));
-		gap: 18px 6px;
-		justify-content: stretch;
-		margin-top: 22px;
-	}
-
-	.band:not(.is-plain) li {
-		grid-row: var(--small-row);
-		grid-column: var(--small-column) / span var(--small-span);
-		padding-top: calc(var(--small-step) * var(--w) / 2);
-	}
-
-	.band:not(.is-plain) li.is-below {
-		--w: calc((100vw - 2 * var(--margin)) / 4);
-	}
-
-	.band.is-plain {
-		padding-top: 22px;
-	}
-
-	.band p {
-		padding-top: 8px;
-		line-height: 1.25;
-	}
-
-	.band b {
-		font-size: var(--text-label);
 	}
 
 	.faq summary {
@@ -1985,25 +1604,16 @@ li:first-child > .news-story .news-name {
 	}
 
 	.contact {
-		padding-bottom: 0;
+		padding-bottom: 60px;
 	}
 
 	.socials {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 12px 14px;
+		gap: 10px;
 	}
 
 	.socials a {
 		font-size: var(--text-label);
-	}
-
-	.mark-room {
-		min-height: 0;
-		height: 312px;
-	}
-
-	.mark-end {
-		height: 260px;
 	}
 }
 
@@ -2017,7 +1627,7 @@ li:first-child > .news-story .news-name {
 	}
 }
 
-/* Landscape phones: too short to pin the story (Layout.astro leaves it still). */
+/* Landscape phones: too short for a full-screen hero. */
 @media (max-height: 559px) and (min-width: 561px) {
 	.hero {
 		gap: 20px;

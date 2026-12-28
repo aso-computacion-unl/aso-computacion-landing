@@ -7,10 +7,10 @@ Gracias por ayudar con el sitio de ASO Computación. Esta guía es para la direc
 | Quiero… | Dónde se hace | ¿Necesito Git? |
 |---|---|---|
 | Publicar un evento y abrir sus inscripciones, subir fotos, publicar una noticia, editar la FAQ (y sus comandos), la directiva, los pilares, los aliados o las redes | En el **panel de administración** (repo `aso-computacion-admin`). El sitio se reconstruye solo unos segundos después de guardar. | No |
-| Cambiar textos fijos (portada, historia, menú, foro), el diseño o el código | En **este repositorio**, con un Pull Request | Sí |
+| Cambiar textos fijos (portada, menú, foro), el diseño o el código | En **este repositorio**, con un Pull Request | Sí |
 | Reportar un error o proponer una idea | Abriendo un **issue** en este repositorio | No |
 
-Las inscripciones y el foro se atienden en el panel, no en este sitio: aquí solo se muestran los afiches y se enlaza. Para entender cómo encajan las dos piezas, consulte la [arquitectura del sistema](https://github.com/aso-computacion-unl/aso-computacion-admin/blob/main/docs/ARQUITECTURA.md) y la [referencia técnica del sitio](docs/REFERENCIA.md).
+Las inscripciones y el foro se atienden en el panel, no en este sitio: aquí solo se muestran las actividades y se enlaza. Para entender cómo encajan las dos piezas, consulte la [arquitectura del sistema](https://github.com/aso-computacion-unl/aso-computacion-admin/blob/main/docs/ARQUITECTURA.md) y la [referencia técnica del sitio](docs/REFERENCIA.md).
 
 Si no sabe por dónde empezar, abra un issue y lo revisamos juntos.
 
@@ -24,7 +24,7 @@ Se hace una sola vez. Necesita **Node 22.23.4 o superior**, **[pnpm](https://pnp
    pnpm exec playwright install chromium   # una vez, para los tests de punta a punta
    ```
 2. **Arrancar:** `pnpm dev` y abra <http://localhost:4321>.
-3. **Contenido.** Sin configurar nada, el sitio usa la copia incluida en el repositorio (`src/data/fallback.json`), con etiquetas «demo» en lo que es de ejemplo. Para ver el contenido real, defina `ADMIN_CONTENT_URL` en un archivo `.env` con la URL completa de `/api/public/content` del panel: la de producción o la de su panel local (`http://localhost:3000/api/public/content`, ver el [entorno local del admin](https://github.com/aso-computacion-unl/aso-computacion-admin/blob/main/CONTRIBUTING.md#preparar-el-entorno-local)). El archivo `.env` nunca se sube a Git.
+3. **Contenido.** Sin configurar nada, el sitio usa la copia incluida en el repositorio (`src/data/fallback.json`), con la etiqueta «Ejemplo» en lo que lo es. Para ver el contenido real, defina `ADMIN_CONTENT_URL` en un archivo `.env` con la URL completa de `/api/public/content` del panel: la de producción o la de su panel local (`http://localhost:3000/api/public/content`, ver el [entorno local del admin](https://github.com/aso-computacion-unl/aso-computacion-admin/blob/main/CONTRIBUTING.md#preparar-el-entorno-local)). El archivo `.env` nunca se sube a Git.
 
 Si algo falla en estos pasos, abra un issue: es un error de la guía, no suyo.
 
@@ -48,7 +48,7 @@ El orden es siempre el mismo, sea cual sea su rol:
    pnpm build
    pnpm test:e2e       # sobre el build de recién
    ```
-   Prettier no formatea los `.md`, pero sí el resto del repositorio. Si modificó algo visual, revíselo con `pnpm dev` en celular (390 px) y escritorio, también con movimiento reducido y en el tema claro. Los detalles de las pruebas y de Lighthouse están en [docs/REFERENCIA.md](docs/REFERENCIA.md#tests).
+   Prettier no formatea los `.md`, pero sí el resto del repositorio. Si modificó algo visual, revíselo con `pnpm dev` en celular (390 px) y escritorio, también con movimiento reducido. Los detalles de las pruebas y de Lighthouse están en [docs/REFERENCIA.md](docs/REFERENCIA.md#tests).
 5. **Abra el PR** contra `main`, complete la plantilla y enlace el issue (`Closes #12`).
 6. **Revisión.** Responda los comentarios con commits nuevos en la misma rama; no reescriba la historia de una rama que ya está en revisión.
 7. **Merge.** Quien aprueba (o quien abrió el PR, una vez aprobado) hace el merge y borra la rama.
@@ -62,7 +62,7 @@ El orden es siempre el mismo, sea cual sea su rol:
 - No se permite `force push` ni borrar `main`.
 - La CI (GitHub Actions) tiene que pasar en verde para mergear. En cada PR corre tres trabajos y no usa secretos:
   - `checks`: auditoría de dependencias de producción (`pnpm audit`, falla con avisos altos o críticos), `pnpm lint`, `pnpm check`, `pnpm format:check`, `pnpm test:coverage` (pruebas unitarias con umbral de cobertura) y `pnpm build`.
-  - `e2e`: Playwright y axe-core sobre ese build (accesibilidad, orden de las secciones, escala tipográfica, movimiento).
+  - `e2e`: Playwright y axe-core sobre ese build (accesibilidad, orden de las secciones, inscripciones, movimiento).
   - `lighthouse`: presupuestos de rendimiento, accesibilidad, buenas prácticas y SEO.
 - SonarCloud analiza el código de los PRs; sus hallazgos también hay que resolverlos.
 - Se pide la revisión de quien mantiene el proyecto automáticamente (`.github/CODEOWNERS`).
@@ -89,7 +89,7 @@ Un mismo PR puede tocar varios roles; lea las secciones que le correspondan.
 
 ### Frontend
 
-Es el rol principal de este repositorio. El sitio usa **Astro**, **Tailwind 4** y TypeScript; el movimiento (GSAP, three.js y Lenis) se carga solo cuando hace falta.
+Es el rol principal de este repositorio. El sitio usa **Astro**, **Tailwind 4** y TypeScript; el movimiento es un script propio, sin librerías, que sigue al scroll.
 
 | Dónde | Qué hay |
 |---|---|
@@ -97,8 +97,8 @@ Es el rol principal de este repositorio. El sitio usa **Astro**, **Tailwind 4** 
 | `src/views/` | El armado de cada página (inicio, lista de novedades, noticia) |
 | `src/components/` | Las secciones y piezas de la página (`Hero`, `Story`, `Poster`, `Board`…) |
 | `src/i18n/` | Los textos fijos en español e inglés (`ui.ts`) |
-| `src/styles/global.css` | Los tokens de diseño (colores y escala tipográfica) en el bloque `@theme`; los estilos de la portada están en `home.css` |
-| `src/lib/isotype/` | La geometría del isotipo y la historia de la portada, como funciones puras |
+| `src/styles/global.css` | Los tokens de diseño (colores y escala tipográfica) en el bloque `@theme`; los estilos de la portada están en `home.css`, y los fondos y botones en `cielo.css` |
+| `src/lib/isotype/` | La geometría del isotipo y la apertura de la portada, como funciones puras |
 | `src/lib/admin-content/` | La lectura y validación del contenido del panel |
 
 **Reglas prácticas:**

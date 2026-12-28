@@ -6,6 +6,7 @@ import Board from '../components/Board.astro';
 import Contact from '../components/Contact.astro';
 import Faq from '../components/Faq.astro';
 import Forum from '../components/Forum.astro';
+import Life from '../components/Life.astro';
 import News from '../components/News.astro';
 import Signups from '../components/Signups.astro';
 import SiteFooter from '../components/SiteFooter.astro';
@@ -21,13 +22,12 @@ const { faq, latestNews, site, sponsors, team, timeline } = getContent(locale);
 ---
 
 <Layout title={`${site.name} · ${site.tagline}`} description={site.description} events={timeline} story>
-	{/* The 3D mark: one canvas over the grounds and under every word (src/scripts/mark-scene.ts). */}
-	<canvas id="mark" aria-hidden="true"></canvas>
 	<SiteHeader />
 	<main id="contenido">
 		<Story />
 		<Signups />
 		<Forum />
+		<Life />
 		<Activities />
 		{latestNews.length > 0 && <News />}
 		<About />

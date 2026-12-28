@@ -1,6 +1,6 @@
 // The ASO isotype as geometry: the four official outlines and the only transforms they may take. Pure, so the rules of
-// the mark (upright, one uniform scale, one oblique depth, movement along its own axes) are unit-tested; the 3D scene
-// (src/scripts/mark-scene.ts) draws what this returns.
+// the mark (upright, one uniform scale, one oblique depth, movement along its own axes) are unit-tested; the hero
+// (src/scripts/hero-scroll.ts) draws what this returns.
 
 // Order of the paths inside both official files (src/assets/brand/isotype-*.svg).
 export const PARTS = ['left', 'right', 'cursor', 'chevron'] as const;

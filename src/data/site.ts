@@ -78,34 +78,6 @@ export const footerLinks = [
 	{ label: 'Preguntas', href: '#faq' },
 ];
 
-// The story of the home: an idea becomes an activity. Illustrative, shown with the "Ejemplo" tag and without names.
-export interface StoryCopy {
-	// The idea as it is typed, one entry per line.
-	idea: string[];
-	// What others answer; the last one is the ASO's.
-	replies: string[];
-	// The date as its two big words, and the activity.
-	date: [string, string];
-	activity: string;
-	// The seats taken, in words, for who cannot see them.
-	seats: string;
-	// The short line of each beat.
-	beats: string[];
-}
-
-export const story: StoryCopy = {
-	idea: ['¿Y si', 'hacemos un', 'taller de Git?'],
-	replies: [
-		'Yo voy. Y si es en laboratorio, mejor.',
-		'Me sumo. Puedo ayudar con la parte de ramas.',
-		'Nos gusta. Buscamos laboratorio y abrimos inscripciones.',
-	],
-	date: ['18', 'feb'],
-	activity: 'Taller de Git y GitHub',
-	seats: '24 de 25 cupos ocupados.',
-	beats: ['Alguien lo propone.', 'Otros se suman.', 'Ya tiene fecha.', 'Solo faltas tú.', 'Aquí cabemos todos.'],
-};
-
 // DEMO: placeholder events (invented titles, dates and photos), shown only on the fallback path so the prototype looks
 // complete. Their kind (upcoming or past) is derived from `date` at build time, like any other event.
 export const demoEvents: Omit<TimelineEntry, 'kind'>[] = [
@@ -186,44 +158,20 @@ export const demoEvents: Omit<TimelineEntry, 'kind'>[] = [
 	},
 ];
 
-// The forum section: what a student could say, one sentence per kind of thread the forum has, and the exchange it opens.
-// Illustrative, shown with the "Ejemplo" tag and without names. The forum itself lives on the admin's origin
-// (`/foro`, see ../lib/admin-content/forum.ts).
-export interface ForumVoice {
-	say: string;
-	ask: { title: string; text: string };
-	// Without an answer yet, the exchange invites the visitor to give it.
-	reply: { text: string; fromAso?: boolean } | { invite: string };
+// The forum section: one question as the forum shows it, with its best answer first. Illustrative, tagged "Ejemplo" and
+// without names. The forum itself lives on the admin's origin (`/foro`, see ../lib/admin-content/forum.ts).
+export interface ForumCopy {
+	title: string;
+	example: { ask: string; best: string; other: string };
 }
 
-export const forum: { title: string; voices: ForumVoice[] } = {
-	title: 'Alguien ya pasó esa materia.',
-	voices: [
-		{
-			say: 'No entiendo un tema.',
-			ask: {
-				title: '¿Cómo practican recursividad?',
-				text: 'Entiendo los ejemplos de clase, pero cuando empiezo uno desde cero me pierdo. ¿Por dónde siguieron ustedes?',
-			},
-			reply: { text: 'Dibuja el árbol de llamadas en papel antes de escribir. A mí me cambió todo.' },
-		},
-		{
-			say: 'Busco equipo.',
-			ask: {
-				title: 'Busco equipo para la hackatón',
-				text: 'Somos dos y nos falta alguien que quiera encargarse de la interfaz.',
-			},
-			reply: { invite: '¿Te sumas?' },
-		},
-		{
-			say: 'Tengo una idea.',
-			ask: {
-				title: '¿Y si hacemos un taller de Git?',
-				text: 'En el proyecto de grupo perdimos una tarde por un conflicto que nadie supo resolver. ¿Alguien más quiere aprenderlo bien?',
-			},
-			reply: { text: 'Nos gusta. Buscamos laboratorio y abrimos inscripciones.', fromAso: true },
-		},
-	],
+export const forum: ForumCopy = {
+	title: 'No te quedes con la duda.',
+	example: {
+		ask: '¿Cómo practican recursividad?',
+		best: 'Dibuja el árbol en papel antes de escribir.',
+		other: 'Empieza con factorial y Fibonacci.',
+	},
 };
 
 // DEMO: frequently asked questions (invented answers; the Instagram DM channel is real).
@@ -266,8 +214,7 @@ export interface LandingCopy {
 	site: SiteCopy;
 	navLinks: typeof navLinks;
 	footerLinks: typeof footerLinks;
-	story: StoryCopy;
-	forum: typeof forum;
+	forum: ForumCopy;
 }
 
 const enCopy: LandingCopy = {
@@ -292,56 +239,17 @@ const enCopy: LandingCopy = {
 		{ label: 'News', href: '/novedades' },
 		{ label: 'Questions', href: '#faq' },
 	],
-	story: {
-		idea: ['What if', 'we ran a', 'Git workshop?'],
-		replies: [
-			"I'm in. A lab would be even better.",
-			'Count me in. I can help with the branches part.',
-			"We like it. We'll find a lab and open sign-ups.",
-		],
-		date: ['Feb', '18'],
-		activity: 'Git and GitHub workshop',
-		seats: '24 of 25 spots taken.',
-		beats: [
-			'Someone has an idea.',
-			'Others join in.',
-			'Now it has a date.',
-			'All we need is you.',
-			'Room for everyone.',
-		],
-	},
 	forum: {
-		title: 'Someone already passed that class.',
-		voices: [
-			{
-				say: "I don't get a topic.",
-				ask: {
-					title: 'How do you practice recursion?',
-					text: 'I follow the examples in class, but when I start one from scratch I get lost. Where did you go from there?',
-				},
-				reply: { text: 'Draw the call tree on paper before you write anything. It changed everything for me.' },
-			},
-			{
-				say: 'I need a team.',
-				ask: {
-					title: 'Looking for a hackathon team',
-					text: 'There are two of us and we need someone who wants to take on the interface.',
-				},
-				reply: { invite: 'Are you in?' },
-			},
-			{
-				say: 'I have an idea.',
-				ask: {
-					title: 'What if we ran a Git workshop?',
-					text: 'On our group project we lost an afternoon to a conflict nobody knew how to solve. Anyone else want to learn it properly?',
-				},
-				reply: { text: "We like it. We'll find a lab and open sign-ups.", fromAso: true },
-			},
-		],
+		title: 'Do not stay stuck.',
+		example: {
+			ask: 'How do you practice recursion?',
+			best: 'Draw the tree on paper before you write.',
+			other: 'Start with factorial and Fibonacci.',
+		},
 	},
 };
 
 export const copy: Record<Locale, LandingCopy> = {
-	es: { site, navLinks, footerLinks, story, forum },
+	es: { site, navLinks, footerLinks, forum },
 	en: enCopy,
 };

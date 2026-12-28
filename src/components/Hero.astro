@@ -1,6 +1,7 @@
 ---
 // The first screen: what the ASO is in three lines, the two things a visitor most often came to do and the mark, whole.
 // The nearest activity shows only when there is one, and the main button only invites to sign up when somebody can.
+import EnterButton from './EnterButton.astro';
 import { getContent } from '../data/content';
 import { toLocale } from '../i18n/locales';
 import { useTranslations } from '../i18n/ui';
@@ -9,17 +10,19 @@ import { chooseTickets, openSignups, ticketDate } from '../lib/registration/tick
 
 const locale = toLocale(Astro.currentLocale);
 const t = useTranslations(locale);
-const { site, timeline } = getContent(locale);
+const { eventsUrl, forum: forumLink, site, timeline } = getContent(locale);
 
 const [next] = chooseTickets(timeline);
 const date = next && ticketDate(next.entry);
 const note = next && [weekday(next.entry, locale), next.entry.meta?.hora].filter(Boolean).join(', ');
 const past = timeline.some((entry) => entry.kind !== 'upcoming');
-const forum = { href: '#foro', label: t('hero.cta.forum') };
+// The buttons go into the product; the sections below are for those who want to know more first.
+const signups = eventsUrl ?? '#inscripciones';
+const forum = { href: forumLink.url ?? '#foro', label: t('hero.cta.forum') };
 const actions = openSignups(timeline, Date.now())
-	? [{ href: '#inscripciones', label: t('hero.cta.signup') }, forum]
+	? [{ href: signups, label: t('hero.cta.signup') }, forum]
 	: next
-		? [{ href: '#inscripciones', label: t('hero.cta.upcoming') }, forum]
+		? [{ href: signups, label: t('hero.cta.upcoming') }, forum]
 		: [forum, ...(past ? [{ href: '#actividades', label: t('hero.cta.activities') }] : [])];
 ---
 
@@ -36,11 +39,15 @@ const actions = openSignups(timeline, Date.now())
 	<div class="hero-foot">
 		<p class="hero-intro">{t('hero.intro')}</p>
 		<div class="hero-actions">
-			{actions.map((action, index) => (
-				<a class:list={['btn', { 'btn-line': index > 0 }]} href={action.href}>
-					{action.label}
-				</a>
-			))}
+			{actions.map((action) =>
+				action.href === '#actividades' ? (
+					<a class="btn btn-line" href={action.href}>
+						{action.label}
+					</a>
+				) : (
+					<EnterButton href={action.href} label={action.label} />
+				),
+			)}
 		</div>
 		{next && (
 			<a class="next" href="#inscripciones" data-next={next.entry.registration ? next.entry.id : undefined}>
@@ -60,10 +67,35 @@ const actions = openSignups(timeline, Date.now())
 			</a>
 		)}
 	</div>
-	<svg class="flat mark-hero" viewBox="278 165 186 209" aria-hidden="true" focusable="false">
-		<use class="open-l" href="#m-left-light"></use>
-		<use class="open-r" href="#m-right-light"></use>
-		<use href="#m-chevron-light"></use>
-		<use href="#m-slot-light"></use>
-	</svg>
+	{/* Four layers: the outer one follows the scroll (hero-scroll.ts), the drawing makes the entrance (home.css). */}
+	<div class="mark-hero" aria-hidden="true">
+		{[
+			['open-l', 'left', 'left'],
+			['open-r', 'right', 'right'],
+			['prompt', 'chevron', 'chevron'],
+			['slot-mark', 'cursor', 'slot'],
+		].map(([name, part, drawing]) => (
+			<div data-part={part}>
+				<svg class={`flat ${name}`} viewBox="278 165 186 209" focusable="false">
+					<use href={`#m-${drawing}-dark`} />
+				</svg>
+			</div>
+		))}
+	</div>
+	<script is:inline>
+		// The mark opens the first time it is on the screen: a reload may start further down the page.
+		(function () {
+			const mark = document.querySelector('.mark-hero');
+			if (!mark || !('IntersectionObserver' in window)) return;
+			mark.classList.add('waits');
+			new IntersectionObserver(
+				function (entries, observer) {
+					if (!entries[0].isIntersecting) return;
+					observer.disconnect();
+					mark.classList.replace('waits', 'opens');
+				},
+				{ threshold: 0.4 },
+			).observe(mark);
+		})();
+	</script>
 </div>

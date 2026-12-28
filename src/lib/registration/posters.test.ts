@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { capacityWords, choosePosters, inWords, leftWords, openFirst } from './posters';
+import { capacityWords, choosePosters, leftWords, openFirst } from './posters';
 import { seatView, type Seat } from './seats';
 import type { Ticket } from './tickets';
 
@@ -8,10 +8,10 @@ const seat = (overrides: Partial<Seat> = {}) =>
 	seatView({ slug: 'x', capacity: 40, registered: 27, seatsLeft: 13, status: 'open', ...overrides });
 
 describe('choosePosters', () => {
-	it('gives a poster to the three nearest activities and names the rest', () => {
+	it('gives a poster to the four nearest activities and names the rest', () => {
 		const { posters, later } = choosePosters(['a', 'b', 'c', 'd', 'e'].map(ticket));
-		expect(posters.map(({ entry }) => entry.id)).toEqual(['a', 'b', 'c']);
-		expect(later.map(({ entry }) => entry.id)).toEqual(['d', 'e']);
+		expect(posters.map(({ entry }) => entry.id)).toEqual(['a', 'b', 'c', 'd']);
+		expect(later.map(({ entry }) => entry.id)).toEqual(['e']);
 		expect(choosePosters([])).toEqual({ posters: [], later: [] });
 	});
 });
@@ -39,14 +39,6 @@ describe('the words of the seats', () => {
 		expect(leftWords(seat({ registered: 40, seatsLeft: 0, status: 'full' }))).toBeUndefined();
 		expect(leftWords(seat({ status: 'closed' }))).toBeUndefined();
 		expect(leftWords(seat({ capacity: null, seatsLeft: null }))).toBeUndefined();
-	});
-
-	it('say how many signed up only when somebody did', () => {
-		expect(inWords(seat())).toEqual({ key: 'seats.in.many', n: 27 });
-		expect(inWords(seat({ registered: 1 }))).toEqual({ key: 'seats.in.one', n: 1 });
-		expect(inWords(seat({ registered: 0 }))).toBeUndefined();
-		expect(inWords(seat({ capacity: null, seatsLeft: null }))).toEqual({ key: 'seats.in.many', n: 27 });
-		expect(inWords(seat({ status: 'closed' }))).toBeUndefined();
 	});
 
 	it('name the capacity the build knows', () => {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { TimelineEntry } from '../admin-content/model';
-import { chooseTickets, closesIn, closesInLabel, openSignups, ticketDate, ticketMode } from './tickets';
+import { chooseTickets, openSignups, ticketDate, ticketMode } from './tickets';
 
 const unl = { mode: 'unl' as const, href: 'https://admin.test/inscripciones/x' };
 const open = { mode: 'open' as const, href: 'https://admin.test/inscripciones/x' };
@@ -53,39 +53,6 @@ describe('openSignups', () => {
 		expect(openSignups([entry('a', { registration: { ...unl, deadline: '2026-10-31T00:00:00Z' } })], now)).toBe(false);
 		expect(openSignups([entry('free')], now)).toBe(false);
 		expect(openSignups([entry('past', { kind: 'commit', registration: unl })], now)).toBe(false);
-	});
-});
-
-describe('closesIn', () => {
-	const DAY = 86_400_000;
-	const now = Date.parse('2026-10-28T12:00:00Z');
-	const at = (ms: number) => new Date(now + ms).toISOString();
-
-	it('counts whole days left', () => {
-		expect(closesIn(at(14 * DAY + 3_600_000), now)).toEqual({ days: 14 });
-		expect(closesIn(at(2 * DAY), now)).toEqual({ days: 2 });
-		expect(closesIn(at(DAY), now)).toEqual({ days: 1 });
-	});
-
-	it('says "less than a day" in the last 24 hours', () => {
-		expect(closesIn(at(DAY - 1), now)).toEqual({ days: 0 });
-		expect(closesIn(at(1), now)).toEqual({ days: 0 });
-	});
-
-	it('has nothing to say once the deadline passed (exclusive, like the admin), with no deadline or an unreadable one', () => {
-		expect(closesIn(at(0), now)).toBeUndefined();
-		expect(closesIn(at(-DAY), now)).toBeUndefined();
-		expect(closesIn(undefined, now)).toBeUndefined();
-		expect(closesIn('mañana', now)).toBeUndefined();
-	});
-});
-
-describe('closesInLabel', () => {
-	it('picks the wording by the days left', () => {
-		expect(closesInLabel(14)).toEqual({ key: 'poster.closesIn', vars: { days: 14 } });
-		expect(closesInLabel(2)).toEqual({ key: 'poster.closesIn', vars: { days: 2 } });
-		expect(closesInLabel(1)).toEqual({ key: 'poster.closesInOne' });
-		expect(closesInLabel(0)).toEqual({ key: 'poster.closesSoon' });
 	});
 });
 

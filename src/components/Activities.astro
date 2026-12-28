@@ -1,53 +1,43 @@
 ---
-// Actividades: what the ASO already did, from the admin, newest first. The names on one side and one photo at a time on
-// the other, held by the brackets; on a phone the chosen one opens under its own name. Five at rest, the older ones by
-// year behind one button. The page leaves the section out when there is no past.
+// Actividades: what the ASO already did, from the admin, newest first, as photos. Five at rest, the older ones behind one
+// button. On a phone they go sideways. The page leaves the section out when there is no past.
 import { getContent } from '../data/content';
 import { toLocale } from '../i18n/locales';
 import { useTranslations } from '../i18n/ui';
 import { doneActivities } from '../lib/activities';
-import Arms from './Arms.astro';
 import DoneItem from './DoneItem.astro';
 
 const locale = toLocale(Astro.currentLocale);
 const t = useTranslations(locale);
 const { recent, older, olderCount } = doneActivities(getContent(locale).timeline);
-const more = olderCount === 1 ? 'one' : 'many';
 ---
 
 {recent.length > 0 && (
-	<section class="chapter acts" id="actividades" data-ground="navy" aria-labelledby="actividades-title">
-		<div class:list={['done', { 'is-few': recent.length <= 2 }]} data-done>
-			<h2 id="actividades-title">{t('activities.title')}</h2>
-			<div class="done-side">
-				<ul>
-					{recent.map((entry) => (
-						<DoneItem entry={entry} />
-					))}
-				</ul>
-				{olderCount > 0 && (
-					<div
-						class="done-older"
-						id="done-older"
-						data-more={t(`activities.more.${more}`, { n: olderCount })}
-						data-less={t(`activities.less.${more}`)}
-					>
-						{older.map(({ year, entries }) => (
-							<>
-								<h3>{year ?? t('activities.noDate')}</h3>
-								<ul>
-									{entries.map((entry) => (
-										<DoneItem entry={entry} as="h4" />
-									))}
-								</ul>
-							</>
-						))}
-					</div>
-				)}
-			</div>
-		</div>
-		<div class="pair" data-pair="activities" aria-hidden="true">
-			<Arms tone="light" />
-		</div>
+	<section class="chapter acts" id="actividades" data-ground="paper" aria-labelledby="actividades-title">
+		<h2 id="actividades-title">{t('activities.title')}</h2>
+		<ul class="done" data-count={recent.length}>
+			{recent.map((entry) => (
+				<DoneItem entry={entry} />
+			))}
+		</ul>
+		{olderCount > 0 && (
+			<details class="done-older">
+				<summary class="btn btn-line">
+					{t(`activities.more.${olderCount === 1 ? 'one' : 'many'}`, { n: olderCount })}
+				</summary>
+				<ul class="done">{older.flatMap(({ entries }) => entries.map((entry) => <DoneItem entry={entry} />))}</ul>
+			</details>
+		)}
 	</section>
 )}
+
+<script>
+	// A row that goes sideways takes the keyboard's focus, so its arrows can move it; one that fits is no stop.
+	const rows = new ResizeObserver((entries) => {
+		for (const { target } of entries) {
+			if (target.scrollWidth > target.clientWidth) target.setAttribute('tabindex', '0');
+			else target.removeAttribute('tabindex');
+		}
+	});
+	document.querySelectorAll('.done').forEach((row) => rows.observe(row));
+</script>

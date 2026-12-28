@@ -1,88 +1,42 @@
 import { describe, expect, it } from 'vitest';
-import { BEATS, GONE, HOLDS, LENGTH, Story, storyLayout, type StoryMeasures } from './story';
+import { heroAt, type Screen } from './story';
 
-// Words of a plausible size for each layout, in design units times q.
-function storyAt(width: number, height: number) {
-	const layout = storyLayout(width, height, width > 760 ? 160 : 112);
-	const { q, narrow } = layout;
-	const of = (wide: number, small: number) => (narrow ? small : wide) * q;
-	const line = (letters: number, size: number) => {
-		const stops = Array.from({ length: letters + 1 }, (_, i) => (i * size) / letters);
-		return { x: 0, stops, width: size };
-	};
-	const measures: StoryMeasures = {
-		letters: [line(4, of(120, 60)), line(9, of(290, 145)), line(14, of(390, 190))],
-		replies: [
-			[of(560, 290), of(44, 40)],
-			[of(620, 290), of(44, 40)],
-			[of(780, 290), of(44, 40)],
-		],
-		date: [of(760, 260), of(255, narrow ? 258 : 255)],
-		activity: [of(520, 270), of(51, 27)],
-		face: { x: width / 2, y: height / 2 },
-	};
-	return new Story(layout, measures);
-}
-const steps = Array.from({ length: 393 }, (_, i) => i / 100);
-const SCREENS: [number, number][] = [
-	[1870, 917],
-	[1440, 900],
-	[390, 844],
-	[390, 664],
+const steps = Array.from({ length: 101 }, (_, i) => i / 100);
+const SCREENS: Screen[] = [
+	{ width: 1440, height: 900, top: 170, home: { x: 800, y: 210, k: 3 }, face: { x: 620, y: 330 } },
+	{ width: 390, height: 664, top: 140, home: { x: 90, y: 220, k: 1.6 }, face: { x: 300, y: 250 } },
 ];
 
-describe('the story of the home', () => {
-	it('never has two short lines readable at once', () => {
-		for (const u of steps) expect(BEATS.filter(([a, , , y]) => u > a && u < y).length, `u ${u}`).toBeLessThanOrEqual(1);
-		expect(BEATS.at(-1)![3]).toBeLessThan(LENGTH);
-		expect(HOLDS.every((hold) => hold < GONE)).toBe(true);
+describe('the hero with the scroll', () => {
+	it.each(SCREENS)('starts whole, in its place, with the photo closed at $width', (screen) => {
+		const { left, right, prompt, words, mark, title, photo } = heroAt(0, screen);
+		for (const part of [left, right, prompt]) expect(part).toEqual(screen.home);
+		expect([words, mark, title, photo.open]).toEqual([1, 1, 0, 0]);
 	});
 
-	it.each(SCREENS)('is the same going down and up at %ix%i', (width, height) => {
-		const story = storyAt(width, height);
-		const down = steps.map((u) => JSON.stringify(story.at(u)));
-		const up = steps.toReversed().map((u) => JSON.stringify(story.at(u)));
-		expect(up.reverse()).toEqual(down);
+	it.each(SCREENS)('ends with the brackets around the photo, inside the screen at $width', (screen) => {
+		const { left, right, words, mark, title, photo } = heroAt(1, screen);
+		const [l, t, r, b] = photo.window;
+		expect([words, mark, title, photo.open]).toEqual([0, 0, 1, 1]);
+		expect(left.x).toBeLessThan(l);
+		expect(left.y).toBeLessThan(t);
+		expect(left.x).toBeGreaterThanOrEqual(0 - 2 * left.k);
+		expect(right.x + 184.5 * right.k).toBeLessThanOrEqual(screen.width);
+		expect(t).toBeGreaterThanOrEqual(screen.top);
+		expect(b).toBeLessThan(screen.height);
+		expect(r - l).toBeGreaterThan(screen.width * 0.7);
 	});
 
-	it.each(SCREENS)(
-		'keeps one scale for the four parts and slides the bracket on its axes at %ix%i',
-		(width, height) => {
-			const story = storyAt(width, height);
-			for (const u of steps) {
-				const { left, right, chevron, cursor, opening } = story.at(u);
-				for (const part of [right, chevron, cursor]) expect(part.k).toBe(left.k);
-				if (u > 2.5) continue;
-				expect(right.x - left.x).toBeCloseTo(opening.d, 6);
-				expect(right.y - left.y).toBeCloseTo(opening.d / 2 + opening.dy, 6);
+	it.each(SCREENS)('only opens, and keeps both brackets at one size at $width', (screen) => {
+		let before = 0;
+		for (const u of steps) {
+			const { left, right, photo } = heroAt(u, screen);
+			expect(right.k).toBe(left.k);
+			if (photo.open > 0) {
+				const wide = photo.window[2] - photo.window[0];
+				expect(wide).toBeGreaterThanOrEqual(before);
+				before = wide;
 			}
-		},
-	);
-
-	it('only opens until the photo, pushed by what comes in', () => {
-		const story = storyAt(1440, 900);
-		const widths = HOLDS.map((hold) => story.at(hold).opening.d);
-		expect([...widths].sort((a, b) => a - b)).toEqual(widths);
-		expect(widths[0]).toBeGreaterThan(0);
-	});
-
-	it.each(SCREENS)('fits the whole settled group on the screen at %ix%i', (width, height) => {
-		const story = storyAt(width, height);
-		for (const hold of HOLDS) {
-			const { left, right } = story.at(hold);
-			const { k } = left;
-			expect(left.x + 1.9 * k).toBeGreaterThanOrEqual(0);
-			expect(right.x + 184.5 * k).toBeLessThanOrEqual(width);
 		}
-	});
-
-	it('ends with every seat taken but one, then the photo fills the screen', () => {
-		const story = storyAt(1440, 900);
-		expect(story.at(2.48).seats).toHaveLength(25);
-		const { photo } = story.at(2.7);
-		expect(photo.open).toBe(1);
-		expect(photo.window[0]).toBeLessThan(0);
-		expect(photo.window[2]).toBeGreaterThan(1440);
-		expect(photo.shift.x).toBeCloseTo(0);
 	});
 });

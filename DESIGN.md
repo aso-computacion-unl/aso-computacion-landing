@@ -1,135 +1,129 @@
 # Design
 
-How ASO Computación looks, moves and speaks. It describes the landing, which already works this way, and it is written so
-the admin and its student pages (sign-ups, forum) can follow it. The tokens live in the `@theme` block of
-`src/styles/global.css`; when this file and the code disagree, fix one of them in the same pull request.
+How ASO Computación looks, moves and speaks.
+
+## Two files, one system
+
+| File | Decides |
+| --- | --- |
+| This one | The brand for the whole system (colours, typeface, shapes, the isotype, the voice, what was tried and rejected) and the landing (its sections and its motion) |
+| `DESIGN.md` in `aso-computacion-admin` | How the forum, the sign-ups and the panel apply it: extra roles, areas, components |
+
+When they disagree about the brand, this file is right. The tokens live in the `@theme` block of `src/styles/global.css`;
+when this file and the code disagree, fix one of them in the same pull request.
 
 ## The idea
 
-The isotype of the ASO is a piece of code: `[ >_ ]`. Two brackets, a prompt and an empty slot. The design uses it as a
-thing with a job, not as decoration: **the brackets hold what you are looking at, and the empty slot is the place that is
-still yours.** Around it everything is plain: flat grounds, enormous words, real photos.
+Clean and round, in the spirit of Apple or Stripe: white leads, blue contrasts, real photos do the talking and there are
+few words. The one gesture is at the start: **the official isotype opens with the scroll and lets the real people in.**
 
-One sentence carries the home: *Computación se arma contigo*. The story under it shows it happening: somebody has an
-idea, others answer, it gets a date, the seats fill, and the last empty seat opens into the photo of the real people.
+One sentence carries the home: *Computación se arma contigo*. After it, the page answers two questions for a student:
+what do I get (sign-ups and forum, shown working) and what is this place like (photos).
 
 ## Colour
 
-One colour scheme. Grounds are flat: no gradient, no glow, no card shadow. A section picks a ground with `data-ground`,
-and text, buttons and focus follow.
+One colour scheme. Grounds are flat: no gradient, no glow, no card shadow, no gold. A section picks a ground with
+`data-ground`, and text, buttons and focus follow.
 
 | Role | Value | Job |
 | --- | --- | --- |
-| `blue` | `#1440C8` | The main ground: hero, story, forum, contact |
-| `navy` / `ink` | `#0B2A6F` | Text on light grounds and their buttons; the ground of what already happened, and of the footer |
-| `gold` | `#F6B418` | **Where you act.** The ground of Inscripciones, the button on blue and navy, the big dates |
-| `pale` | `#FFE7A3` | A quiet light ground (questions, workshops); hover of the gold button |
-| `paper` | `#FFFFFF` | Answers, news, reading; text on blue and navy |
-| `slate` | `#4A5A85` | Secondary text on paper and pale |
-| `line` | `#D5DBEA` | Hairlines on paper |
-| `blue-soft` | `#A9BFFA` | The sentences of the forum that are not open. Large text only |
-| `sky` | `#2BB2E4` | The right bracket. **Never text** (2.4:1 on white) |
+| `paper` | `#FFFFFF` | The main ground, and the cards on the others |
+| `wash` | `#E3F4FC` | The second ground (`data-ground="blue"`): hero, the list of sign-ups, news, questions |
+| `blue` | `#1B62D1` | **Where you act**: buttons, links, dates. The ground of the forum only (`data-ground="strong"`) |
+| `navy` / `ink` | `#0A2A4D` | Titles and text; the ground of what the ASO is, and of the footer |
+| `navy-deep` | `#144FAE` | Hover of the blue button, the circle behind the phone of the forum |
+| `sky` | `#2BB2E4` | The right bracket, taken seats, avatars. **Never text** |
+| `slate` | `#4A6078` | Secondary text on light grounds |
+| `pale` | `#F2F8FC` | The quietest surface inside a card |
+| `ok` / `ok-wash` | `#17663F` / `#E6F5ED` | Something went well: a saved spot, the best answer |
 | `mark` | `#062E5F` | The dark blue of the official isotype |
 | `signal` | `#A61B1B` | Errors and the preview banner |
+| `call` | `#FF7A45` | **Only** the button that enters sign-ups or the forum, with `ink` text (5.6:1) |
 
-Measured contrast: white on blue 8.1:1, white on navy 13.3, navy on gold 7.3, navy on pale 10.9, slate on paper 6.8. Gold
-on blue is 4.4: fine for large text, not for running text.
+Computed contrast: white on blue 5.6:1, white on navy 14.4, navy on wash 12.8, blue on wash 5.0, slate on
+paper 6.4, slate on wash 5.7, `ok` on `ok-wash` 6.2. Sky on white is 2.4: never text.
 
 Rules:
 
-- One gold thing per view is the thing to do. If everything is gold, nothing is.
-- Neighbouring sections change ground. That change is the separator: no waves, no diagonals, no rules between sections.
-- Inside a list, one 2 or 3 px rule in the colour of the text separates rows.
+- Neighbouring sections change ground. That change is the separator: no rules, no waves, no borders. White and wash
+  alternate, except two pairs that are white in a row: life in photos with what happened, and contact with allies. The
+  forum (blue) and what the ASO is (navy) are the only two dark sections.
+- No boxes drawn with lines. A card is a flat surface of another colour.
 
 ## Type
 
-| Face | Token | For |
-| --- | --- | --- |
-| Alfa Slab One | `font-display` | Titles, dates and names of activities. Never running text, never under 24 px |
-| Schibsted Grotesk (variable) | `font-sans` | Everything else, 500 to 800 |
+One family, **Sora** (variable): 600 for titles, dates and names, 400 for text. No heavier weight.
 
-The scale is the only set of font sizes (`--text-*`; Tailwind's defaults are cleared). Sizes are roles, not numbers:
-`hero`, `beat`, `closing`, `chapter`, `date-lead`, `date`, `voice`, `prompt`, `reply`, `poster-lead`, `poster`, `title`,
-`lead`, `name`, `fact`, `body` (18 px, 17 on phones), `secondary` (16), `label` (14). The comment above them says what each
-one is for. Under 760 px the fluid ones are redefined in one place.
+The scale is the only set of font sizes (`--text-*`; Tailwind's defaults are cleared). Sizes are roles, not numbers; the
+comment above them says what each one is for. Under 760 px the fluid ones are redefined in one place.
 
-- **Size says what matters.** On a poster the date is about four times the name. Do not solve hierarchy with boxes.
-- Every section title is `chapter`, a sentence, with its full stop: "Lo que ya hicimos."
-- Corners are 4 px on what you can press, square on everything else.
+- Every section title is `chapter`; when it is a sentence it keeps its full stop. The two phone demos, which sell a product, use
+  `closing`, one step larger; the doors of the forum, `title`, smaller.
+- Titles are tight (about -0.035em); text keeps its natural spacing.
+
+## Shape and space
+
+- Buttons are pills. Cards and photos have 28 px corners, a little less on the small ones, up to 44 px on the photo of
+  the hero. People and seats are circles.
+- Full width: the margin is 3.3 vw, and the content stops growing at 1800 px. No half-empty screen and no narrow column
+  floating in a wide one.
+- Between sections, 60 to 112 px of air.
 
 ## The isotype
 
-The official drawing (`src/assets/brand/`) is never redrawn, recoloured or cropped. In the page it has volume, and these
-rules keep it being the logo (`src/lib/isotype/geometry.ts`, unit-tested):
+The official drawing (`src/assets/brand/`) is never redrawn, recoloured, rotated or tilted, and its parts keep one scale
+(`src/lib/isotype/geometry.ts`, unit-tested).
 
-1. **Always upright.** It never rotates, tilts or turns to the pointer. The camera is orthographic, so its front is
-   always the official outline.
-2. **One volume.** The depth goes to the lower right along the 2:1 axis of the mark, a third of its stroke. One light, one
-   direction of shadow.
-3. **One scale.** The four parts grow together. A bracket is never stretched to fit a box: it slides.
-4. **It opens along its own axes.** The brackets travel on the mark's diagonal, never freely, and keep their order.
-5. **Nothing is covered.** A part never crosses a word, a card, another part or the edge of the screen. The one exception
-   is the photo of the story, which grows over everything.
-6. **Every appearance has a job.** If a section reads the same without the mark, it goes without it. News, board and
-   questions have none.
-7. **The content causes the motion.** A bracket moves because what it holds grew, changed or was chosen. Nothing moves
-   only because it scrolled into view.
-8. **The slot is empty.** `_` is an outline that blinks slowly: the place to write, the free seat. It is never filled with
-   an icon.
+**It appears in two places only**: large in the hero, and as the small brand logo of the header and the footer. Never as
+decoration in a section, an inner page, the 404 or the admin.
 
-Where it works today: whole in the hero and in the contact section; open around the idea in the story; around the poster
-that leads; around the open exchange of the forum; around the activity you chose; as quotation marks around what the
-ASO is; and around the title of the inner pages. The chevron alone is the sign of a way forward (section links, the open
-question).
-
-On light grounds use the dark version, on blue and navy the white one. At small sizes (the header, a table, an email) use
-the flat official file, not the volume.
+In the hero it is played by the scroll (`src/lib/isotype/story.ts`, pure and unit-tested; `src/scripts/hero-scroll.ts`):
+it opens a little when it is first seen, travels to the centre, and its empty slot grows into the group photo with the
+brackets holding it. One line, "Aquí cabemos todos.", and nothing else.
 
 ## Sections
 
-**Head.** Title at the left; at most one line under it; at the right, one outlined button to the place that has the rest.
+In order: hero, sign-ups, forum, life in photos, what happened, news, what the ASO is, board, questions, contact, allies.
 
-**Posters.** One activity, one separate poster on gold, never touching another: 20 px or more between them on a computer,
-14 on a phone. All say the same things in the same order and place: date, name, one sentence, day and place, seats, the
-button and what it takes. Read one and you can read them all.
+**The two products.** Sign-ups and the forum are sold, not illustrated: name, promise, three steps, one button, and beside
+them a phone that goes through the real steps. No photos here.
 
-- The leading one is the nearest you can still go to: full width, blue, its photo at the right. The others are pale for
-  a workshop, blue for a talk and navy for the rest.
-- One activity: it takes the row. Two: the second one goes under it. Three: two share the row. More: the rest are named in
-  one line and the admin's list has them all.
-- No photo: the date and the colour carry it. A missing time, place or sentence takes its line with it.
-- Seats: "Quedan 13 cupos", "Últimos 2 cupos", "27 ya se inscribieron" and the bar, only when the admin answered. Full, it
-  goes last and says "Se llenó" where the button was.
-- Nothing coming: the prompt asks "¿Y si hacemos _?" and leads to the forum. It is an invitation, not an error.
+- Every step shown exists in the product. What the phone shows is invented and carries the tag "Ejemplo".
+- Under the forum, three doors say what a student may come with: a topic, a team, an idea.
+- With activities coming, sign-ups becomes "Tu cupo te espera.": a list of up to four, all alike (date, name, day, seats,
+  button), with the photo of the one under the pointer beside it; a phone shows no photos. With none coming it says so and
+  invites to suggest one.
 
-**Exchanges.** The forum is three sentences somebody could say. One is open at a time, with its question and what came
-back: an answer, people who joined, the ASO. They are examples and say so.
+**Life in photos.** Four photos in two rows, one large and one small in each. Only a title.
 
-**What happened.** Names at one side, one photo at the other, in the photo's own proportion. On a phone the photo opens
-under its name. Five at rest, the older ones by year.
+**What happened.** The admin's photos, large: two, then three; on a phone they go sideways. The older ones behind a button.
 
-**People.** Real portraits, in colour, with the same face size, stepping along both diagonals of the mark.
+**The board.** Everybody at one size, alternates included, in one grid with the title in its first cell. Portraits are
+black and white, because they were taken in different places; with a pointer over them they return to colour.
+
+**Questions.** All closed at the start, one open at a time.
 
 ## Motion
 
-- Things that arrive decelerate; 0.45 to 0.55 s for something that opens, under 0.2 s for a colour. The same curve
-  everywhere (`--ease-out`).
-- What the visitor does answers at once and can be interrupted by the next click. A pointer that only passes over a name
-  changes nothing.
-- The story depends only on the scroll: it plays the same down and up, and says one thing at a time.
-- The button somebody pressed stays under their finger.
-- One loop exists on the whole site: the empty slot blinking.
-- **It is optional.** With reduced motion, without WebGL, on a machine that would draw it with the processor, on a phone
-  held sideways or without JavaScript, the page is complete and still: the story becomes five stills and the brackets are
-  flat drawings in the same place. No motion library is downloaded then.
+- **The scroll is the only clock.** The hero and the two phones are pinned and play with it: forwards going down,
+  backwards going up, still when the visitor is still.
+- Two things play by themselves: the entrance of the hero, once, and the way into sign-ups and the forum (`EnterButton`).
+  Everything else is still. No entrances on scroll.
+- On a wide screen the whole section is pinned; on a phone only the demo, with its current step above it.
+- No motion library and no WebGL: transforms and paused Web Animations, so a phone draws the same as a computer.
+- **It is optional.** With reduced motion, on a phone held sideways or without JavaScript, the photo stands under the hero
+  and each phone shows its result.
 
 ## Voice
 
 Spanish that a student would say, with *tú*; short, and about what they get. English is written, not translated.
 
-- People **sign up for an activity**: "Inscribirme", "¿A cuál vienes?". Not "reservar", not "apartar".
+- People **sign up for an activity**: "Inscribirme", "Conseguir entrada". Not "reservar", not "apartar".
 - Seats are **"cupos"**. "Lugar" is only the place where it happens.
 - A button says what happens: "Entrar al foro", not "Más información".
+- The ways into the two products (`EnterButton`) are the only coral buttons and the only ones that move: a wave leaves
+  the button and its arrow pushes, every three seconds; they stop under the pointer and with reduced motion. Everything
+  else that acts stays blue, and "Conseguir entrada" is visible in every row.
 - Say the state plainly: "Se llenó", "Inscripciones cerradas", "Fecha por confirmar".
 - What is an example carries the tag "Ejemplo" and names nobody. Nothing invented is shown as real: no people, no
   counts, no dates, no prizes.
@@ -139,22 +133,8 @@ Spanish that a student would say, with *tú*; short, and about what they get. En
 
 - Text 4.5:1, large text 3:1, computed. Focus is a 3 px ring in the colour that reads on its ground (`--focus`).
 - Everything that can be pressed is at least 44 × 44 px, except a link inside a sentence.
-- Everything the pointer does, the keyboard and the finger do too. What opens is a real button with `aria-expanded`.
-- The mark, the seats of the story and the 3D canvas are `aria-hidden`; the words that say the same are in the page.
-- Nothing scrolls sideways at 320 px, with the longest text the admin accepts.
-
-## In the admin and the student pages
-
-The same system, quieter:
-
-- Forms, tables and lists go on `paper`, with `ink` text and `line` hairlines. Blue and gold are for the head of a page
-  and for the one thing to do.
-- One `font-display` title per page. Labels, inputs and tables are `font-sans`, 16 px or more.
-- The brackets may hold **one** thing per page: the activity you are signing up for, your confirmed place. Flat is enough
-  there; the volume is not needed.
-- States use words first and colour second: `signal` only for errors.
-- The page of an activity starts like its poster: date, name, day and place, seats. Someone who comes from the landing must
-  see they arrived.
+- The mark and the phones are `aria-hidden`; the words that say the same are in the page.
+- Nothing scrolls the page sideways at 320 px, with the longest text the admin accepts.
 
 ## Tried and rejected
 
@@ -170,3 +150,16 @@ The same system, quieter:
 | Points, ranks, a problem to solve before signing up | "Parece un juego"; it stood between a person and the button |
 | Entrances on scroll in every section | They make people wait for what they came to read |
 | A story about the forum alone | The ASO is more than its forum |
+| Slab and heavy letters, blue with gold and sky together | Loud and dated next to the reference (Apple, Stripe) |
+| Blue as the main ground | Heavy; white leads and blue contrasts |
+| Plain white with thin rules, and gradients | Flat and lifeless, or generic |
+| The brackets around things in every section | "Meter el isotipo en todas las secciones, eso no me gusta" |
+| The story told in five beats of text | Too much to read; the photo says it |
+| Photos in sign-ups and the forum; then still example cards | They did not say why to enter; then, too generic |
+| Phones that play by themselves | The scroll is the clock |
+| The board on diagonals, or alternates smaller | Not elegant; nobody is worth less |
+
+## What is missing
+
+- A test on a real iPhone and one with a screen reader.
+- `--color-gold` still exists as an alias of blue, for the components that ask for it.

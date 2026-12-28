@@ -1,31 +1,6 @@
-// The board's portraits: where each one stands and how it is cropped. Pure.
+// The board's portraits: how each one is cropped. Pure.
 import { slugify } from './admin-content/map';
 import type { TeamMember } from './admin-content/model';
-
-// The portraits step down both diagonals of the mark and meet at the first member of the list. `step`: how many half
-// frames lower than the first one.
-export interface Place {
-	column: number;
-	step: number;
-}
-
-// On which side each next member stands, so the roles of a pair (vice president and their alternate) stay together.
-const SIDES = [-1, 1, 1, -1, 1, -1];
-
-export function boardPlaces(count: number): Place[] {
-	const next = { '-1': 0, '1': 0 };
-	const offsets = Array.from({ length: count }, (_, i) => {
-		if (i === 0) return 0;
-		const side = SIDES[(i - 1) % SIDES.length] as -1 | 1;
-		next[side] += 1;
-		return side * next[side];
-	});
-	const left = Math.max(0, ...offsets.map((offset) => -offset));
-	return offsets.map((offset) => ({ column: offset + left + 1, step: Math.abs(offset) }));
-}
-
-// The most members the diagonal takes before a portrait gets too narrow; a larger board is a plain grid.
-export const DIAGONAL_MAX = 9;
 
 export interface Crop {
 	// Zoom, centre of the face (share of the photo's width) and how far down the photo starts (% of the frame's height).

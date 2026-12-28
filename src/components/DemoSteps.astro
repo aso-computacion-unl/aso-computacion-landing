@@ -1,0 +1,13 @@
+---
+// The three steps a phone demo goes through; src/scripts/demo.ts marks the one on screen.
+const { items } = Astro.props as { items: string[] };
+---
+
+<ol class="demo-steps">
+	{items.map((item, index) => (
+		<li>
+			<span aria-hidden="true">{index + 1}</span>
+			{item}
+		</li>
+	))}
+</ol>

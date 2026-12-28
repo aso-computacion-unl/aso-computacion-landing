@@ -1,5 +1,5 @@
 ---
-// The close: how to write to the ASO, its networks (from the admin) and the mark, whole again, waiting.
+// The close: how to write to the ASO and its networks (from the admin).
 import { getContent } from '../data/content';
 import { contactEmail } from '../data/site';
 import { toLocale } from '../i18n/locales';
@@ -10,32 +10,24 @@ const t = useTranslations(locale);
 const { socials } = getContent(locale);
 ---
 
-<section class="chapter contact" id="redes" data-ground="blue" aria-labelledby="redes-title">
+<section class="chapter contact" id="redes" data-ground="paper" aria-labelledby="redes-title">
 	<div>
 		<h2 id="redes-title">{t('socials.title')}</h2>
 		<a class="mail" href={`mailto:${contactEmail}`}>
 			{contactEmail}
 		</a>
-		{socials.length > 0 && (
-			<ul class="socials" aria-label={t('socials.list')}>
-				{socials.map((social) => (
-					<li>
-						<a href={social.href} target="_blank" rel="me noopener">
-							<b>{social.label}</b>
-							{social.handle}
-							<span class="sr-only">{t('newTab')}</span>
-						</a>
-					</li>
-				))}
-			</ul>
-		)}
 	</div>
-	<div class="mark-room">
-		<svg class="flat mark-end" viewBox="278 165 186 209" aria-hidden="true" focusable="false">
-			<use href="#m-left-light"></use>
-			<use href="#m-right-light"></use>
-			<use href="#m-chevron-light"></use>
-			<use class="slot-shape" href="#m-slot-light"></use>
-		</svg>
-	</div>
+	{socials.length > 0 && (
+		<ul class="socials" aria-label={t('socials.list')}>
+			{socials.map((social) => (
+				<li>
+					<a href={social.href} target="_blank" rel="me noopener">
+						<b>{social.label}</b>
+						{social.handle}
+						<span class="sr-only">{t('newTab')}</span>
+					</a>
+				</li>
+			))}
+		</ul>
+	)}
 </section>

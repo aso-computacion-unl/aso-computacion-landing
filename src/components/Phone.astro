@@ -1,0 +1,15 @@
+---
+// A drawn phone that goes through a demo of the system with the scroll (src/scripts/demo.ts), illustrative and tagged so.
+// The steps beside it say what it shows, so it is hidden from assistive tech.
+import { toLocale } from '../i18n/locales';
+import { useTranslations } from '../i18n/ui';
+
+const t = useTranslations(toLocale(Astro.currentLocale));
+---
+
+<div class="demo-side">
+	<div class="phone" data-ground="paper" aria-hidden="true">
+		<slot />
+	</div>
+	<span class="tag">{t('example')}</span>
+</div>

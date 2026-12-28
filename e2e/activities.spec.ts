@@ -2,9 +2,9 @@ import { expect, test, type Page } from '@playwright/test';
 import { image, payload } from '../src/lib/admin-content/test-fixtures';
 import type { PublicEvent } from '../src/lib/admin-content/types';
 import { buildSite, serveDirectory, startMockAdmin, type StaticSite } from './support/admin-site';
-import { blockingViolations, event, moving, open, overflow, withGraphics } from './support/page';
+import { blockingViolations, event, open, overflow } from './support/page';
 
-// Actividades: what the ASO already did, with any number of them. Real builds against a mock admin, serial.
+// Actividades: what the ASO already did, as photos, with any number of them. Real builds against a mock admin, serial.
 test.describe.configure({ mode: 'serial', timeout: 90_000 });
 
 const past = (n: number): PublicEvent[] =>
@@ -50,16 +50,8 @@ test.afterAll(async () => {
 });
 
 const section = (page: Page) => page.locator('#actividades');
-const row = (page: Page, i: number) => section(page).locator('.done-row').nth(i);
-const shown = (page: Page) => section(page).locator('.done-panel:visible');
-
-// The brackets are on what is shown.
-const held = (page: Page) =>
-	page.evaluate(() => {
-		const box = document.querySelector('#actividades .held-box')!.getBoundingClientRect();
-		const pair = document.querySelector('[data-pair="activities"]')!.getBoundingClientRect();
-		return Math.max(...(['x', 'y', 'width', 'height'] as const).map((side) => Math.abs(box[side] - pair[side])));
-	});
+const items = (page: Page) => section(page).locator('.done-item');
+const visible = (page: Page) => section(page).locator('.done-item:visible');
 
 test('with none the section and its links are not there', async ({ page }) => {
 	await open(page, `${sites.none.url}/`);
@@ -67,89 +59,93 @@ test('with none the section and its links are not there', async ({ page }) => {
 	await expect(page.locator('a[href="#actividades"]')).toHaveCount(0);
 });
 
-test('with one it is open, with no button for older ones', async ({ page }) => {
+test('with one it stands there with its photo and its date, with no button for older ones', async ({ page }) => {
 	await open(page, `${sites.one.url}/`);
-	await expect(section(page).locator('.done-row')).toHaveCount(1);
-	await expect(shown(page)).toHaveCount(1);
-	await expect(section(page).locator('.done-more')).toHaveCount(0);
+	await expect(visible(page)).toHaveCount(1);
+	await expect(visible(page).locator('h3')).toHaveText('Actividad pasada 0');
+	await expect(visible(page).locator('img')).toBeVisible();
+	await expect(visible(page).locator('> p')).toHaveText(/^\s*\d{1,2} de [a-z]+ de \d{4}\s*$/);
+	await expect(section(page).locator('.done-older')).toHaveCount(0);
 });
 
-test('with many shows the five newest, and the older ones by year behind one button', async ({ page }) => {
+test('with many shows the five newest, and the older ones behind one button', async ({ page }) => {
 	await open(page, `${sites.many.url}/`);
-	const visible = section(page).locator('.done-row:visible');
-	await expect(visible).toHaveCount(5);
-	await expect(visible.locator('b')).toHaveText([0, 1, 2, 3, 4].map((i) => `Actividad pasada ${i}`));
-	const more = section(page).getByRole('button', { name: 'Ver las 7 anteriores' });
+	const names = (n: number) => Array.from({ length: n }, (_, i) => `Actividad pasada ${i}`);
+	await expect(visible(page).locator('h3')).toHaveText(names(5));
+	const more = section(page).locator('summary');
+	await expect(more).toHaveText('Ver las 7 anteriores');
 	await more.click();
-	await expect(visible).toHaveCount(12);
-	await expect(section(page).locator('.done-older > h3').first()).toHaveText(/^\d{4}$/);
-	await section(page).getByRole('button', { name: 'Ocultar las anteriores' }).click();
-	await expect(visible).toHaveCount(5);
+	await expect(visible(page).locator('h3')).toHaveText(names(12));
+	await more.press('Enter');
+	await expect(visible(page)).toHaveCount(5);
 });
 
 test('an activity with no photo shows its date, and one with nothing says so', async ({ page }) => {
 	await open(page, `${sites.many.url}/`);
-	await row(page, 2).click();
-	await expect(shown(page)).toHaveCount(1);
-	await expect(shown(page).locator('[data-date]')).toBeVisible();
-	await expect(shown(page).locator('.big-date')).toHaveText(/^\s*\d{1,2}\s*[a-z]{3}/);
+	await expect(items(page).nth(2).locator('img')).toHaveCount(0);
+	await expect(items(page).nth(2).locator('.done-photo .date')).toBeVisible();
+	await expect(items(page).nth(2).locator('.done-photo .date')).toHaveText(/^\s*\d{1,2} [a-z]{3,4}\s*$/);
 	// Only the month is known: no day is invented.
-	await expect(row(page, 3)).toHaveText(/Actividad pasada 3\s*[a-zé]+ de \d{4}/i);
+	await expect(items(page).nth(3).locator('> p')).toHaveText(/^\s*[A-Z][a-z]+ de \d{4}\s*$/);
 	await open(page, `${sites.bare.url}/`);
-	await expect(row(page, 1)).toContainText('Fecha por confirmar');
-	await row(page, 1).click();
-	await expect(shown(page).locator('.big-date')).toHaveText('Fecha por confirmar');
-	await expect(shown(page).locator('figcaption')).toHaveCount(0);
+	await expect(items(page).nth(1).locator('h3')).toHaveText('Actividad sin datos');
+	await expect(items(page).nth(1).locator('> p')).toHaveText('Fecha por confirmar');
+	await expect(items(page).nth(1)).not.toContainText(/null|undefined/);
 });
 
-test('a photo that does not load gives its place to the date', async ({ page }) => {
+test('a photo that does not load keeps its place, with the name and the date under it', async ({ page }) => {
+	const size = () => items(page).first().locator('.done-photo').boundingBox();
+	await open(page, `${sites.one.url}/`);
+	const { width, height } = (await size())!;
+	await page.unrouteAll();
 	await page.route('https://res.cloudinary.com/**', (route) => route.abort());
 	await page.goto(`${sites.one.url}/`);
 	await section(page).scrollIntoViewIfNeeded();
-	await expect(shown(page).locator('[data-date]')).toBeVisible();
-	await expect(shown(page).locator('[data-photo]')).toHaveCount(0);
+	expect(await size()).toMatchObject({ width, height });
+	await expect(items(page).first().locator('h3')).toBeVisible();
+	await expect(items(page).first().locator('> p')).toHaveText(/\d{4}/);
 });
 
-test.describe('with motion on a wide screen', () => {
-	test('the pointer that rests on a name, a click and the keyboard change the photo, inside the brackets', async ({
-		page,
-	}) => {
-		await page.setViewportSize({ width: 1440, height: 900 });
-		await withGraphics(page);
-		await open(page, `${sites.many.url}/`);
-		await moving(page);
-		await section(page).evaluate((el) => el.scrollIntoView());
-		await page.waitForTimeout(300);
-		const change = async (i: number) => {
-			await expect(row(page, i)).toHaveAttribute('aria-expanded', 'true');
-			await expect(shown(page)).toHaveCount(1, { timeout: 20_000 });
-			await expect(shown(page)).toHaveAttribute('id', (await row(page, i).getAttribute('aria-controls'))!);
-			await expect.poll(() => held(page), { timeout: 20_000 }).toBeLessThan(2);
-		};
-		await row(page, 1).hover();
-		await change(1);
-		await row(page, 4).click();
-		await change(4);
-		await page.keyboard.press('Shift+Tab');
-		await change(3);
-	});
+test('on a wide screen the five stand at once: two large, then three', async ({ page }) => {
+	await page.setViewportSize({ width: 1440, height: 900 });
+	await open(page, `${sites.many.url}/`);
+	const boxes = await visible(page).evaluateAll((all) =>
+		all.map((item) => {
+			const { left, right, top, width } = item.getBoundingClientRect();
+			return { left, right, top: Math.round(top), width: Math.round(width) };
+		}),
+	);
+	const [a, b, c, d, e] = boxes;
+	expect([b.top, d.top, e.top]).toEqual([a.top, c.top, c.top]);
+	expect(c.top).toBeGreaterThan(a.top);
+	expect(b.width).toBe(a.width);
+	expect(a.width).toBeGreaterThan(c.width * 1.3);
+	for (const { left, right } of boxes) {
+		expect(left).toBeGreaterThanOrEqual(12);
+		expect(right).toBeLessThanOrEqual(1440 - 12);
+	}
+	expect(await overflow(page)).toBe(0);
 });
 
 test.describe('on a phone', () => {
 	test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
 
-	test('the chosen one opens under its own name and nothing scrolls sideways', async ({ page }) => {
-		await withGraphics(page);
+	test('they go sideways in their own row, the next one peeks in and the page never does', async ({ page }) => {
 		await open(page, `${sites.many.url}/`);
-		await moving(page);
-		await row(page, 3).scrollIntoViewIfNeeded();
-		await row(page, 3).tap();
-		await expect(shown(page)).toHaveCount(1);
-		await expect.poll(() => held(page), { timeout: 20_000 }).toBeLessThan(2);
-		const [name, panel] = [(await row(page, 3).boundingBox())!, (await shown(page).boundingBox())!];
-		expect(panel.y).toBeGreaterThanOrEqual(name.y + name.height - 1);
-		await expect(row(page, 3)).toBeInViewport();
+		await section(page).scrollIntoViewIfNeeded();
+		await expect(items(page).nth(0)).toBeInViewport({ ratio: 0.5 });
+		const next = (await items(page).nth(1).boundingBox())!;
+		expect(next.x).toBeLessThan(390 - 20);
+		expect(next.x + next.width).toBeGreaterThan(390);
+		await section(page)
+			.locator('.done')
+			.first()
+			.evaluate((list) => list.scrollTo({ left: list.scrollWidth, behavior: 'instant' }));
+		const last = (await items(page).nth(4).boundingBox())!;
+		expect(last.x).toBeGreaterThanOrEqual(0);
+		expect(last.x + last.width).toBeLessThanOrEqual(390);
 		expect(await overflow(page)).toBe(0);
+		expect(await page.evaluate(() => window.scrollX)).toBe(0);
 	});
 });
 

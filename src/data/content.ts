@@ -70,7 +70,6 @@ function build(locale: Locale) {
 				(href !== '#actividades' || resolved.timeline.some((entry) => entry.kind !== 'upcoming')) &&
 				(href !== '#faq' || resolved.faqItems.length > 0),
 		),
-		story: landing.story,
 		timeline: resolved.timeline,
 		pillars: resolved.pillars,
 		forum: { ...landing.forum, url: forumLink },

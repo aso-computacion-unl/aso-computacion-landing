@@ -1,45 +1,44 @@
 @import 'tailwindcss';
-/* Latin last: both files have the space, and the last one wins. */
-@import '@fontsource/alfa-slab-one/latin-ext.css';
-@import '@fontsource/alfa-slab-one/latin.css';
-@import '@fontsource-variable/schibsted-grotesk/wght.css';
-@import 'lenis/dist/lenis.css';
+@import '@fontsource-variable/sora/wght.css';
 @import './home.css' layer(components);
+@import './cielo.css';
 
 /*
- * The look of ASO Computación (DESIGN.md is the full reference). One colour scheme, flat grounds, the isotype as the only
- * object with volume.
+ * The look of ASO Computación (DESIGN.md is the full reference). One colour scheme, flat grounds, round shapes.
  *
  * Colour roles. A section picks a ground (`data-ground`) and everything on it follows: text, buttons, focus.
- *   blue    the main ground: the hero, the story, the forum, the contact
- *   navy    text on light grounds, solid buttons on them, dark ground of what already happened
- *   gold    where you act: the sign-up section, the button on blue and navy, the big dates
- *   pale    a quiet light ground, hover of the gold button
- *   paper   white: cards, answers, text on blue and navy
- *   slate   secondary text on paper and pale     line   hairlines on paper
- *   sky     the right bracket of the mark (never text)     mark    the dark blue of the official isotype
- *   signal  errors and the preview banner only
+ *   paper   white, the main ground               wash      the second ground (`blue`)
+ *   blue    where you act; ground of the forum   navy/ink  titles, text, the dark ground
+ *   slate   secondary text                       sky       the right bracket and the seats, never text
+ *   ok      something went well                  signal    errors and the preview banner only
+ *   gold    an alias of blue left from the previous design, to be removed
  */
 @theme {
-	--color-blue: #1440c8;
-	--color-navy: #0b2a6f;
-	--color-navy-deep: #071d50;
-	--color-gold: #f6b418;
-	--color-pale: #ffe7a3;
+	--color-blue: #1b62d1;
+	--color-navy: #0a2a4d;
+	--color-navy-deep: #144fae;
+	--color-gold: #1b62d1;
+	--color-pale: #f2f8fc;
 	--color-paper: #fff;
-	--color-slate: #4a5a85;
-	--color-line: #d5dbea;
+	--color-slate: #4a6078;
+	--color-line: #7a90a6;
 	--color-mark: #062e5f;
 	--color-sky: #2bb2e4;
 	--color-signal: #a61b1b;
+	--color-call: #ff7a45;
+	--color-call-deep: #ff9164;
 	/* The lighter blue of what is not chosen, on blue (4.4:1): only for the large sentences of the forum. */
 	--color-blue-soft: #a9bffa;
 	/* Text on light grounds. */
-	--color-ink: #0b2a6f;
+	--color-ink: #0a2a4d;
+	/* Something went well: a saved spot, the best answer. */
+	--color-ok: #17663f;
+	--color-ok-wash: #e6f5ed;
+	--color-wash: #e3f4fc;
 
 	/* Display: titles and dates, never running text. Sans: everything else. */
-	--font-display: 'Alfa Slab One', 'Rockwell Extra Bold', Rockwell, serif;
-	--font-sans: 'Schibsted Grotesk Variable', 'Segoe UI', system-ui, sans-serif;
+	--font-display: 'Sora Variable', system-ui, sans-serif;
+	--font-sans: 'Sora Variable', system-ui, sans-serif;
 
 	/* How things arrive. */
 	--ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -49,31 +48,30 @@
 	 * Phones (760px and under) redefine the fluid ones below.
 	 *   hero      the title of the home                    beat     the short line of each beat of the story
 	 *   closing   the contact title                        chapter  every section title, and the h1 of the inner pages
-	 *   date-lead the date of the leading poster           date     the date of the other posters
+	 *   date      the date of an activity
 	 *   voice     the three sentences of the forum         reply    the answer in an exchange
 	 *   prompt    the open question when there is nothing to sign up for
-	 *   poster-lead / poster   the name on a poster        title    questions, news and sub-titles
-	 *   lead      the sentence of a poster, summaries      name     names in a list
+	 *   poster-lead / poster   page heads, the name of an activity        title    questions, news and sub-titles
+	 *   lead      summaries      name     names in a list
 	 *   fact      day, place, seats and notes              body     running text
 	 *   secondary dates and notes in a list                label    tags
 	 */
 	--text-*: initial;
-	--text-hero: min(9.2vw, 17.2svh);
-	--text-beat: min(4.4vw, 8.4svh, 4.75rem);
-	--text-closing: clamp(2.75rem, 6.4vw, 6.375rem);
-	--text-chapter: clamp(2.5rem, 4.6vw, 4.75rem);
-	--text-date-lead: clamp(9.375rem, 12.4vw, 11.5rem);
-	--text-date: clamp(6.5rem, 7.8vw, 9.375rem);
-	--text-voice: clamp(2.875rem, 5.9vw, 7rem);
-	--text-prompt: min(10vw, 10rem);
-	--text-reply: clamp(1.75rem, 2.6vw, 3.125rem);
+	--text-hero: min(7.4vw, 15svh);
+	--text-beat: min(3.4vw, 6.6svh, 3.75rem);
+	--text-closing: clamp(2.5rem, 4.4vw, 5rem);
+	--text-chapter: clamp(2.1rem, 3.1vw, 3.5rem);
+	--text-date: clamp(3.75rem, 4.8vw, 5.5rem);
+	--text-voice: clamp(2rem, 3.5vw, 4.25rem);
+	--text-prompt: min(6vw, 6.5rem);
+	--text-reply: clamp(1.4rem, 1.9vw, 2.25rem);
 	--text-poster-lead: clamp(2.375rem, 3.1vw, 2.9375rem);
 	--text-poster: clamp(1.6875rem, 2.1vw, 2.375rem);
 	--text-title: clamp(1.5rem, 2vw, 2.375rem);
 	--text-lead: clamp(1.25rem, 1.55vw, 1.75rem);
 	--text-name: clamp(1.25rem, 1.6vw, 1.875rem);
 	--text-fact: clamp(1.0625rem, 1.25vw, 1.3125rem);
-	--text-body: 1.125rem;
+	--text-body: 1.0625rem;
 	--text-secondary: 1rem;
 	--text-label: 0.875rem;
 }
@@ -82,20 +80,19 @@
 	/* The header's height, which every anchor clears. */
 	--nav: 76px;
 	/* The page margin: everything lines up on it. */
-	--margin: max(3.3vw, 20px, calc(50vw - 740px));
+	--margin: max(3.3vw, 20px, calc(50vw - 900px));
 }
 
 @media (max-width: 760px) {
 	:root {
 		--nav: 56px;
 		--margin: 4.1vw;
-		--text-hero: min(12.9vw, 9.6svh);
-		--text-beat: min(8.4vw, 6.4svh);
-		--text-closing: clamp(2.375rem, 12.4vw, 3.75rem);
-		--text-chapter: clamp(2.125rem, 10.6vw, 3.5rem);
-		--text-date-lead: 7.125rem;
-		--text-date: 7.125rem;
-		--text-voice: clamp(2.375rem, 12vw, 3.75rem);
+		--text-hero: min(11.4vw, 8.6svh);
+		--text-beat: min(6.6vw, 5.2svh);
+		--text-closing: clamp(2rem, 9.4vw, 3rem);
+		--text-chapter: clamp(1.75rem, 8vw, 2.75rem);
+		--text-date: 4.25rem;
+		--text-voice: clamp(1.7rem, 7.6vw, 2.75rem);
 		--text-prompt: 12vw;
 		--text-poster-lead: clamp(1.5rem, 7.2vw, 1.8125rem);
 		--text-poster: clamp(1.5rem, 7.2vw, 1.8125rem);
@@ -126,9 +123,9 @@
 	h1,
 	h2 {
 		font-family: var(--font-display);
-		font-weight: 400;
-		line-height: 1;
-		letter-spacing: -0.012em;
+		font-weight: 600;
+		line-height: 1.08;
+		letter-spacing: -0.035em;
 		text-wrap: balance;
 	}
 
@@ -141,7 +138,7 @@
 
 	b,
 	strong {
-		font-weight: 800;
+		font-weight: 600;
 	}
 
 	button {
@@ -155,7 +152,7 @@
 
 	::selection {
 		background: var(--color-navy);
-		color: var(--color-gold);
+		color: var(--color-paper);
 	}
 
 	/* A target focused by a link is not a control: no ring. */
@@ -293,26 +290,10 @@
 		white-space: nowrap;
 	}
 
-	/* The mark as flat drawings (components/MarkDefs.astro). --u: px per unit of the official drawing. Every place of the
-	   mark on the page is one of these; the 3D scene reads it and draws over it. */
+	/* The mark as flat drawings (components/MarkDefs.astro). Only the hero uses it. */
 	.flat {
 		display: block;
 		overflow: visible;
-	}
-
-	.arm-l,
-	.arm-r {
-		position: absolute;
-	}
-
-	.arm-l {
-		width: calc(108.9 * var(--u));
-		height: calc(172.4 * var(--u));
-	}
-
-	.arm-r {
-		width: calc(105.7 * var(--u));
-		height: calc(178.5 * var(--u));
 	}
 
 	.chevron {
@@ -323,7 +304,7 @@
 		height: 14px;
 	}
 
-	/* The inner pages: a chapter on a ground, the title held by the brackets, the text on paper. */
+	/* The inner pages: a chapter on a ground, the title, the text on paper. */
 	.page {
 		padding-top: var(--nav);
 	}

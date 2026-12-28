@@ -1,26 +1,36 @@
 ---
-// Nosotros: what the ASO says about itself, with the brackets as its quotation marks, then what it does (the admin's
-// pillars, words only: their photos are not of these people).
+// Nosotros: what the ASO says about itself, then what it does (the admin's
+// pillars, each with a photo of the program).
+import { Image } from 'astro:assets';
+import welcome from '../assets/hero/bienvenida-primer-ciclo.jpg';
+import crowd from '../assets/vida/multitud.jpg';
+import team from '../assets/vida/carrera-24.jpg';
 import { getContent } from '../data/content';
 import { toLocale } from '../i18n/locales';
 import { useTranslations } from '../i18n/ui';
-import Arms from './Arms.astro';
 
 const locale = toLocale(Astro.currentLocale);
 const t = useTranslations(locale);
 const { pillars } = getContent(locale);
+// One photo each, in order; they show the program, not the pillar's own words.
+const photos = [welcome, crowd, team];
 ---
 
-<section class="chapter about" id="nosotros" data-ground="pale" aria-labelledby="nosotros-title">
+<section class="chapter about" id="nosotros" data-ground="navy" aria-labelledby="nosotros-title">
 	<div class="quote" data-quote>
-		<Arms tone="dark" />
 		<h2 id="nosotros-title">{t('about.title')}</h2>
 		<p>{t('about.text')}</p>
 	</div>
 	{pillars.length > 0 && (
 		<ul class="pillars">
-			{pillars.map((pillar) => (
+			{pillars.map((pillar, index) => (
 				<li>
+					<Image
+						src={photos[index % photos.length]}
+						alt=""
+						widths={[640, 960, 1280]}
+						sizes="(min-width: 761px) 36vw, 112vw"
+					/>
 					<h3>{pillar.title}</h3>
 					<p>
 						{pillar.text} {pillar.demo && <span class="tag">{t('example')}</span>}

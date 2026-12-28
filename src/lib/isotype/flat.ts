@@ -1,5 +1,5 @@
-// The mark as a flat drawing: the same block the 3D scene shows (official front, one extrusion, one shadow), as SVG path
-// data computed from the official outlines. It is what the page shows before the scene, without it and without JavaScript.
+// The mark as a flat drawing: a block (official front, one extrusion, one shadow), as SVG path
+// data computed from the official outlines. It needs no JavaScript.
 import { DEPTH, isClockwise, outline, VIEW, type Point } from './geometry';
 
 // The shadow falls along the same axis as the extrusion, a little further.

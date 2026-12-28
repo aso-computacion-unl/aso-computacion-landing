@@ -4,8 +4,8 @@ import type { UiKey } from '../../i18n/ui';
 import type { SeatView } from './seats';
 import type { Ticket } from './tickets';
 
-// One leading poster and the next two; the rest are named in one line and live in the admin's list.
-export const POSTERS = 3;
+// What fits beside the photo; the rest are named in one line and live in the admin's list.
+export const POSTERS = 4;
 
 export function choosePosters(tickets: readonly Ticket[]): { posters: Ticket[]; later: Ticket[] } {
 	return { posters: tickets.slice(0, POSTERS), later: tickets.slice(POSTERS) };
@@ -34,10 +34,4 @@ export const capacityWords = (total: number): Words => ({ key: plural('seats.cap
 export function leftWords({ state, free, total }: SeatView): Words | undefined {
 	if (state !== 'open' || !free || !total) return undefined;
 	return { key: plural(free < total * LAST ? 'seats.last' : 'seats.left', free), n: free };
-}
-
-// How many signed up. Nothing when nobody did yet, or once it is closed.
-export function inWords({ state, registered }: SeatView): Words | undefined {
-	if (state === 'closed' || !registered) return undefined;
-	return { key: plural('seats.in', registered), n: registered };
 }

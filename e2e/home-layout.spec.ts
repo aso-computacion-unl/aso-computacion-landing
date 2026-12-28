@@ -7,10 +7,22 @@ test.use({ reducedMotion: 'reduce' });
 test('the sections come in the approved order, in both languages', async ({ page }) => {
 	for (const path of ['/', '/en/']) {
 		await page.goto(path);
-		const ids = await page.locator('main > section[id]').evaluateAll((sections) => sections.map(({ id }) => id));
-		const order = ['top', 'inscripciones', 'foro', 'actividades', 'novedades', 'nosotros', 'directiva', 'faq', 'redes'];
-		// The fallback has no news and no sponsors: those two leave no trace.
-		expect(ids).toEqual(order.filter((id) => id !== 'novedades'));
+		// The photos of student life have no link to them, so no id: they go by the id of their title.
+		const ids = await page
+			.locator('main > section')
+			.evaluateAll((sections) => sections.map((section) => section.id || section.getAttribute('aria-labelledby')));
+		// The fallback has no news, no sponsors and no known forum: those, and the doors of the forum, leave no trace.
+		expect(ids).toEqual([
+			'top',
+			'inscripciones',
+			'foro',
+			'life-title',
+			'actividades',
+			'nosotros',
+			'directiva',
+			'faq',
+			'redes',
+		]);
 	}
 });
 
