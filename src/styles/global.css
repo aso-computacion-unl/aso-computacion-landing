@@ -152,7 +152,7 @@
 
 	::selection {
 		background: var(--color-navy);
-		color: var(--color-gold);
+		color: var(--color-paper);
 	}
 
 	/* A target focused by a link is not a control: no ring. */

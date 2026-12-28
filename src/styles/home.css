@@ -504,6 +504,11 @@
 		.poster-photo {
 		opacity: 1;
 	}
+
+	/* The photos share one place: with the pointer on one row and the focus on another, the focus wins. */
+	.wall:has(.poster:focus-within .poster-photo) .poster:hover:not(:focus-within) .poster-photo {
+		opacity: 0;
+	}
 }
 
 @media (max-width: 1100px) {

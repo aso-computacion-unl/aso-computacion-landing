@@ -26,7 +26,7 @@ const expectations = [
 			"frame-ancestors 'none'; base-uri 'self'; object-src 'none'",
 		],
 	],
-	['site.webmanifest', ['"name"', '"theme_color": "#1440c8"', '/icon-192.png', '/icon-512.png']],
+	['site.webmanifest', ['"name"', '"theme_color": "#ffffff"', '/icon-192.png', '/icon-512.png']],
 	['apple-touch-icon.png', []],
 	['favicon-32.png', []],
 	['icon-192.png', []],

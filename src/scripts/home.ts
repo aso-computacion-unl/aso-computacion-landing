@@ -13,6 +13,8 @@ const story = one('.moves .story');
 if (story) initHeroScroll(story);
 
 document.querySelectorAll<HTMLElement>('.moves [data-demo]').forEach(initDemo);
+// Someone who asks for less motion half way gets it: the still page is another layout.
+window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', () => window.location.reload());
 
 const wall = one('[data-wall]');
 if (wall) initPosters(wall);

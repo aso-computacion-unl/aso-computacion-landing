@@ -65,6 +65,22 @@ test.describe('still pages', () => {
 	});
 });
 
+test('asking for less motion half way stops it', async ({ page }) => {
+	await page.goto('/', { waitUntil: 'networkidle' });
+	await moving(page);
+	await page.emulateMedia({ reducedMotion: 'reduce' });
+	await expect(page.locator('html')).not.toHaveClass(/\bmoves\b/);
+});
+
+test('selected text can be read', async ({ page }) => {
+	await page.goto('/');
+	const { ink, ground } = await page.evaluate(() => {
+		const { color, backgroundColor } = getComputedStyle(document.querySelector('h1')!, '::selection');
+		return { ink: color, ground: backgroundColor };
+	});
+	expect({ ink, ground }).toEqual({ ink: 'rgb(255, 255, 255)', ground: 'rgb(10, 42, 77)' });
+});
+
 test('the inner pages load no motion', async ({ page }) => {
 	const scripts = await watch(page);
 	for (const path of ['/novedades/', '/privacidad/', '/no-existe/']) {

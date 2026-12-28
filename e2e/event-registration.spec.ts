@@ -371,6 +371,9 @@ test.describe('the photo beside the list', () => {
 		await page.keyboard.press('Tab');
 		await expect(action(page, 'charla-unl')).toBeFocused();
 		await only('charla-unl');
+		// The pointer left on another row does not cover the photo of the focused one.
+		await poster(page, 'taller-libre').hover();
+		await only('charla-unl');
 	});
 
 	test('a phone shows no photos in the list', async ({ page }) => {
