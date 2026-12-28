@@ -1,75 +1,89 @@
 ---
-// Foro: three sentences a student could say, one per kind of thread the forum has. Each opens an example of the exchange
-// it starts. The forum itself is on the admin's origin (`forum.url`, built in src/data/content.ts); without a known origin
-// the ways in are left out. Without JavaScript the three are open.
-import IsotypeWhite from '../assets/brand/isotype-white.svg';
+// Foro: a phone plays how a question gets its answer, so a student sees what the forum gives. The conversation is
+// illustrative and says so. The forum itself is
+// on the admin's origin (`forum.url`); without a known origin the way in is left out.
+import EnterButton from './EnterButton.astro';
 import { getContent } from '../data/content';
 import { toLocale } from '../i18n/locales';
 import { useTranslations } from '../i18n/ui';
-import Arms from './Arms.astro';
-import SectionHead from './SectionHead.astro';
+import Check from './Check.astro';
+import DemoSteps from './DemoSteps.astro';
+import Phone from './Phone.astro';
 
 const locale = toLocale(Astro.currentLocale);
 const t = useTranslations(locale);
-const { forum, site } = getContent(locale);
+const { forum } = getContent(locale);
+const { ask, best, other } = forum.example;
+const doors = ['topic', 'team', 'idea'] as const;
 ---
 
-<section class="chapter forum" id="foro" data-ground="blue" aria-labelledby="foro-title">
-	<SectionHead
-		id="foro-title"
-		title={forum.title}
-		go={forum.url ? { href: forum.url, label: t('forum.go') } : undefined}
-	/>
-	<ul class="voices" data-voices>
-		{forum.voices.map(({ say, ask, reply }, index) => (
-			<li>
-				<div class="voice">
-					<h3 class="voice-say">{say}</h3>
-					<div class="voice-open" id={`voice-${index}`}>
-						<div class="exchange">
-							<article class="ask" data-ground="navy">
-								<p class="big">{ask.title}</p>
-								<p>{ask.text}</p>
-								<span class="tag">{t('example')}</span>
-							</article>
-							{'invite' in reply ? (
-								<div class="reply is-invite">
-									<p class="big">{reply.invite}</p>
-									{forum.url && (
-										<a class="btn" href={forum.url}>
-											{t('forum.reply')}
-										</a>
-									)}
-								</div>
-							) : (
-								<article class="reply" data-ground="paper">
-									<p class="reply-label">{t('forum.answer')}</p>
-									<p class="big">{reply.text}</p>
-									{reply.fromAso && (
-										<p class="reply-by">
-											<span class="avatar avatar-aso" aria-hidden="true">
-												<IsotypeWhite />
-											</span>
-											{site.name}
-										</p>
-									)}
-								</article>
-							)}
-							{forum.url && (
-								<div class="yours">
-									<a class="btn" href={forum.url}>
-										{t('forum.ask')}
-									</a>
-									<p>{t('forum.account')}</p>
-								</div>
-							)}
-						</div>
-					</div>
-				</div>
-			</li>
-		))}
-	</ul>
-	<div class="pair" data-pair="forum" aria-hidden="true">
-		<Arms tone="light" />
+<section
+	class="chapter pitch pitch-forum"
+	id="foro"
+	data-demo
+	data-step="3"
+	data-ground="strong"
+	aria-labelledby="foro-title"
+>
+	<div class="pitch-in">
+		<div class="pitch-head">
+			<p class="pitch-name">{t('forum.name')}</p>
+			<h2 class="pitch-title" id="foro-title">
+				{forum.title}
+			</h2>
+			<p class="pitch-lead">{t('forum.lead')}</p>
+		</div>
+		<div class="demo-track">
+			<div class="demo">
+				<DemoSteps items={[t('forum.step.ask'), t('forum.step.reply'), t('forum.step.best')]} />
+				<Phone>
+					<p class="ph-small">{t('forum.name')}</p>
+					<p class="ph-title ph-typed">
+						{ask.split(' ').map((word) => (
+							<Fragment>
+								<span>{word}</span>{' '}
+							</Fragment>
+						))}
+					</p>
+					<ul class="ph-replies">
+						<li>
+							<i>A</i>
+							<p>{other}</p>
+						</li>
+						<li class="is-best">
+							<i>M</i>
+							<p>
+								<b>
+									<Check /> {t('forum.best')}
+								</b>
+								{best}
+								<i class="ph-tap" />
+							</p>
+						</li>
+					</ul>
+					<p class="ph-write">{t('forum.write')}</p>
+				</Phone>
+			</div>
+		</div>
+		<div class="pitch-go">
+			{forum.url && <EnterButton big href={forum.url} label={t('forum.go')} />}
+			<small>{t('forum.account')}</small>
+		</div>
 	</div>
 </section>
+{forum.url && (
+	<section class="doors" data-ground="strong" aria-labelledby="doors-title">
+		<h2 id="doors-title">{t('forum.doors')}</h2>
+		<ul>
+			{doors.map((door) => (
+				<li>
+					<a href={forum.url}>
+						<b>{t(`forum.door.${door}`)}</b>
+						<span>{t(`forum.door.${door}.text`)}</span>
+						<i>{t(`forum.door.${door}.go`)}</i>
+					</a>
+				</li>
+			))}
+		</ul>
+	</section>
+)}

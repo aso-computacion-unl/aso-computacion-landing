@@ -10,14 +10,14 @@ const t = useTranslations(locale);
 const { faq, forum } = getContent(locale);
 ---
 
-<section class="chapter faq" id="faq" data-ground="pale" aria-labelledby="faq-title">
+<section class="chapter faq" id="faq" data-ground="blue" aria-labelledby="faq-title">
 	<div>
 		<h2 id="faq-title">{t('faq.title')}</h2>
 		{faq.demo && <span class="tag">{t('example')}</span>}
 	</div>
 	<div>
-		{faq.items.map((item, index) => (
-			<details name="faq" open={index === 0}>
+		{faq.items.map((item) => (
+			<details name="faq">
 				<summary>
 					<Chevron />
 					{item.q}

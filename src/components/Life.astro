@@ -1,0 +1,30 @@
+---
+// The life of the program in photos, no words: real students, real days.
+import { Image } from 'astro:assets';
+import carrera from '../assets/vida/carrera.jpg';
+import meta from '../assets/vida/meta.jpg';
+import salida from '../assets/vida/salida.jpg';
+import siembra from '../assets/vida/siembra.jpg';
+import { toLocale } from '../i18n/locales';
+import { useTranslations } from '../i18n/ui';
+
+const t = useTranslations(toLocale(Astro.currentLocale));
+// `need` is the width the photo is drawn at (it is cropped by its height, so it is wider than its box).
+const photos = [
+	{ src: meta, alt: t('life.finish'), need: '(min-width: 761px) 64vw, 116vw' },
+	{ src: siembra, alt: t('life.planting'), need: '(min-width: 761px) 38vw, 60vw' },
+	{ src: carrera, alt: t('life.race'), need: '(min-width: 761px) 38vw, 60vw' },
+	{ src: salida, alt: t('life.start'), need: '(min-width: 761px) 64vw, 118vw' },
+];
+---
+
+<section class="chapter life" data-ground="paper" aria-labelledby="life-title">
+	<h2 id="life-title">{t('life.title')}</h2>
+	<ul>
+		{photos.map(({ src, alt, need }) => (
+			<li>
+				<Image src={src} alt={alt} widths={[640, 960, 1280, 1600, 2400]} sizes={need} quality={84} loading="lazy" />
+			</li>
+		))}
+	</ul>
+</section>

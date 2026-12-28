@@ -36,21 +36,13 @@ export async function open(page: Page, url: string, waitUntil: 'networkidle' | '
 	await page.evaluate(() => document.fonts.ready);
 }
 
-// The home stays still when the browser draws 3D with the processor, as it does here and in CI: this says there is a
-// graphics card. Call it before opening the page. Frames are slow (about 3 per second at 1440 px), so give it time.
-export const withGraphics = (page: Page) =>
-	page.addInitScript(() => {
-		const UNMASKED_RENDERER = 0x9246;
-		const real = WebGL2RenderingContext.prototype.getParameter;
-		WebGL2RenderingContext.prototype.getParameter = function (this: WebGL2RenderingContext, name: number) {
-			return name === UNMASKED_RENDERER ? 'A graphics card' : real.call(this, name);
-		};
-	});
+// The home is pinned (Layout.astro) and its script has started (src/scripts/home.ts).
+export async function moving(page: Page) {
+	await expect(page.locator('html')).toHaveAttribute('data-home-ready', 'true');
+	await expect(page.locator('html')).toHaveClass(/\bmoves\b/);
+}
 
-export const moving = (page: Page) =>
-	expect(page.locator('html')).toHaveAttribute('data-motion-ready', 'true', { timeout: 20_000 });
-
-// Two frames: the loop has drawn the page as it is now.
+// Two frames: the page has drawn the scroll as it is now.
 export const drawn = (page: Page) =>
 	page.evaluate(() => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))));
 

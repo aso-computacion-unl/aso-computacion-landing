@@ -1,71 +1,46 @@
 ---
-// One activity that already happened: its name and date, and what the panel shows (the admin's photo in its own
-// proportion, or the date as large as a photo) with its sentence. src/scripts/activities.ts turns the row into a button.
+// One activity that already happened: its photo (or its date, as large), its name and when.
 import { toLocale } from '../i18n/locales';
 import { useTranslations } from '../i18n/ui';
-import { longDate, sentenceOf } from '../lib/activities';
+import { longDate } from '../lib/activities';
 import type { TimelineEntry } from '../lib/admin-content/model';
-import { isRemote } from '../lib/admin-content/map';
 import { ticketDate } from '../lib/registration/tickets';
 import Photo from './Photo.astro';
 
-interface Props {
-	entry: TimelineEntry;
-	// Heading level of the name: one more under a year.
-	as?: 'h3' | 'h4';
-}
-
-const { entry, as: Heading = 'h3' } = Astro.props;
+const { entry } = Astro.props as { entry: TimelineEntry };
 const locale = toLocale(Astro.currentLocale);
 const t = useTranslations(locale);
-const { image } = entry;
-const size = image && (isRemote(image) ? image : image.src);
 const date = ticketDate(entry);
-const sentence = sentenceOf(entry);
 const external = entry.href && /^https?:/.test(entry.href);
 ---
 
-<li class="done-item" data-done-item={entry.id}>
-	<Heading class="done-row">
-		<b>{entry.title}</b>
-		<span>
-			{longDate(entry, locale) ?? t('activities.noDate')}
-			{entry.demo && <span class="tag">{t('example')}</span>}
-		</span>
-	</Heading>
-	<div class="done-panel" id={`done-${entry.id}`}>
-		<figure class:list={{ 'is-date': !size }} style={size && `--r:${(size.width / size.height).toFixed(4)}`}>
-			{image && size && (
-				<div class="done-frame" data-photo style={`aspect-ratio:${size.width}/${size.height}`}>
-					<Photo
-						photo={image}
-						box={{ width: size.width, height: size.height }}
-						widths={[640, 960, 1280, 1600]}
-						sizes="(min-width: 901px) 66vw, 92vw"
-					/>
-				</div>
-			)}
-			<div class="done-frame is-date" data-date aria-hidden="true" hidden={Boolean(size)}>
-				{date ? (
-					<p class="big-date">
-						{date.day}
-						<small>{[date.month, date.year].filter(Boolean).join(' ')}</small>
-					</p>
-				) : (
-					<p class="big-date is-word">{t('activities.noDate')}</p>
-				)}
-			</div>
-			{(sentence || entry.href) && (
-				<figcaption id={`done-${entry.id}-text`}>
-					{sentence}
-					{entry.href && (
-						<a class="text-link" href={entry.href} {...(external ? { target: '_blank', rel: 'noopener' } : {})}>
-							{entry.hrefLabel}
-							{external && <span class="sr-only">{t('newTab')}</span>}
-						</a>
-					)}
-				</figcaption>
-			)}
-		</figure>
+<li class="done-item">
+	<div class="done-photo">
+		{entry.image ? (
+			<Photo
+				photo={entry.image}
+				box={{ width: 1200, height: 900 }}
+				widths={[800, 1200, 1600]}
+				sizes="(min-width: 761px) 50vw, 140vw"
+				fit="cover"
+			/>
+		) : (
+			<p class="date" aria-hidden="true">
+				{date ? `${date.day ?? ''} ${date.month}` : ''}
+			</p>
+		)}
 	</div>
+	<h3>
+		{entry.href ? (
+			<a href={entry.href} target={external ? '_blank' : undefined} rel={external ? 'noopener' : undefined}>
+				{entry.title}
+				{external && <span class="sr-only">{t('newTab')}</span>}
+			</a>
+		) : (
+			entry.title
+		)}
+	</h3>
+	<p>
+		{longDate(entry, locale) ?? t('activities.noDate')} {entry.demo && <span class="tag">{t('example')}</span>}
+	</p>
 </li>

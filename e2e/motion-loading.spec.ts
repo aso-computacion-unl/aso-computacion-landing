@@ -1,24 +1,40 @@
 import { devices, expect, test, type Page } from '@playwright/test';
-import { drawn, moving, withGraphics } from './support/page';
+import { moving } from './support/page';
 
-// The home's motion is fetched after the first paint and only what will be used: GSAP and the 3D mark on any device with
-// graphics, Lenis only with a mouse, nothing at all when less motion was asked for.
-const LIBRARIES = /\/_astro\/(gsap|lenis|mark-scene|story|home-motion)\./;
-const motionChunks = (page: Page) => {
-	const loaded = new Set<string>();
+// The home moves with its own small script, transforms and the browser's animations: no motion library, no canvas and no
+// WebGL on any device. Nothing at all when less motion was asked for.
+const LIBRARIES = /gsap|scrolltrigger|lenis|three|mark-scene|home-motion/i;
+
+// Every script the page asks for, and every canvas context.
+async function watch(page: Page) {
+	const scripts: string[] = [];
 	page.on('request', (request) => {
-		const chunk = new URL(request.url()).pathname.match(LIBRARIES);
-		if (chunk) loaded.add(chunk[1]);
+		if (request.resourceType() === 'script') scripts.push(new URL(request.url()).pathname);
 	});
-	return loaded;
-};
+	await page.addInitScript(() => {
+		const asked: string[] = [];
+		Object.assign(window, { asked });
+		const real = HTMLCanvasElement.prototype.getContext;
+		HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, ...args: unknown[]) {
+			asked.push(String(args[0]));
+			return (real as (...a: unknown[]) => unknown).apply(this, args);
+		} as typeof real;
+	});
+	return scripts;
+}
 
-test('a desktop with a mouse gets GSAP, the mark and the smooth scroll', async ({ page }) => {
-	const loaded = motionChunks(page);
-	await withGraphics(page);
-	await page.goto('/');
+async function noLibrary(page: Page, scripts: string[]) {
+	expect(scripts.filter((script) => LIBRARIES.test(script))).toEqual([]);
+	await expect(page.locator('canvas')).toHaveCount(0);
+	expect(await page.evaluate(() => (window as unknown as { asked: string[] }).asked)).toEqual([]);
+}
+
+test('a desktop with a mouse moves with no library, no canvas and no WebGL', async ({ page }) => {
+	const scripts = await watch(page);
+	await page.goto('/', { waitUntil: 'networkidle' });
 	await moving(page);
-	expect([...loaded].sort()).toEqual(['gsap', 'home-motion', 'lenis', 'mark-scene', 'story']);
+	expect(scripts.length).toBeGreaterThan(0);
+	await noLibrary(page, scripts);
 });
 
 test.describe('touch screen', () => {
@@ -26,69 +42,35 @@ test.describe('touch screen', () => {
 	const { defaultBrowserType: _, ...phone } = devices['Pixel 7'];
 	test.use(phone);
 
-	test('keeps the motion but skips the smooth scroll', async ({ page }) => {
-		const loaded = motionChunks(page);
-		await withGraphics(page);
-		await page.goto('/');
+	test('a phone gets the same motion, with no library either', async ({ page }) => {
+		const scripts = await watch(page);
+		await page.goto('/', { waitUntil: 'networkidle' });
 		await moving(page);
-		expect([...loaded].sort()).toEqual(['gsap', 'home-motion', 'mark-scene', 'story']);
+		await noLibrary(page, scripts);
 	});
-});
-
-test('no library competes with the page: they are asked for once it has loaded', async ({ page }) => {
-	await withGraphics(page);
-	await page.goto('/');
-	await moving(page);
-	const { loaded, asked } = await page.evaluate(() => ({
-		loaded: (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming).loadEventEnd,
-		asked: performance
-			.getEntriesByType('resource')
-			.filter(({ name }) => /mark-scene|gsap|lenis/.test(name))
-			.map(({ startTime }) => startTime),
-	}));
-	expect(asked.length).toBeGreaterThan(0);
-	expect(Math.min(...asked)).toBeGreaterThan(loaded);
 });
 
 test.describe('still pages', () => {
 	test.use({ reducedMotion: 'reduce' });
 
-	test('with reduced motion nothing is loaded and nothing moves', async ({ page }) => {
-		const loaded = motionChunks(page);
+	test('with reduced motion nothing is pinned and nothing moves', async ({ page }) => {
+		const scripts = await watch(page);
 		await page.goto('/', { waitUntil: 'networkidle' });
 		await page.waitForTimeout(1500);
-		expect([...loaded]).toEqual([]);
+		await noLibrary(page, scripts);
 		await expect(page.locator('html')).not.toHaveClass(/\bmoves\b/);
-		await expect(page.locator('html')).not.toHaveAttribute('data-motion-ready', 'true');
+		expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+		for (const pinned of await page.locator('.story-front, .pitch-in, .demo').all())
+			await expect(pinned).not.toHaveCSS('position', 'sticky');
 	});
 });
 
-test('the inner pages load no motion library', async ({ page }) => {
-	const loaded = motionChunks(page);
-	for (const path of ['/novedades/', '/privacidad/', '/no-existe/'])
+test('the inner pages load no motion', async ({ page }) => {
+	const scripts = await watch(page);
+	for (const path of ['/novedades/', '/privacidad/', '/no-existe/']) {
 		await page.goto(path, { waitUntil: 'networkidle' });
-	expect([...loaded]).toEqual([]);
-});
-
-test('nothing is drawn while nothing changes, and nothing at all where no mark is on screen', async ({ page }) => {
-	await withGraphics(page);
-	await page.addInitScript(() => {
-		const count = { draws: 0 };
-		Object.assign(window, { count });
-		const real = WebGL2RenderingContext.prototype.drawElements;
-		WebGL2RenderingContext.prototype.drawElements = function (this: WebGL2RenderingContext, ...args) {
-			count.draws += 1;
-			real.apply(this, args);
-		};
-	});
-	await page.goto('/');
-	await moving(page);
-	const draws = () => page.evaluate(() => (window as unknown as { count: { draws: number } }).count.draws);
-	await page.locator('#directiva').evaluate((section) => section.scrollIntoView({ block: 'start' }));
-	await page.waitForTimeout(800);
-	await drawn(page);
-	const before = await draws();
-	expect(before).toBeGreaterThan(0);
-	await page.waitForTimeout(800);
-	expect(await draws()).toBe(before);
+		await noLibrary(page, scripts);
+		await expect(page.locator('html')).not.toHaveClass(/\bmoves\b/);
+	}
+	expect(scripts.filter((script) => script.includes('HomePage'))).toEqual([]);
 });

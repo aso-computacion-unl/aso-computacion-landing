@@ -14,31 +14,24 @@ Sitio de la Asociación de Estudiantes de la carrera de Computación de la Unive
 
 ### 🌐 [aso-computacion-landing.pages.dev](https://aso-computacion-landing.pages.dev)
 
-<img src="docs/assets/screenshots/hero.jpg" alt="Portada del sitio: «Computación se arma contigo.» en letras enormes sobre azul, los botones Entrar al foro y Ver lo que hicimos, y el isotipo de la ASO en volumen" width="860">
-
 </div>
 
 ## Qué es
 
-El sitio donde los estudiantes de Computación ven qué se viene, se inscriben y encuentran a quienes hacen la carrera con ellos. La portada cuenta, al bajar, cómo una idea se vuelve actividad, y termina en las **inscripciones** abiertas (un afiche por actividad, con los cupos que quedan en vivo). Después vienen el **foro**, **lo que ya hicimos**, las **novedades**, quiénes somos, la **directiva** vigente, las preguntas frecuentes, las redes y los aliados, más la página de **privacidad** (`/privacidad`) enlazada desde el pie. Está en español (`/`) y en inglés (`/en/`); el contenido cargado en el admin no se traduce (ver [docs/REFERENCIA.md](docs/REFERENCIA.md#languages)).
+El sitio donde los estudiantes de Computación ven qué se viene, se inscriben y encuentran a quienes hacen la carrera con ellos. Al bajar, el isotipo de la portada se abre y deja ver la foto de los estudiantes. Después vienen las **inscripciones** (las próximas actividades, con los cupos que quedan en vivo), el **foro**, la vida de la carrera en fotos, **lo que ya hicimos**, las **novedades**, quiénes somos, la **directiva** vigente, las preguntas frecuentes, las redes y los aliados, más la página de **privacidad** (`/privacidad`) enlazada desde el pie. Está en español (`/`) y en inglés (`/en/`); el contenido cargado en el admin no se traduce (ver [docs/REFERENCIA.md](docs/REFERENCIA.md#languages)).
 
-La inscripción y el foro **no viven aquí**: el sitio muestra los afiches y enlaza a la página del evento (`/inscripciones/<slug>`) y al foro (`/foro`) en el panel de administración, que es quien guarda las inscripciones y las cuentas. El sitio no envía ni guarda nada de lo que escribe una persona.
+La inscripción y el foro **no viven aquí**: el sitio muestra las actividades y enlaza a la página del evento (`/inscripciones/<slug>`) y al foro (`/foro`) en el panel de administración, que es quien guarda las inscripciones y las cuentas. El sitio no envía ni guarda nada de lo que escribe una persona.
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/assets/screenshots/historia.jpg" alt="Un momento de la historia: «Alguien lo propone.» y, entre los corchetes del isotipo, la pregunta «¿Y si hacemos un taller de Git?»"><br><sub><b>La historia:</b> cómo una idea se vuelve actividad.</sub></td>
-    <td width="50%"><img src="docs/assets/screenshots/inscripciones.jpg" alt="Sección Inscripciones sobre dorado, sin actividades próximas: «Ahora no hay inscripciones abiertas.» y la invitación «¿Y si hacemos _?»"><br><sub><b>Inscripciones:</b> un afiche por actividad; sin ninguna, una invitación a proponer.</sub></td>
+    <td width="50%"><img src="docs/assets/screenshots/hero.jpg" alt="Portada con el isotipo de la ASO"><br><sub><b>Portada:</b> el isotipo, que se abre al bajar.</sub></td>
+    <td width="50%"><img src="docs/assets/screenshots/inscripciones.jpg" alt="Sección de inscripciones con un ejemplo en un teléfono"><br><sub><b>Inscripciones:</b> cómo se consigue una entrada.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/assets/screenshots/foro.jpg" alt="Sección Foro: la frase «No entiendo un tema.» abierta entre los corchetes, con una pregunta y su respuesta de ejemplo"><br><sub><b>Foro:</b> tres frases que cualquiera diría, y lo que pasa después.</sub></td>
-    <td width="50%"><img src="docs/assets/screenshots/actividades.jpg" alt="Sección «Lo que ya hicimos.»: los nombres de las actividades a la izquierda y la foto de la elegida entre los corchetes"><br><sub><b>Actividades:</b> lo que ya hicimos, con sus fotos.</sub></td>
+    <td width="50%"><img src="docs/assets/screenshots/foro.jpg" alt="Sección del foro con una pregunta de ejemplo"><br><sub><b>Foro:</b> una pregunta y su mejor respuesta.</sub></td>
+    <td width="50%" align="center"><img src="docs/assets/screenshots/movil.jpg" alt="Portada en un teléfono" width="200"><br><sub><b>En el teléfono.</b></sub></td>
   </tr>
 </table>
-
-<div align="center">
-  <img src="docs/assets/screenshots/movil.jpg" alt="El sitio en tres teléfonos: la portada, el foro y una actividad abierta con su foto" width="860">
-  <br><sub>Pensado también para el teléfono. Capturas con el contenido publicado el 26 de diciembre de 2026.</sub>
-</div>
 
 ## Cómo se actualiza
 
@@ -66,14 +59,14 @@ flowchart LR
     B --> C[("Sitio estático<br/>Cloudflare Pages")]
     C --> D(["Visitante"])
     D -- "cupos en vivo" --> E["Panel<br/>/api/public/events/seats"]
-    D -- "Inscribirme · Foro" --> F["Panel<br/>/inscripciones/&lt;slug&gt; · /foro"]
+    D -- "Conseguir entrada · Foro" --> F["Panel<br/>/inscripciones/&lt;slug&gt; · /foro"]
 ```
 
-El detalle, con un diagrama por tema, está en [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md): el flujo del contenido (y qué foto gana, la del panel o la de demo), la CI y la publicación, el mapa de la página, el movimiento (la historia y el isotipo en 3D) y el camino a la inscripción. Cómo se ve y por qué está en [DESIGN.md](DESIGN.md).
+El detalle, con un diagrama por tema, está en [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md): el flujo del contenido (y qué foto gana, la del panel o la de demo), la CI y la publicación, el mapa de la página, el movimiento y el camino a la inscripción. Cómo se ve y por qué está en [DESIGN.md](DESIGN.md).
 
 ## Tecnologías
 
-[Astro](https://astro.build) · [Tailwind CSS](https://tailwindcss.com) · [GSAP](https://gsap.com), [three.js](https://threejs.org) y [Lenis](https://lenis.darkroom.engineering) (movimiento, cargados solo cuando hacen falta) · [Cloudflare Pages](https://pages.cloudflare.com)
+[Astro](https://astro.build) · [Tailwind CSS](https://tailwindcss.com) · [Cloudflare Pages](https://pages.cloudflare.com)
 
 Calidad: TypeScript, Vitest, Playwright con axe-core y Lighthouse CI, ESLint, Prettier y Dependabot; todo corre en la CI (ver [docs/REFERENCIA.md](docs/REFERENCIA.md#quality-gates)).
 
@@ -112,7 +105,7 @@ La documentación del sitio y del panel se lee en un solo lugar, con buscador: e
 | [README.md](README.md) | Esta presentación del proyecto |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Entorno local, flujo de trabajo y guía por rol (frontend, QA y backend) |
 | [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md) | La landing en diagramas: contenido y fotos, publicación, mapa de la página, movimiento e inscripción |
-| [DESIGN.md](DESIGN.md) | Cómo se ve, se mueve y habla la ASO: color, tipografía, isotipo, afiches, voz y lo que se descartó |
+| [DESIGN.md](DESIGN.md) | Cómo se ve, se mueve y habla la ASO: color, tipografía, isotipo, secciones, voz y lo que se descartó |
 | [docs/DEPLOY.md](docs/DEPLOY.md) | Publicación en Cloudflare Pages, reconstrucciones automáticas e inscripciones |
 | [docs/REFERENCIA.md](docs/REFERENCIA.md) | Referencia técnica: contenido, copia de respaldo, mapeo a la página, pruebas y calidad |
 | [Arquitectura del sistema](https://github.com/aso-computacion-unl/aso-computacion-admin/blob/main/docs/ARQUITECTURA.md) | Cómo encajan el panel y este sitio (vive en el repo del panel) |

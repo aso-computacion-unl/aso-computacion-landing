@@ -8,20 +8,9 @@ describe('contactEmail', () => {
 });
 
 describe('the illustrative copy', () => {
-	it('tells the same story in both languages: a line per beat, the same answers', () => {
-		const { story: es } = copy.es;
-		const { story: en } = copy.en;
-		expect(es.beats).toHaveLength(5);
-		expect(en.beats).toHaveLength(es.beats.length);
-		expect(en.replies).toHaveLength(es.replies.length);
-		expect(en.date).toHaveLength(2);
-	});
-
-	it('opens the same exchanges in both languages, each with an answer or an invitation to give it', () => {
-		const shape = (locale: 'es' | 'en') =>
-			copy[locale].forum.voices.map(({ reply }) => ('invite' in reply ? 'invite' : reply.fromAso ? 'aso' : 'answer'));
-		expect(shape('es')).toEqual(['answer', 'invite', 'aso']);
-		expect(shape('en')).toEqual(shape('es'));
+	it('sells the forum with a question of its own in each language', () => {
+		for (const { forum } of [copy.es, copy.en]) expect(forum.example.ask).toMatch(/\?$/);
+		expect(copy.en.forum.title).not.toBe(copy.es.forum.title);
 	});
 });
 

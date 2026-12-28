@@ -1,16 +1,18 @@
 ---
-// Inscripciones: the three nearest activities as posters, the leading one full width, and the rest named in one line; the
-// admin's list has them all. With nothing coming, the mark's prompt asks for the next idea and the forum takes it.
+// Inscripciones: the nearest activities as a list with their photo beside it, and the rest named in one line; the
+// admin's list has them all. With nothing coming, a phone plays how
+// signing up works (illustrative, tagged so) and the section is honest about there being none open.
+import EnterButton from './EnterButton.astro';
 import { getContent } from '../data/content';
 import { toLocale } from '../i18n/locales';
 import { useTranslations } from '../i18n/ui';
 import { choosePosters } from '../lib/registration/posters';
 import { chooseTickets } from '../lib/registration/tickets';
 import { eventAnchor } from '../lib/seo/events';
-import Arms from './Arms.astro';
-import Chevron from './Chevron.astro';
+import Check from './Check.astro';
+import DemoSteps from './DemoSteps.astro';
+import Phone from './Phone.astro';
 import Poster from './Poster.astro';
-import SectionHead from './SectionHead.astro';
 
 const locale = toLocale(Astro.currentLocale);
 const t = useTranslations(locale);
@@ -20,59 +22,103 @@ const none = posters.length === 0;
 const live = seatsUrl && posters.some(({ entry }) => entry.registration) ? seatsUrl : undefined;
 ---
 
-<section class="chapter signups" id="inscripciones" data-ground="gold" aria-labelledby="inscripciones-title">
-	<SectionHead
-		id="inscripciones-title"
-		title={t(none ? 'signups.none.title' : 'signups.title')}
-		lead={t(none ? 'signups.none.lead' : 'signups.lead')}
-		go={eventsUrl && !none ? { href: eventsUrl, label: t('signups.go') } : undefined}
-	/>
-	{none ? (
-		<div class="wall">
-			<div class="nothing" data-ground="blue" data-nothing>
-				<p class="nothing-prompt">
-					<Chevron />
-					<span>
-						{t('signups.none.prompt')}
-						<span class="slot-end">
-							<span class="slot" aria-hidden="true" />?
-						</span>
-					</span>
-				</p>
-				<div class="nothing-do">
-					<a class="btn" href={forum.url ?? '#foro'}>
-						{t('signups.none.action')}
-					</a>
-					<p>{t('signups.none.note')}</p>
+{none ? (
+	<section
+		class="chapter pitch"
+		id="inscripciones"
+		data-demo
+		data-step="3"
+		data-ground="paper"
+		aria-labelledby="inscripciones-title"
+	>
+		<div class="pitch-in">
+			<div class="pitch-head">
+				<p class="pitch-name">{t('signups.name')}</p>
+				<h2 class="pitch-title" id="inscripciones-title">
+					{t('signups.none.title')}
+				</h2>
+				<p class="pitch-lead">{t('signups.none.lead')}</p>
+			</div>
+			<div class="demo-track">
+				<div class="demo">
+					<DemoSteps items={[t('signups.step.pick'), t('signups.step.enter'), t('signups.step.done')]} />
+					<Phone>
+						<p class="ph-date">
+							18 <small>{t('signups.example.month')}</small>
+						</p>
+						<p class="ph-title">{t('signups.example.title')}</p>
+						<p class="ph-small">{t('signups.example.place')}</p>
+						<div class="ph-seats">
+							{Array.from({ length: 25 }, (_, i) => (
+								<i class:list={{ 'is-taken': i < 18, 'is-you': i === 18 }}>{i === 18 && t('signups.example.you')}</i>
+							))}
+						</div>
+						<p class="ph-left">
+							<b>{t('seats.left.many', { n: 7 })}</b>
+							<b>{t('seats.left.many', { n: 6 })}</b>
+						</p>
+						<div class="ph-action">
+							<span class="ph-btn is-google">
+								{t('signups.example.google')}
+								<i class="ph-tap" />
+							</span>
+							<span class="ph-btn is-enroll">
+								{t('poster.enroll')}
+								<i class="ph-tap" />
+							</span>
+							<span class="ph-btn is-ok">
+								<Check /> {t('signups.example.done')}
+							</span>
+						</div>
+						<div class="ph-sheet">
+							<b>{t('signups.example.choose')}</b>
+							<p>
+								<i>T</i> {t('signups.example.email')}@unl.edu.ec <i class="ph-tap" />
+							</p>
+						</div>
+					</Phone>
 				</div>
 			</div>
+			<div class="pitch-go">
+				{eventsUrl && <EnterButton big href={eventsUrl} label={t('signups.go')} />}
+				<p class="pitch-now">
+					{t('signups.none.now')} <a href={forum.url ?? '#foro'}>{t('signups.none.action')}</a>
+				</p>
+			</div>
 		</div>
-	) : (
+	</section>
+) : (
+	<section class="chapter signups" id="inscripciones" data-ground="blue" aria-labelledby="inscripciones-title">
+		<div class="sell">
+			<div class="pitch-head">
+				<p class="pitch-name">{t('signups.name')}</p>
+				<h2 class="pitch-title" id="inscripciones-title">
+					{t('signups.title')}
+				</h2>
+			</div>
+			{eventsUrl && <EnterButton big href={eventsUrl} label={t('signups.go')} />}
+		</div>
 		<ul
 			class="wall"
 			aria-label={t('signups.list')}
-			data-count={posters.length}
 			data-seats={live ? 'pending' : 'none'}
 			data-seats-url={live}
 			data-wall
 		>
-			{posters.map((ticket, index) => (
-				<Poster ticket={ticket} lead={index === 0} />
+			{posters.map((ticket) => (
+				<Poster ticket={ticket} />
 			))}
 		</ul>
-	)}
-	{later.length > 0 && (
-		<p class="later">
-			{t('signups.later')}{' '}
-			{later.map(({ entry }, index) => (
-				<span id={eventAnchor(entry.id)}>
-					<b>{entry.title}</b>, {entry.stamp}
-					{index < later.length - 1 ? '; ' : '.'}
-				</span>
-			))}
-		</p>
-	)}
-	<div class="pair" data-pair="signups" aria-hidden="true">
-		<Arms tone="dark" />
-	</div>
-</section>
+		{later.length > 0 && (
+			<p class="later">
+				{t('signups.later')}{' '}
+				{later.map(({ entry }, index) => (
+					<span id={eventAnchor(entry.id)}>
+						<b>{entry.title}</b>, {entry.stamp}
+						{index < later.length - 1 ? '; ' : '.'}
+					</span>
+				))}
+			</p>
+		)}
+	</section>
+)}

@@ -1,8 +1,7 @@
 ---
 import '../styles/global.css';
 // The Latin files of the two faces every page sets above the fold (global.css imports their @font-face rules).
-import alfaLatin from '@fontsource/alfa-slab-one/files/alfa-slab-one-latin-400-normal.woff2?url';
-import schibstedLatin from '@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-wght-normal.woff2?url';
+import soraLatin from '@fontsource-variable/sora/files/sora-latin-wght-normal.woff2?url';
 import MarkDefs from '../components/MarkDefs.astro';
 import { getContent } from '../data/content';
 import { contactEmail } from '../data/site';
@@ -16,6 +15,8 @@ import type { TimelineEntry } from '../lib/admin-content/model';
 import { useTranslations } from '../i18n/ui';
 
 interface Props {
+	// The home: its hero is pinned and played with the scroll.
+	story?: boolean;
 	title: string;
 	description: string;
 	// Share image (absolute or site-relative URL), for pages that have their own picture. Without one, the brand's
@@ -30,8 +31,6 @@ interface Props {
 	standalone?: boolean;
 	// The activities shown on the page: each upcoming one with schema values adds its Event structured data.
 	events?: readonly TimelineEntry[];
-	// The home: its story may be pinned and played with the scroll.
-	story?: boolean;
 }
 
 const {
@@ -104,10 +103,9 @@ const alternates = locales.map((code) => ({ code, href: alternateHref(alternateP
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<!-- Fetched with the stylesheet instead of after it: the fonts are what the first paint waits on. -->
-		<link rel="preload" href={alfaLatin} as="font" type="font/woff2" crossorigin />
-		<link rel="preload" href={schibstedLatin} as="font" type="font/woff2" crossorigin />
+		<link rel="preload" href={soraLatin} as="font" type="font/woff2" crossorigin />
 		<meta name="description" content={description} />
-		<meta name="theme-color" content="#1440c8" />
+		<meta name="theme-color" content="#ffffff" />
 		{preview ? <meta name="robots" content="noindex, nofollow" /> : noindex && <meta name="robots" content="noindex" />}
 		{!standalone && <link rel="canonical" href={meta.canonical} />}
 		<meta property="og:type" content={meta.type} />
@@ -150,12 +148,12 @@ const alternates = locales.map((code) => ({ code, href: alternateHref(alternateP
 			document.documentElement.classList.add('js');
 		</script>
 		{story && <script is:inline>
-			// The story is pinned before the first paint, so nothing jumps; not under reduced motion, on a landscape phone
-			// or without WebGL. If the page's script has not started after four seconds, the story goes back to its stills.
+			// The hero is pinned before the first paint, so nothing jumps; not under reduced motion or on a landscape phone.
+			// If the page's script has not started after four seconds, the photo goes under it.
 			(function () {
 				const root = document.documentElement;
 				const still = '(prefers-reduced-motion: reduce), (max-height: 559px) and (min-width: 561px)';
-				if (window.matchMedia(still).matches || !('WebGL2RenderingContext' in window)) return;
+				if (window.matchMedia(still).matches) return;
 				root.classList.add('moves');
 				setTimeout(function () {
 					if (!root.dataset.homeReady) root.classList.remove('moves');

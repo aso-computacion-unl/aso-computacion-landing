@@ -88,10 +88,6 @@ const action = openSignups(timeline, Date.now())
 			color 0.2s;
 	}
 
-	.site-nav.is-clear {
-		background: transparent;
-	}
-
 	.site-brand {
 		display: flex;
 		align-items: center;
@@ -102,14 +98,14 @@ const action = openSignups(timeline, Date.now())
 		text-decoration: none;
 	}
 
-	.site-nav:is([data-ground='blue'], [data-ground='navy']) .on-light,
-	.site-nav:not([data-ground='blue'], [data-ground='navy']) .on-dark {
+	.site-nav:is([data-ground='navy'], [data-ground='strong']) .on-light,
+	.site-nav:not([data-ground='navy'], [data-ground='strong']) .on-dark {
 		display: none;
 	}
 
 	nav {
 		display: flex;
-		gap: 30px;
+		gap: 4px;
 	}
 
 	nav a,
@@ -119,7 +115,9 @@ const action = openSignups(timeline, Date.now())
 		min-width: 44px;
 		min-height: 44px;
 		justify-content: center;
-		border-block: 3px solid transparent;
+		padding-inline: 14px;
+		border-radius: 99px;
+		transition: background 0.2s;
 		font-size: var(--text-secondary);
 		font-weight: 600;
 		text-decoration: none;
@@ -128,7 +126,7 @@ const action = openSignups(timeline, Date.now())
 	nav a:hover,
 	nav a[aria-current],
 	.site-lang:hover {
-		border-bottom-color: currentColor;
+		background: color-mix(in srgb, currentColor 12%, transparent);
 	}
 
 	@media (max-width: 1000px) {
@@ -167,7 +165,7 @@ const action = openSignups(timeline, Date.now())
 	}
 
 	/* The narrowest phones keep the two things people come for. */
-	@media (max-width: 379px) {
+	@media (max-width: 415px) {
 		nav a:nth-child(n + 3) {
 			display: none;
 		}

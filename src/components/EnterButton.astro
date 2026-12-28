@@ -1,0 +1,17 @@
+---
+/** The way into one of the two products, sign-ups or the forum. The only button in coral, and the only one that moves. */
+interface Props {
+	href: string;
+	label: string;
+	big?: boolean;
+}
+
+const { href, label, big = false } = Astro.props;
+---
+
+<a class:list={['btn btn-enter', { 'btn-big': big }]} href={href}>
+	{label}
+	<svg viewBox="0 0 24 24" aria-hidden="true">
+		<path d="M5 12h14M13 6l6 6-6 6"></path>
+	</svg>
+</a>

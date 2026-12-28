@@ -188,8 +188,11 @@ test.describe('reduced motion', () => {
 test.describe('FAQ accordion', () => {
 	const item = (page: Page, index: number) => page.locator('#faq details').nth(index);
 
-	test('opens and closes by click, one at a time, with the first one open', async ({ page }) => {
+	test('opens and closes by click, one at a time, all closed at the start', async ({ page }) => {
 		await page.goto('/', { waitUntil: 'networkidle' });
+		await expect(page.locator('#faq details')).not.toHaveCount(0);
+		await expect(page.locator('#faq details[open]')).toHaveCount(0);
+		await item(page, 0).locator('summary').click();
 		await expect(item(page, 0)).toHaveAttribute('open', '');
 		await item(page, 1).locator('summary').click();
 		await expect(item(page, 1)).toHaveAttribute('open', '');
@@ -234,7 +237,7 @@ test.describe('language and the forum', () => {
 		const hrefs = await page
 			.locator('#foro a[href^="http"]')
 			.evaluateAll((links) => links.map((link) => link.getAttribute('href') ?? ''));
-		// With no admin origin (the committed fallback build) the section keeps its teaser and has no way in: nothing broken.
+		// With no admin origin (the committed fallback build) the section keeps its demo and has no way in: nothing broken.
 		for (const href of hrefs) expect(new URL(href).pathname).toMatch(/^\/foro/);
 	});
 });

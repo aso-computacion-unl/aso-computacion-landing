@@ -1,6 +1,5 @@
 ---
-// The head of an inner page: its title, held by the brackets of the mark, on the blue of the home.
-import Arms from './Arms.astro';
+// The head of an inner page: its title on the sky ground of the home.
 
 interface Props {
 	title: string;
@@ -14,37 +13,17 @@ const { title, lead, long = false } = Astro.props;
 
 <div class="page-head" data-ground="blue">
 	<slot name="before" />
-	<div class="page-held">
-		<Arms tone="light" />
-		<h1 class:list={{ long }}>{title}</h1>
-	</div>
+	<h1 class:list={{ long }}>{title}</h1>
 	{lead && <p class="page-lead">{lead}</p>}
 	<slot />
 </div>
 
 <style>
 	.page-head {
-		--u: clamp(0.5px, 0.05vw, 0.8px);
 		display: grid;
 		justify-items: start;
 		gap: 14px;
 		padding: clamp(20px, 2.4vw, 36px) var(--margin) clamp(32px, 3.4vw, 56px);
-	}
-
-	.page-held {
-		position: relative;
-		max-width: 100%;
-		padding: calc(74 * var(--u)) calc(66 * var(--u)) calc(74 * var(--u)) calc(56 * var(--u));
-	}
-
-	.page-held > :global(.arm-l) {
-		top: 0;
-		left: 0;
-	}
-
-	.page-held > :global(.arm-r) {
-		right: calc(9.2 * var(--u));
-		bottom: 0;
 	}
 
 	h1 {

@@ -3,10 +3,9 @@
 // their button; the admin decides when someone signs up.
 import { toLocale } from '../i18n/locales';
 import { useTranslations } from '../i18n/ui';
-import { inWords, leftWords, openFirst, type Words } from '../lib/registration/posters';
+import { leftWords, openFirst, type Words } from '../lib/registration/posters';
 import { registrationClosed } from '../lib/registration/rules';
 import { fetchSeats, seatView, type SeatView } from '../lib/registration/seats';
-import { closesIn, closesInLabel } from '../lib/registration/tickets';
 
 export function initPosters(wall: HTMLElement) {
 	const t = useTranslations(toLocale(document.documentElement.lang));
@@ -18,7 +17,7 @@ export function initPosters(wall: HTMLElement) {
 	// Nothing left to sign up for: the words take the place of the button.
 	function close(poster: HTMLElement, words: string) {
 		poster.classList.add('is-done');
-		for (const name of ['enroll', 'takes', 'left']) {
+		for (const name of ['enroll', 'left']) {
 			const el = part(poster, name);
 			if (el) el.hidden = true;
 		}
@@ -28,51 +27,23 @@ export function initPosters(wall: HTMLElement) {
 	}
 
 	function paint(poster: HTMLElement, view: SeatView) {
-		const show = (name: string, visible: boolean) => {
-			const el = part(poster, name);
-			if (el) el.hidden = !visible;
-			return el;
-		};
 		const left = leftWords(view);
-		const leftLine = show('left', Boolean(left));
-		if (left && leftLine) leftLine.textContent = say(left);
-		const joined = inWords(view);
-		const inLine = show('in', Boolean(joined));
-		if (joined && inLine) {
-			inLine.querySelector('b')!.textContent = String(joined.n);
-			inLine.querySelector('span')!.textContent = say(joined);
-		}
-		const bar = show('bar', view.percent !== undefined);
-		bar?.querySelector('i')?.style.setProperty('width', `${view.percent ?? 0}%`);
+		const line = part(poster, 'left');
+		if (line) line.hidden = !left;
+		if (left && line) line.textContent = say(left);
 		if (view.state === 'full') close(poster, t('poster.full'));
 		else if (view.state === 'closed') close(poster, t('poster.closed'));
 	}
 
-	// The one that leads is the nearest you can still go to; the rest keep their order, the finished ones last.
+	// The ones you can still go to keep their order, the finished ones go last.
 	function order() {
 		const sorted = openFirst(posters, (poster) => poster.classList.contains('is-done'));
-		if (sorted.every((poster, i) => wall.children[i] === poster)) return;
-		wall.append(...sorted);
-		sorted.forEach((poster, i) => {
-			poster.classList.toggle('is-lead', i === 0);
-			poster.dataset.ground = i === 0 ? 'blue' : poster.dataset.ownGround;
-		});
-		wall.dispatchEvent(new CustomEvent('posters:order'));
+		if (sorted.some((poster, i) => wall.children[i] !== poster)) wall.append(...sorted);
 	}
 
 	for (const poster of posters) {
-		const { deadline } = poster.dataset;
-		if (poster.classList.contains('is-done')) continue;
-		if (registrationClosed(deadline, Date.now())) {
+		if (!poster.classList.contains('is-done') && registrationClosed(poster.dataset.deadline, Date.now()))
 			close(poster, t('poster.closed'));
-			part(poster, 'people')?.remove();
-			continue;
-		}
-		const label = part(poster, 'closes');
-		const left = closesIn(deadline, Date.now());
-		if (!label || !left) continue;
-		const words = closesInLabel(left.days);
-		label.textContent = t(words.key, words.vars);
 	}
 	order();
 

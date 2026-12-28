@@ -1,7 +1,7 @@
 ---
 // The parts of the isotype as flat drawings, once per page: `m-left-light`, `m-right-dark`... (light for blue and navy
 // grounds, dark for the light ones). The fronts are the official paths; the walls and the shadow are computed from them
-// (src/lib/isotype/flat.ts), so a drawing is exactly what the 3D scene shows. `m-slot-light` is the empty slot of `_` and
+// (src/lib/isotype/flat.ts), so a drawing is always the official mark. `m-slot-light` is the empty slot of `_` and
 // `m-chevron` the plain sign the links and lists use.
 import colorFile from '../assets/brand/isotype-color.svg?raw';
 import whiteFile from '../assets/brand/isotype-white.svg?raw';
@@ -11,12 +11,10 @@ import { PARTS, pathsOf } from '../lib/isotype/geometry';
 const SKY = { front: '#2bb2e4', right: '#1385bb', under: '#0f74a5' };
 const tones = [
 	{ tone: 'light', file: whiteFile, shadow: '#06124a', main: { front: '#fff', right: '#9db7ee', under: '#7f9ee0' } },
-	{ tone: 'dark', file: colorFile, shadow: '#6b3c00', main: { front: '#062e5f', right: '#1a57a3', under: '#134788' } },
+	{ tone: 'dark', file: colorFile, shadow: '#0a2a4d', main: { front: '#062e5f', right: '#1a57a3', under: '#134788' } },
 ];
 const drawings = tones.flatMap(({ tone, file, shadow, main }) =>
 	pathsOf(file).flatMap((d, i) => {
-		// On light grounds only the brackets appear.
-		if (tone === 'dark' && PARTS[i] !== 'left' && PARTS[i] !== 'right') return [];
 		return {
 			id: `m-${PARTS[i]}-${tone}`,
 			d,
@@ -41,6 +39,7 @@ const chevron = pathsOf(colorFile)[PARTS.indexOf('chevron')];
 			</g>
 		))}
 		<path id="m-slot-light" d={slot} fill="none" stroke="#fff" stroke-width="2.4"></path>
+		<path id="m-slot-dark" d={slot} fill="none" stroke="#062e5f" stroke-width="2.4"></path>
 		<symbol id="m-chevron" viewBox="332.6 248.8 46 45.2">
 			<path d={chevron} fill="currentColor"></path>
 		</symbol>

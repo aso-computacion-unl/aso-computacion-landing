@@ -86,9 +86,7 @@ continue, but print a multi-line warning:
   - Not a production build, so it continues. Production would fail here.
 ```
 
-The join section («Participa», `join` in `src/data/site.ts`) is hidden on every build while its `demo` flag is true: once the
-board approves the copy, set the flag to `false` and the home shows it. Once the
-admin is back, the next build (hook or daily) restores the live content. Details: the "Content from the admin" section of the
+Once the admin is back, the next build (hook or daily) restores the live content. Details: the "Content from the admin" section of the
 [reference](REFERENCIA.md#content-from-the-admin).
 
 ## What CI checks before a merge
@@ -180,11 +178,11 @@ Each event chooses in the admin how people sign up (none, with a UNL Google acco
 happens on the admin's event page, `<admin>/inscripciones/<slug>`**, for both modes: the landing has no form, no
 Turnstile widget and sends nothing a person types. It does two things:
 
-- **Links there.** The "Inscribirme" action of every poster goes to that page. An event without registration says "Entrada
-  libre": it keeps its calendar link and no action, and a closed or full poster hides its action. The section's own button
+- **Links there.** The "Conseguir entrada" action of every poster goes to that page. An event without registration says
+  "Entrada libre" and offers only its calendar link, and a closed or full poster hides its action. The section's own button
   goes to `<admin>/inscripciones` and the forum links to `<admin>/foro`.
 - **Reads the live seats.** When the page loads, the browser makes one `GET <admin>/api/public/events/seats` (no
-  credentials, 4 s timeout) and the posters show seats left, how many signed up, "Se llenó" or "Inscripciones cerradas". The endpoint is
+  credentials, 4 s timeout) and the posters show seats left, "Se llenó" or "Inscripciones cerradas". The endpoint is
   public and read-only (counts and slugs, no personal data) and the admin answers it with open CORS, so it needs **no
   `PUBLIC_CORS_ORIGINS` entry** for the landing. If it is slow, down or answers something else, nothing changes: the posters keep the
   capacity they were built with and the admin stays the authority when someone signs up.
@@ -240,6 +238,6 @@ Instagram.
 - [ ] Deploy hook created; its URL set as `CLOUDFLARE_DEPLOY_HOOK_URL` in the admin and as the GitHub secret.
 - [ ] Edit something in the admin: a build starts 8–15 s later and the change shows on the site.
 - [ ] Daily rebuild run once by hand (Actions → Daily rebuild) and a build appears in Cloudflare.
-- [ ] Optional, registration: an event with registration shows its poster with seats left (the seats request in the browser answers 200), and "Inscribirme" opens `<admin>/inscripciones/<slug>` on the admin's origin. The admin has `AUTH_URL` and, for open-form events, the Turnstile keys.
+- [ ] Optional, registration: an event with registration shows its poster with seats left (the seats request in the browser answers 200), and "Conseguir entrada" opens `<admin>/inscripciones/<slug>` on the admin's origin. The admin has `AUTH_URL` and, for open-form events, the Turnstile keys.
 - [ ] Optional, preview: the preview project (if any) is behind Cloudflare Access, and a build with an expired token fails with `HTTP 401` instead of publishing.
 - [ ] Break `ADMIN_CONTENT_URL` on purpose in a preview build: it still deploys, with the `[content-gate] WARNING`. On the production branch the same break fails the build and the previous deployment stays live.

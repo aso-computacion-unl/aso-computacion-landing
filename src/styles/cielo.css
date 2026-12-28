@@ -1,0 +1,377 @@
+/* Cielo: the round, flat and light look over the structure of home.css. */
+[data-ground='blue'],
+[data-ground='navy'] {
+	--btn: var(--color-blue);
+	--btn-ink: var(--color-paper);
+	--btn-hover: var(--color-navy-deep);
+	--focus: var(--color-blue);
+	background: var(--color-wash);
+	color: var(--color-ink);
+}
+/* The two dark grounds: the forum in blue, who we are in navy. The rest go white and sky, one after the other. */
+[data-ground='strong'],
+[data-ground='navy'] {
+	--btn: var(--color-paper);
+	--btn-ink: var(--color-ink);
+	--btn-hover: var(--color-wash);
+	--focus: var(--color-paper);
+	background: var(--color-navy);
+	color: var(--color-paper);
+}
+[data-ground='strong'] {
+	background: var(--color-blue);
+}
+[data-ground='paper'],
+[data-ground='pale'] {
+	--btn: var(--color-blue);
+}
+.btn {
+	white-space: nowrap;
+	padding-inline: 28px;
+	border: 0;
+	border-radius: 99px;
+	font-weight: 600;
+}
+.btn:active {
+	transform: scale(0.97);
+}
+.btn-line,
+:is([data-ground='blue'], [data-ground='navy']) .btn-line {
+	--btn: var(--color-paper);
+	--btn-ink: var(--color-ink);
+	background: var(--color-paper);
+	color: var(--color-blue);
+}
+[data-ground='paper'] .btn-line {
+	background: var(--color-wash);
+}
+.btn-line:hover {
+	background: var(--color-blue) !important;
+	color: var(--color-paper) !important;
+}
+.hero h1 {
+	line-height: 1.04;
+	letter-spacing: -0.045em;
+}
+.hero-intro {
+	color: var(--color-slate);
+	font-weight: 400;
+}
+.next {
+	border-radius: 28px;
+}
+.next .date {
+	color: var(--color-blue);
+}
+.next .date {
+	font-weight: 600;
+	letter-spacing: -0.045em;
+}
+.news-photo {
+	border-radius: 24px;
+}
+.news-grid > li:not(:first-child),
+.faq-after {
+	border: 0;
+}
+.pillars li {
+	padding: 0;
+	border: 0;
+	border-radius: 28px;
+	background: var(--color-paper);
+}
+.faq details {
+	margin-bottom: 10px;
+	padding-inline: 22px;
+	border: 0;
+	border-radius: 24px;
+	background: var(--color-paper);
+}
+.faq summary .chevron {
+	width: 22px;
+	height: 22px;
+	color: var(--color-blue);
+}
+.faq details p {
+	padding-left: 42px;
+	color: var(--color-slate);
+}
+.socials b {
+	color: var(--color-ink);
+}
+.faq {
+	grid-template-columns: minmax(0, 1fr);
+	gap: 28px;
+}
+.faq > :last-child {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 12px;
+	align-items: start;
+}
+.faq details {
+	margin: 0;
+}
+.faq-after {
+	grid-column: 1 / -1;
+}
+@media (max-width: 900px) {
+	.faq > :last-child {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+@media (max-width: 760px) {
+	.site-nav nav a,
+	.site-nav .site-lang {
+		padding-inline: 7px;
+		font-size: 0.94rem;
+	}
+}
+@media (max-width: 1100px) {
+	.btn {
+		padding-inline: 20px;
+	}
+	.site-brand b {
+		white-space: nowrap;
+	}
+}
+@media (max-width: 900px) {
+	.site-nav .site-action {
+		display: none;
+	}
+}
+@media (max-width: 760px) {
+	/* Side by side when the words fit, one under the other when they do not. */
+	.hero-actions {
+		flex-wrap: wrap;
+	}
+	.hero-actions .btn {
+		padding-inline: 12px;
+		font-size: 1rem;
+	}
+	.together figcaption {
+		padding-top: 14px;
+	}
+}
+@media (max-width: 359px) {
+	.hero-actions .btn {
+		padding-inline: 10px;
+		font-size: 0.9rem;
+	}
+}
+@media (max-width: 760px) {
+	.socials a {
+		padding: 14px 10px;
+		border-radius: 20px;
+		font-size: 0.75rem;
+		letter-spacing: -0.03em;
+	}
+}
+/* Sections read apart: a clear change of ground, the same large title and air around each. */
+.chapter {
+	padding-block: clamp(60px, 5.6vw, 112px);
+}
+.chapter h2,
+.board h2 {
+	font-size: var(--text-chapter);
+}
+.pitch h2.pitch-title {
+	font-size: var(--text-closing);
+	line-height: 1.02;
+}
+.pillars li {
+	color: var(--color-ink);
+}
+.contact .socials a {
+	background: var(--color-wash);
+}
+
+/* The two products come first and ask to be entered. */
+.sell {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 24px 48px;
+	align-items: flex-end;
+	justify-content: space-between;
+	margin-bottom: 28px;
+}
+.btn-big {
+	min-height: 64px;
+	padding-inline: 36px;
+	font-size: var(--text-name);
+}
+.pitch[data-ground='paper'] {
+	--halo: var(--color-wash);
+}
+.doors {
+	padding: 0 var(--margin) clamp(60px, 5.6vw, 112px);
+}
+.doors h2 {
+	font-size: var(--text-title);
+}
+.doors ul {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 14px;
+	margin-top: 20px;
+}
+.doors a {
+	display: grid;
+	grid-template-rows: auto 1fr auto;
+	gap: 10px;
+	height: 100%;
+	padding: clamp(22px, 2.2vw, 40px);
+	border-radius: 28px;
+	background: var(--color-paper);
+	color: var(--color-ink);
+	text-decoration: none;
+	transition: background 0.2s;
+}
+.doors a:hover {
+	background: var(--color-wash);
+}
+.doors b {
+	font-size: clamp(1.5rem, 2.3vw, 2.6rem);
+	line-height: 1.08;
+	letter-spacing: -0.035em;
+	word-spacing: 0.06em;
+}
+.doors span {
+	color: var(--color-slate);
+}
+.doors i {
+	justify-self: start;
+	margin-top: 14px;
+	padding: 12px 24px;
+	border-radius: 99px;
+	background: var(--color-blue);
+	color: var(--color-paper);
+	font-style: normal;
+	font-weight: 600;
+}
+@media (max-width: 900px) {
+	.doors ul {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+@media (max-width: 760px) {
+	.sell .btn,
+	.pitch-go .btn {
+		width: 100%;
+	}
+	.sell,
+	.pitch-go {
+		width: 100%;
+	}
+}
+
+/* The way into sign-ups and the forum: the one coral thing on the page. A wave leaves it and the arrow pushes. */
+.btn-enter {
+	position: relative;
+	padding-right: 10px;
+	gap: 14px;
+	background: var(--color-call);
+	color: var(--color-ink);
+}
+.btn-enter:hover {
+	background: var(--color-call-deep);
+}
+.btn-enter svg {
+	flex: none;
+	box-sizing: border-box;
+	width: 36px;
+	height: 36px;
+	padding: 8px;
+	border-radius: 50%;
+	background: var(--color-ink);
+	fill: none;
+	stroke: var(--color-paper);
+	stroke-width: 2.5;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	transition: transform 0.25s var(--ease-out);
+}
+.btn-enter.btn-big svg {
+	width: 44px;
+	height: 44px;
+	padding: 10px;
+}
+.btn-enter::before {
+	content: '';
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	opacity: 0;
+	box-shadow: 0 0 0 3px var(--color-call);
+	pointer-events: none;
+}
+@media (hover: hover) {
+	.btn-enter:hover svg {
+		transform: translateX(4px) scale(1.06);
+	}
+}
+@media (prefers-reduced-motion: no-preference) {
+	.btn-enter:not(:hover, :focus-visible)::before {
+		animation: enter-wave 3.2s ease-out infinite;
+	}
+	.btn-enter:not(:hover, :focus-visible) path {
+		animation: enter-push 3.2s ease-in-out infinite;
+	}
+	/* In the hero they take turns. */
+	.hero-actions .btn-enter + .btn-enter::before,
+	.hero-actions .btn-enter + .btn-enter path {
+		animation-delay: 1.6s;
+	}
+}
+@keyframes enter-wave {
+	0%,
+	12% {
+		opacity: 0;
+		transform: none;
+	}
+	18% {
+		opacity: 0.9;
+	}
+	50%,
+	100% {
+		opacity: 0;
+		transform: scale(1.09, 1.36);
+	}
+}
+@keyframes enter-push {
+	0%,
+	30%,
+	100% {
+		transform: none;
+	}
+	10% {
+		transform: translateX(4px);
+	}
+	20% {
+		transform: translateX(-1px);
+	}
+}
+@media (max-width: 760px) {
+	.btn-enter.btn-big {
+		justify-content: space-between;
+		padding-left: 26px;
+	}
+	.hero-actions .btn-enter {
+		padding: 6px 8px 6px 16px;
+		gap: 8px;
+	}
+	.hero-actions .btn-enter svg {
+		width: 32px;
+		height: 32px;
+		padding: 7px;
+	}
+}
+/* Two buttons side by side on the narrowest phones: the words fit, the arrow does not. */
+@media (max-width: 359px) {
+	.hero-actions .btn-enter {
+		padding-inline: 10px;
+	}
+	.hero-actions .btn-enter svg {
+		display: none;
+	}
+}
